@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-03 Upgrade to wcc 0.37.1
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.36.0 to 0.37.1: the rule on technical choices in "Lists for the user" of the project CLAUDE.md now follows `.project/OPTIONS.md`, and the version line is set.
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## 2026-12-03 Taps count only on the rings
 
 - Type: change
