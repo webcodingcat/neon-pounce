@@ -62,7 +62,7 @@ function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
   // A joker has no position: it fills the first free slot clockwise from 0
   // (a ring always has one, since a full ring clears at once).
   const position = piece.kind === "joker" ? target.indexOf(null) : piece.position;
-  if (position < 0 || target[position] !== null) {
+  if (target[position] !== null) {
     // The first piece has no timer, so its mis-taps cost nothing.
     const penalties = tuning.mistapPenaltiesMs;
     const penaltyMs =
