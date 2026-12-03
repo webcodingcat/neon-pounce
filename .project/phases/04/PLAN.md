@@ -133,13 +133,13 @@ or delays input.
   - [ ] `src/app/render/sprites.ts`: `buildSprites` with one glowing filled-wedge sprite per palette colour and one white joker wedge with its star, the glowing centre wedge per colour, the joker star and the cleaner symbol, each on a snug plain canvas at the capped pixel ratio using `shadowBlur` only while building; empty ring outlines stay without glow
   - [ ] `src/app/render/board.ts`: cap the pixel ratio at 2 in `resizeCanvas` and rebuild sprites on resize; draw slots, centre piece and bonus symbols with `drawImage` of the sprites (rotation by `setTransform`, `lighter` composite set once per frame); timer arc glow from two or three layered translucent strokes under the sharp arc, red below 1 s; no `shadowBlur` or `filter` in the frame path
 
-- [ ] 04-02 Audio: synthwave music
+- [x] 04-02 Audio: synthwave music
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-03 | Tests: - (manual)
   - Reads: SPEC "Sound"; RESEARCH.md "Web Audio on phones" section 4; E9 (consequences); CONTEXT.md (tempo 110 to 130, music quieter than effects); this plan's Interfaces
   - Size: ~200 lines in 1 file
   - Adjusts: -
-  - [ ] `src/app/audio/music.ts`: `tempoFor` and `createMusic` with a looping pattern of bass, arpeggio, pad and drums in one minor key (oscillators, filtered noise for drums), a lookahead scheduler on `ctx.currentTime`, tempo change at the next bar, `stop()` clearing the timer and stopping started voices
+  - [x] `src/app/audio/music.ts`: `tempoFor` and `createMusic` with a looping pattern of bass, arpeggio, pad and drums in one minor key (oscillators, filtered noise for drums), a lookahead scheduler on `ctx.currentTime`, tempo change at the next bar, `stop()` clearing the timer and stopping started voices
 
 - [ ] 04-03 Renderer: animations and swipe direction
   - Wave: 2 | Depends on: 04-01 | Review: alone

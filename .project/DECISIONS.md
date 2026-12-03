@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Music loop and mix
+
+- Type: decision
+- Phase: phase 04
+- What: The music is a four-bar A-minor loop (Am, F, C, G) in sixteenth steps on a bus gain of 0.3, scheduled every 25 ms with 100 ms lookahead; `start()` while playing restarts from bar 1 at the new tempo, and levels below 1 count as level 1.
+- Why: Keeps the music under the effects and leaves pattern and mix as constants.
+- Cost of change: low
+
 ## 2026-12-04 AV-05 end-to-end proof
 
 - Type: decision
