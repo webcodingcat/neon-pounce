@@ -37,6 +37,8 @@ export interface Tuning {
   cleanerChance: number;
   /** Minimum movement in CSS px for a swipe. */
   swipeMinPx: number;
+  /** Margin in CSS px around a ring's circle that still counts as a tap on it. */
+  tapTolerancePx: number;
 }
 
 export const TUNING: Tuning = {
@@ -71,4 +73,5 @@ export const TUNING: Tuning = {
   jokerChance: 0.03,
   cleanerChance: 0.02,
   swipeMinPx: 30,
+  tapTolerancePx: 10,
 };

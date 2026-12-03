@@ -38,6 +38,7 @@ No checks yet.
 | jokerChance         | 0.03                 |
 | cleanerChance       | 0.02                 |
 | swipeMinPx          | 30                   |
+| tapTolerancePx      | 10                   |
 
 ### levels
 

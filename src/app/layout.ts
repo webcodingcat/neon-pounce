@@ -1,5 +1,5 @@
 // Pure board geometry between screen pixels and the rules core.
-import type { Position, RingIndex } from "../core/index.ts";
+import { type Position, type RingIndex, TUNING, type Tuning } from "../core/index.ts";
 
 export interface Point {
   x: number;
@@ -56,14 +56,21 @@ export function slotAngle(position: Position): number {
   return (position * 2 + 1) * (Math.PI / 6);
 }
 
-/** The ring whose 60° sector holds the point, at any distance; null inside the centre disc. */
-export function ringAt(l: Layout, x: number, y: number): RingIndex | null {
-  const dx = x - l.cx;
-  const dy = y - l.cy;
-  if (Math.hypot(dx, dy) < l.centreRadius) return null;
-  const angle = Math.atan2(dx, -dy); // 0 = 12 o'clock, clockwise, range (-PI, PI]
-  const turns = (angle + 2 * Math.PI) % (2 * Math.PI);
-  // Sector of ring r spans its angle +-30°; ring 0 is centred at 60°.
-  const sector = Math.floor((turns + SECTOR / 2) / SECTOR) % 6; // 0 = 12 o'clock
-  return ((sector + 5) % 6) as RingIndex;
+/**
+ * The ring whose circle, widened by `tapTolerancePx`, holds the point; the nearer ring
+ * centre wins where two hold it. Null elsewhere and inside the centre disc.
+ */
+export function ringAt(l: Layout, x: number, y: number, tuning: Tuning = TUNING): RingIndex | null {
+  if (Math.hypot(x - l.cx, y - l.cy) < l.centreRadius) return null;
+  let best: RingIndex | null = null;
+  let bestDistance = l.ringRadius + tuning.tapTolerancePx;
+  for (let ring = 0; ring < 6; ring++) {
+    const c = ringCentre(l, ring as RingIndex);
+    const d = Math.hypot(x - c.x, y - c.y);
+    if (d <= bestDistance) {
+      best = ring as RingIndex;
+      bestDistance = d;
+    }
+  }
+  return best;
 }
