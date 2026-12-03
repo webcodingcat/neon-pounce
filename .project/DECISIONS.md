@@ -27,6 +27,54 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-03 Layout carries the board size and HUD constants
+
+- Type: decision
+- Phase: phase 01
+- What: `Layout` gets `size`, and `computeLayout` takes the area below the 48 px HUD with board side `min(width, height - 96)`.
+- Why: Renderer and tests need the board side, and UI-SPEC reserves the HUD strip and margin.
+- Cost of change: low
+
+## 2026-12-03 Simulation results count clears and the placement limit
+
+- Type: decision
+- Phase: phase 01
+- What: `GameResult` gets `ringsCleared` and `hitLimit`, and `sim/report.ts` gets `writeReport(path, tuning?)` used by the CLI and the unit test.
+- Why: The phase 01 report shows clears and limit hits, and the test must not overwrite the committed report.
+- Cost of change: low
+
+## 2026-12-03 Phase 01 rules without score and penalties
+
+- Type: decision
+- Phase: phase 01
+- What: `step` reports `points` 0, a taken slot emits `mistap` with `penaltyMs` 0, and `swipe`, `tick`, `pause` and `resume` leave the state unchanged until phase 02.
+- Why: Scoring, timer and penalties arrive in phase 02; the event shapes stay as ARCHITECTURE.md defines them.
+- Cost of change: low
+
+## 2026-12-03 Taken slot gets its own MOVE-02 test
+
+- Type: decision
+- Phase: phase 01
+- What: A tap on a taken slot leaving rings and piece unchanged gets a second MOVE-02 test row.
+- Why: Players hit this case all the time, and the check stays valid when phase 02 adds the penalty.
+- Cost of change: low
+
+## 2026-12-03 Scaffold tests replaced
+
+- Type: decision
+- Phase: phase 01
+- What: `e2e/smoke.spec.ts` and `src/core/index.test.ts` are deleted; the UI-05 layout test replaces the smoke test.
+- Why: The smoke test is superseded and the unit test only checked the removed `GAME_NAME`.
+- Cost of change: low
+
+## 2026-12-03 Documentation tests under src
+
+- Type: decision
+- Phase: phase 01
+- What: The DOC tests live in `src/docs.test.ts`.
+- Why: Vitest only collects tests under `src/` and `sim/`.
+- Cost of change: low
+
 ## 2026-12-03 Spec approved
 
 - Type: approval

@@ -158,8 +158,9 @@ function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: 
 
 ```ts
 interface Point { x: number; y: number; }
-interface Layout { cx: number; cy: number; centreRadius: number; ringRadius: number; ringDistance: number; }
-function computeLayout(width: number, height: number): Layout;          // board area in CSS pixels
+interface Layout { cx: number; cy: number; size: number; centreRadius: number; ringRadius: number; ringDistance: number; }
+const HUD_HEIGHT_PX = 48; const BOARD_MARGIN_PX = 96;
+function computeLayout(width: number, height: number): Layout;          // area below the HUD in CSS pixels; size = min(width, height - BOARD_MARGIN_PX)
 function ringCentre(l: Layout, ring: RingIndex): { x: number; y: number };
 function ringAt(l: Layout, x: number, y: number): RingIndex | null;     // 60° sector around the ring's angle; null inside the centre disc
 function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swipe";
@@ -220,12 +221,14 @@ function beginnerBot(): Bot;
 function skilledBot(dial: number): Bot;                 // dial 0..1, the sorting inclination
 function playGame(bot: Bot, seed: number, tuning?: Tuning): GameResult;
 interface GameResult { seed: number; placements: number; level: number; score: number; firstClearAt: number | null;
-                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number; }
+                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number;
+                       ringsCleared: number; hitLimit: boolean; }
 interface SuiteResult { configs: { name: string; dial: number | null; games: GameResult[] }[]; tuning: Tuning; }
 interface CheckResult { id: string; passed: boolean; measured: string; limit: string; }  // id "SIM-02".."SIM-06"
 function runSuite(tuning?: Tuning): SuiteResult;      // all bots x all seeds of SPEC.md "Simulation"
 function evaluateChecks(s: SuiteResult): CheckResult[];
 function renderReport(s: SuiteResult, checks: CheckResult[]): string; // Markdown
+function writeReport(path: string, tuning?: Tuning): void;             // runSuite + checks + renderReport to a file
 ```
 
   `playGame` runs the core with virtual time: per piece it draws the bot's
