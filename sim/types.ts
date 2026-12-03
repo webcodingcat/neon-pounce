@@ -43,3 +43,9 @@ export interface CheckResult {
 export const SEEDS: number[] = Array.from({ length: 200 }, (_, i) => i + 1);
 
 export const MAX_PLACEMENTS = 2000;
+
+/** Sorting dials of the skilled bot in the suite. */
+export const DIALS: number[] = [0, 0.25, 0.5, 0.75, 1];
+
+/** The dial meant by "skilled bot" without a dial. */
+export const DEFAULT_DIAL = 0.5;
