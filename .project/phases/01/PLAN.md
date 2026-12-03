@@ -102,14 +102,14 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - [x] `src/app/layout.ts`: `computeLayout` (centre disc 0.16 S, ring distance ~0.335 S, ring radius ~0.155 S), `ringCentre` (ring 0 at 2 o'clock, clockwise), `slotAngle`, `ringAt` (null inside the centre disc, else the ring whose 60° sector holds the point, any distance)
   - [x] `src/app/gesture.ts`: `classifyGesture` with `swipeMinPx` from the tuning (its MOVE-12 test follows in phase 02)
 
-- [ ] 01-03 Simulation
+- [x] 01-03 Simulation
   - Wave: 2 | Depends on: 01-01 | Review: alone
   - Requirements: SIM-01, SIM-09 | Tests: sim/sim.test.ts
   - Reads: ARCHITECTURE.md "Simulation"; SPEC.md "Simulation" (beginner bot, error rate, measures); CONTEXT.md; E1, E2
   - Size: ~320 lines in 6 files
-  - [ ] `sim/types.ts`, `sim/bots.ts` (beginner bot: probability 0.55 fullest ring with a free slot at the piece's position, else a uniformly random such ring, ties to the lowest index; error rate 0.08 to a uniformly random other ring; swipe on a blockade), `sim/play.ts` (`playGame` with the bot's own sfc32, stops at status "over" or `MAX_PLACEMENTS`; `runSuite` over `SEEDS`; `evaluateChecks` returns `[]`)
-  - [ ] `sim/report.ts` (`renderReport`: games, games at the limit, placements min/median/max, rings cleared per game median, first clear median and share later than 20 or never, the tuning values; `writeReport`), `sim/cli.ts` (calls `writeReport("sim/report.md")`, prints a short summary), script `"sim": "node sim/cli.ts"` in `package.json`
-  - [ ] Run `npm run sim` and commit the generated `sim/report.md`
+  - [x] `sim/types.ts`, `sim/bots.ts` (beginner bot: probability 0.55 fullest ring with a free slot at the piece's position, else a uniformly random such ring, ties to the lowest index; error rate 0.08 to a uniformly random other ring; swipe on a blockade), `sim/play.ts` (`playGame` with the bot's own sfc32, stops at status "over" or `MAX_PLACEMENTS`; `runSuite` over `SEEDS`; `evaluateChecks` returns `[]`)
+  - [x] `sim/report.ts` (`renderReport`: games, games at the limit, placements min/median/max, rings cleared per game median, first clear median and share later than 20 or never, the tuning values; `writeReport`), `sim/cli.ts` (calls `writeReport("sim/report.md")`, prints a short summary), script `"sim": "node sim/cli.ts"` in `package.json`
+  - [x] Run `npm run sim` and commit the generated `sim/report.md`
 
 - [ ] 01-04 Browser app
   - Wave: 3 | Depends on: 01-01, 01-02 | Review: alone
