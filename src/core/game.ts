@@ -2,6 +2,7 @@
 // takes all chance from `state.rng`.
 import { drawPiece } from "./draw.ts";
 import { createRng } from "./rng.ts";
+import { clearPoints, isSingleColour, nextCombo, placementPoints } from "./score.ts";
 import { TUNING, type Tuning } from "./tuning.ts";
 import { endTurn, levelInfo, type StepResult, swipe, tick, timeout } from "./turn.ts";
 import type { GameEvent, GameState, Input, RingIndex, Slot } from "./types.ts";
@@ -40,12 +41,6 @@ export function newGame(seed: number, tuning: Tuning = TUNING): GameState {
   };
 }
 
-// All non-joker segments of a full ring share one colour.
-function oneColour(ring: Slot[]): boolean {
-  const colours = new Set(ring.flatMap((s) => (s?.kind === "segment" ? [s.colour] : [])));
-  return colours.size <= 1;
-}
-
 function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
   const piece = state.current;
   const target = state.rings[ring];
@@ -66,19 +61,46 @@ function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
   const rings = state.rings.map((slots) => [...slots]);
   const filled = rings[ring] as Slot[];
   filled[piece.position] = { kind: "segment", colour: piece.colour };
-  const events: GameEvent[] = [{ type: "placed", ring, position: piece.position, points: 0 }];
-  if (filled.every((slot) => slot !== null)) {
+  // Points use the multiplier of the level before any level-up of this placement.
+  const { multiplier } = levelInfo(state.level, tuning);
+  const points = placementPoints(multiplier, tuning);
+  const events: GameEvent[] = [{ type: "placed", ring, position: piece.position, points }];
+  const cleared = filled.every((slot) => slot !== null);
+  const combo = nextCombo(state.combo, cleared, tuning);
+  let { score, discards, singleColourRings } = state;
+  score += points;
+  if (cleared) {
     rings[ring] = filled.map(() => null);
+    const singleColour = isSingleColour(filled);
+    const ringPoints = clearPoints(multiplier, singleColour, combo, tuning);
+    score += ringPoints;
     events.push({
       type: "ringCleared",
       ring,
-      singleColour: oneColour(filled),
+      singleColour,
       byCleaner: false,
-      combo: 0,
-      points: 0,
+      combo,
+      points: ringPoints,
     });
+    if (singleColour) {
+      singleColourRings += 1;
+      if (discards < tuning.discardsMax) {
+        discards += 1;
+        events.push({ type: "discardReturned" });
+      }
+    }
   }
-  return endTurn({ ...state, rings, placements: state.placements + 1 }, events, false, tuning);
+  const next: GameState = {
+    ...state,
+    rings,
+    placements: state.placements + 1,
+    score,
+    combo,
+    longestCombo: Math.max(state.longestCombo, combo),
+    discards,
+    singleColourRings,
+  };
+  return endTurn(next, events, false, tuning);
 }
 
 export function step(state: GameState, input: Input, tuning: Tuning = TUNING): StepResult {

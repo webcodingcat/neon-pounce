@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import * as core from "./index.ts";
 import {
   type Colour,
   type GameEvent,
   type GameState,
   type Input,
+  isSingleColour,
   newGame,
   type Piece,
   type Position,
@@ -43,25 +43,19 @@ function fullestFittingRing(state: GameState): RingIndex | null {
   return best;
 }
 
-function expectValidSegment(piece: Piece) {
+// A segment with a position 0..5 and a colour of the given level (default 1).
+function expectValidSegment(piece: Piece, level = 1) {
   const { position, colour } = segmentOf(piece);
   expect(Number.isInteger(position)).toBe(true);
   expect(position).toBeGreaterThanOrEqual(0);
   expect(position).toBeLessThanOrEqual(5);
   expect(Number.isInteger(colour)).toBe(true);
   expect(colour).toBeGreaterThanOrEqual(0);
-  expect(colour).toBeLessThan(TUNING.levels[0]?.colours ?? 0);
+  expect(colour).toBeLessThan(TUNING.levels[level - 1]?.colours ?? 0);
 }
 
 function otherColour(colour: Colour): Colour {
   return (colour === 0 ? 1 : 0) as Colour;
-}
-
-// isSingleColour is a new export of this phase; looked up by name so the file compiles before it exists.
-function isSingleColour(ring: Slot[]): boolean {
-  const fn = (core as unknown as { isSingleColour?: (ring: Slot[]) => boolean }).isSingleColour;
-  if (typeof fn !== "function") throw new Error("isSingleColour is not exported from src/core");
-  return fn(ring);
 }
 
 const PENALTIES = TUNING.mistapPenaltiesMs;
@@ -174,12 +168,12 @@ describe("Core", () => {
         const result = step(state, { type: "tap", ring });
         for (const event of result.events) {
           if (event.type === "spawned") {
-            expectValidSegment(event.piece);
+            expectValidSegment(event.piece, result.state.level);
             spawns++;
           }
         }
         state = result.state;
-        if (state.status === "playing") expectValidSegment(state.current);
+        if (state.status === "playing") expectValidSegment(state.current, state.level);
       }
       expect(spawns).toBeGreaterThan(0);
     });
