@@ -136,12 +136,12 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - [x] `src/core/tuning.ts`: `tapTolerancePx: 10` in `Tuning` and `TUNING`; `src/app/layout.ts`: `ringAt(l, x, y, tuning = TUNING)` returns the ring whose circle (radius `ringRadius`) plus `tapTolerancePx` holds the point, the nearer ring centre where two hold it, null elsewhere and inside the centre disc
   - [x] Check that `src/app/input.ts` still sends no tap for a null ring, so taps beside the rings do nothing
 
-- [ ] 01-08 Documentation of the finding
+- [x] 01-08 Documentation of the finding
   - Wave: 6 | Depends on: 01-07 | Review: alone
   - Requirements: DOC-02 | Tests: src/docs.test.ts
   - Reads: README.md "How to play"; REQUIREMENTS.md MOVE-10
   - Size: ~3 lines in 1 file
-  - [ ] README.md "How to play": a tap counts on a ring or just beside its edge; taps elsewhere do nothing
+  - [x] README.md "How to play": a tap counts on a ring or just beside its edge; taps elsewhere do nothing
 
 ## Close
 

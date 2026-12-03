@@ -11,10 +11,12 @@ The game is still being built; this is what the current version plays.
 - A new piece appears in the centre disc. Its spot on the clock face is fixed:
   each piece keeps its spot and lands in the same slot of whichever ring you
   choose.
-- You only choose the ring: tap it. If that slot of the ring is already
-  taken, nothing happens and you can tap another ring.
+- You only choose the ring: tap it. A tap counts on a ring or up to 10 px
+  beside its edge; taps anywhere else, the centre disc included, do nothing.
+- If that slot of the ring is already taken, nothing happens and you can tap
+  another ring.
 - When all six slots of a ring are filled, the ring clears and is empty again.
-- When the new piece fits no ring, the game is over. Tap the board to start
+- When the new piece fits no ring, the game is over. Tap any ring to start
   a new game.
 
 ## Prerequisites and setup
