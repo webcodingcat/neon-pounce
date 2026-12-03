@@ -86,13 +86,13 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - [ ] Tuning, RNG and types: `src/core/tuning.ts` (all values of SPEC.md), `src/core/rng.ts` (sfc32 seeded from a uint32, `int` via `next`), `src/core/types.ts`
   - [ ] Game: `src/core/draw.ts` (uniform draw: `rng.int(6)` position, then `rng.int(colours)` colour; comment that phase 03 replaces it), `src/core/game.ts` (`newGame`, `step`, `levelInfo` with the behaviour under Interfaces; never mutates its argument, no literal game numbers), `src/core/index.ts` re-exports
 
-- [ ] 01-05 Pages workflow
+- [x] 01-05 Pages workflow
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: PWA-02 | Tests: -
   - Reads: SPEC.md "Repository", "Stack" (base path, `version.json`); RESEARCH.md "GitHub Pages enablement"; research/stack.md section 7; CONTEXT.md
   - Size: ~45 lines in 1 file
-  - [ ] `.github/workflows/pages.yml`: on push to `main`; permissions contents read, pages write, id-token write; concurrency group `pages`; build job (checkout v7, setup-node v7 Node 26 with npm cache, `npm ci`, `npm run build`, configure-pages v6 without inputs, upload-pages-artifact v5 with path `dist`); deploy job with `environment: github-pages` and deploy-pages v5
-  - [ ] Switch Pages on once with `gh`: `gh api repos/webcodingcat/neon-pounce/pages` (404 = off), then `gh api -X POST repos/webcodingcat/neon-pounce/pages -f build_type=workflow`; on 409 `gh api -X PUT ... -f build_type=workflow`; verify with GET that `build_type` is `workflow`. Report the result; no file changes
+  - [x] `.github/workflows/pages.yml`: on push to `main`; permissions contents read, pages write, id-token write; concurrency group `pages`; build job (checkout v7, setup-node v7 Node 26 with npm cache, `npm ci`, `npm run build`, configure-pages v6 without inputs, upload-pages-artifact v5 with path `dist`); deploy job with `environment: github-pages` and deploy-pages v5
+  - [x] Switch Pages on once with `gh`: `gh api repos/webcodingcat/neon-pounce/pages` (404 = off), then `gh api -X POST repos/webcodingcat/neon-pounce/pages -f build_type=workflow`; on 409 `gh api -X PUT ... -f build_type=workflow`; verify with GET that `build_type` is `workflow`. Report the result; no file changes
 
 - [ ] 01-02 Layout and gestures
   - Wave: 2 | Depends on: 01-01 | Review: alone
