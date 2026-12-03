@@ -117,4 +117,20 @@ conversation, ask when something is unclear.
 
 ## Build and test commands
 
-<filled in by /wcc:prepare>
+- Install: `npm ci` (first time on a machine also
+  `npx playwright install chromium webkit`).
+- Lint: `npm run lint` (Biome); one directory: `npx biome check src/core`.
+  Fix formatting: `npm run format`.
+- Type check: `npm run typecheck` (whole project only; it is fast).
+- Unit tests and simulation checks (fast): `npm test`; one directory or file:
+  `npx vitest run src/core` or `npx vitest run sim/checks.test.ts`; by name:
+  `npx vitest run -t "<pattern>"`.
+- Build: `npm run build` (writes `dist/`, including `version.json`).
+- End-to-end tests (slow, they build the app and serve it with
+  `vite preview` on port 4173, then drive Chromium and WebKit):
+  `npm run e2e`. The list reporter logs each test as it starts and ends;
+  each test is limited to 30 s, the whole run to 10 min (about twice the
+  expected run). Filter by test name: `npm run e2e -- -g "<regexp>"`;
+  one project: `npm run e2e -- --project mobile-chromium`. Tests tagged
+  `@webkit` also run in "mobile-webkit", tests tagged `@desktop` in
+  "desktop-chromium".
