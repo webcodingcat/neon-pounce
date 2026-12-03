@@ -1,4 +1,5 @@
-// Draws the board flat (no glow) on the canvas; reads the state, never changes it.
+// Draws the neon board on the canvas; reads the state, never changes it.
+// Glowing shapes are copied from pre-rendered sprites; the frame path uses no shadowBlur or filter.
 import {
   type GameState,
   levelInfo,
@@ -6,57 +7,59 @@ import {
   type RingIndex,
   type Slot,
 } from "../../core/index.ts";
-import { type Layout, ringCentre, slotAngle } from "../layout.ts";
+import { computeLayout, type Layout, ringCentre, slotAngle } from "../layout.ts";
+import {
+  BACKGROUND,
+  buildSprites,
+  drawSprite,
+  type Sprite,
+  type Sprites,
+  wedgePath,
+} from "./sprites.ts";
 
-const BACKGROUND = "#0b0618";
 const OUTLINE = "#3b2a66";
-const JOKER = "#ffffff";
 const TIMER = "#22e6ff";
 const TIMER_LOW = "#ff3d6e";
 /** Below this remaining time the timer arc turns red. */
 const TIMER_LOW_MS = 1000;
-/** Segment palette of UI-SPEC.md, indexed by the core's `Colour`. */
-const PALETTE = ["#22e6ff", "#ff3df2", "#ffe23d", "#7dff3d", "#ff8a1f", "#9b6bff"] as const;
+/** Highest pixel ratio of the backing store and the sprites. */
+const MAX_DPR = 2;
+/** Glow layers under the sharp timer arc: width factor and opacity, widest first. */
+const TIMER_GLOW = [
+  { width: 4, alpha: 0.12 },
+  { width: 2.5, alpha: 0.22 },
+  { width: 1.6, alpha: 0.4 },
+] as const;
 
 /** Ring indices and slot positions share the range 0..5. */
 const INDICES: (Position & RingIndex)[] = [0, 1, 2, 3, 4, 5];
-const HALF_WEDGE = Math.PI / 6;
-/** Gap between neighbouring wedges as a share of the wedge radius. */
-const GAP_FRACTION = 0.05;
 
-/** Sizes the canvas backing store to its CSS size times the device pixel ratio. */
+/** Sprites of the current layout and pixel ratio; rebuilt when either changes. */
+let sprites: Sprites | null = null;
+
+function pixelRatio(): number {
+  return Math.min(window.devicePixelRatio || 1, MAX_DPR);
+}
+
+function spritesFor(l: Layout, dpr: number): Sprites {
+  if (!sprites || sprites.size !== l.size || sprites.dpr !== dpr) sprites = buildSprites(l, dpr);
+  return sprites;
+}
+
+/** Backing store at CSS size × min(devicePixelRatio, 2); rebuilds the glow sprites. */
 export function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: number): void {
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = pixelRatio();
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-}
-
-/**
- * A 60° wedge around `angle` (0 = 12 o'clock, clockwise) with its tip at (x, y),
- * moved outwards along its bisector so that neighbours keep a small gap.
- */
-function wedge(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  angle: number,
-  r: number,
-): void {
-  const gap = GAP_FRACTION * r;
-  const tipX = x + gap * Math.sin(angle);
-  const tipY = y - gap * Math.cos(angle);
-  const start = angle - HALF_WEDGE - Math.PI / 2; // canvas angles start at 3 o'clock
-  ctx.beginPath();
-  ctx.moveTo(tipX, tipY);
-  ctx.arc(tipX, tipY, r - gap, start, start + 2 * HALF_WEDGE);
-  ctx.closePath();
+  sprites = buildSprites(computeLayout(width, height), dpr);
 }
 
 /**
  * Remaining time as an arc around the centre disc: the full circle is the full
  * time of the level; the arc shrinks clockwise, its end stays at 12 o'clock.
+ * Its glow is a few wider translucent strokes under the sharp arc.
  */
 function drawTimer(ctx: CanvasRenderingContext2D, l: Layout, state: GameState): void {
   if (state.timerMs === null) return;
@@ -65,98 +68,73 @@ function drawTimer(ctx: CanvasRenderingContext2D, l: Layout, state: GameState): 
   const width = Math.max(2, l.centreRadius * 0.08);
   ctx.beginPath();
   ctx.arc(l.cx, l.cy, l.centreRadius + width, top + (1 - share) * 2 * Math.PI, top + 2 * Math.PI);
-  ctx.lineWidth = width;
-  ctx.lineCap = "butt";
-  ctx.strokeStyle = state.timerMs < TIMER_LOW_MS ? TIMER_LOW : TIMER;
-  ctx.stroke();
-}
-
-/** A five-pointed star centred at (x, y) with outer radius r, one point up. */
-function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  const inner = r * 0.4;
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const radius = i % 2 === 0 ? r : inner;
-    const a = (i * Math.PI) / 5;
-    const px = x + radius * Math.sin(a);
-    const py = y - radius * Math.cos(a);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-}
-
-/** Cleaner: a white circle with a diagonal wiper line. */
-function drawCleaner(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  const lineWidth = Math.max(2, r * 0.14);
-  ctx.lineWidth = lineWidth;
   ctx.lineCap = "round";
-  ctx.strokeStyle = JOKER;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, 2 * Math.PI);
-  ctx.stroke();
-  const d = r * 0.6;
-  ctx.beginPath();
-  ctx.moveTo(x - d, y + d);
-  ctx.lineTo(x + d, y - d);
+  ctx.strokeStyle = state.timerMs < TIMER_LOW_MS ? TIMER_LOW : TIMER;
+  for (const layer of TIMER_GLOW) {
+    ctx.globalAlpha = layer.alpha;
+    ctx.lineWidth = width * layer.width;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineCap = "butt";
+  ctx.lineWidth = width;
   ctx.stroke();
 }
 
-function slotFill(slot: Slot): string | null {
+function slotSprite(s: Sprites, slot: Slot): Sprite | null {
   if (slot === null) return null;
-  return slot.kind === "joker" ? JOKER : (PALETTE[slot.colour] ?? null);
+  return slot.kind === "joker" ? s.jokerSlot : (s.slot[slot.colour] ?? null);
 }
 
+/** 04-01: drawBoard(canvas, l, state); 04-03 adds the animations and the frame time. */
 export function drawBoard(canvas: HTMLCanvasElement, l: Layout, state: GameState): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = pixelRatio();
+  const s = spritesFor(l, dpr);
+  ctx.globalCompositeOperation = "source-over";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+  // Outlines of every slot and the centre disc, without glow.
   ctx.lineWidth = Math.max(1, l.size * 0.006);
   ctx.lineJoin = "round";
+  ctx.strokeStyle = OUTLINE;
+  for (const ring of INDICES) {
+    const c = ringCentre(l, ring);
+    for (const p of INDICES) {
+      wedgePath(ctx, c.x, c.y, slotAngle(p), l.ringRadius);
+      ctx.stroke();
+    }
+  }
+  ctx.beginPath();
+  ctx.arc(l.cx, l.cy, l.centreRadius, 0, 2 * Math.PI);
+  ctx.stroke();
 
+  // Glowing shapes add their light to the board.
+  ctx.globalCompositeOperation = "lighter";
   for (const ring of INDICES) {
     const slots = state.rings[ring] ?? [];
     const c = ringCentre(l, ring);
     for (const p of INDICES) {
-      wedge(ctx, c.x, c.y, slotAngle(p), l.ringRadius);
-      const fill = slotFill(slots[p] ?? null);
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.fill();
-      }
-      ctx.strokeStyle = OUTLINE;
-      ctx.stroke();
-      if (slots[p]?.kind === "joker") {
-        // Small star in the background colour inside the white wedge.
-        const a = slotAngle(p);
-        const d = l.ringRadius * 0.6;
-        star(ctx, c.x + d * Math.sin(a), c.y - d * Math.cos(a), l.ringRadius * 0.2);
-        ctx.fillStyle = BACKGROUND;
-        ctx.fill();
-      }
+      const sprite = slotSprite(s, slots[p] ?? null);
+      if (sprite) drawSprite(ctx, sprite, dpr, c.x, c.y, slotAngle(p));
     }
   }
 
-  ctx.beginPath();
-  ctx.arc(l.cx, l.cy, l.centreRadius, 0, 2 * Math.PI);
-  ctx.strokeStyle = OUTLINE;
-  ctx.stroke();
-
   const piece = state.current;
-  if (piece.kind === "segment") {
-    wedge(ctx, l.cx, l.cy, slotAngle(piece.position), l.centreRadius * 0.9);
-    ctx.fillStyle = PALETTE[piece.colour] ?? JOKER;
-    ctx.fill();
-  } else if (piece.kind === "joker") {
-    star(ctx, l.cx, l.cy, l.centreRadius * 0.75);
-    ctx.fillStyle = JOKER;
-    ctx.fill();
-  } else {
-    drawCleaner(ctx, l.cx, l.cy, l.centreRadius * 0.6);
+  const centre =
+    piece.kind === "segment"
+      ? s.centre[piece.colour]
+      : piece.kind === "joker"
+        ? s.joker
+        : s.cleaner;
+  if (centre) {
+    const angle = piece.kind === "segment" ? slotAngle(piece.position) : 0;
+    drawSprite(ctx, centre, dpr, l.cx, l.cy, angle);
   }
 
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawTimer(ctx, l, state);
 }
