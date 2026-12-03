@@ -1,8 +1,9 @@
 // Entry point of the browser app: owns the single GameState, the frame loop and the screens.
 import "./style.css";
 import { type GameState, type Input, newGame, step } from "../core/index.ts";
-import { attachInput } from "./input.ts";
+import { attachInput, type Swipe } from "./input.ts";
 import { computeLayout, type Layout } from "./layout.ts";
+import { createAnimations } from "./render/animations.ts";
 import { drawBoard, resizeCanvas } from "./render/board.ts";
 import { showGameOver } from "./screens/gameover.ts";
 import { type Hud, mountHud } from "./screens/hud.ts";
@@ -36,9 +37,12 @@ let layout: Layout | null = null;
 /** Timestamp of the previous frame; null makes the next frame a baseline only. */
 let lastTs: number | null = null;
 let removeScreen: (() => void) | null = null;
+const anims = createAnimations();
+/** True while the last frame drawn outside play still showed an animation. */
+let animating = false;
 
-function redraw(): void {
-  if (layout && state) drawBoard(boardCanvas, layout, state);
+function redraw(now: number = performance.now()): void {
+  if (layout && state) drawBoard(boardCanvas, layout, state, anims, now);
 }
 
 function setScreen(remove: (() => void) | null): void {
@@ -56,6 +60,7 @@ function startGame(): void {
   setScreen(null);
   state = newGame(randomSeed());
   lastTs = null;
+  anims.clear();
   hud = mountHud(hudRoot);
   hud.update(state);
   redraw();
@@ -82,10 +87,12 @@ function finishGame(s: GameState): void {
   );
 }
 
-function apply(input: Input): void {
+function apply(input: Input, now: number, swipe?: Swipe): void {
   if (state?.status !== "playing") return;
+  const before = state;
   const result = step(state, input);
   state = result.state;
+  if (result.events.length > 0) anims.push(result.events, before, now, swipe);
   if (result.events.length > 0) hud?.update(state);
   if (result.events.some((e) => e.type === "gameOver")) finishGame(state);
 }
@@ -94,11 +101,14 @@ function frame(ts: number): void {
   requestAnimationFrame(frame);
   if (state?.status !== "playing") {
     lastTs = null;
+    // Finish running animations (a game over), then draw one last frame without them.
+    if (animating || anims.active(ts)) redraw(ts);
+    animating = anims.active(ts);
     return;
   }
-  if (lastTs !== null) apply({ type: "tick", ms: Math.min(ts - lastTs, MAX_FRAME_MS) });
+  if (lastTs !== null) apply({ type: "tick", ms: Math.min(ts - lastTs, MAX_FRAME_MS) }, ts);
   lastTs = ts;
-  redraw();
+  redraw(ts);
 }
 
 new ResizeObserver(() => {
@@ -112,9 +122,10 @@ new ResizeObserver(() => {
 attachInput(
   boardCanvas,
   () => layout,
-  (input) => {
-    apply(input);
-    redraw();
+  (input, swipe) => {
+    const now = performance.now();
+    apply(input, now, swipe);
+    redraw(now);
   },
 );
 

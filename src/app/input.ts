@@ -4,10 +4,16 @@ import type { Input, RingIndex } from "../core/index.ts";
 import { classifyGesture } from "./gesture.ts";
 import { type Layout, type Point, ringAt } from "./layout.ts";
 
+/** Pointer movement from down to up in CSS px; gives a discard its direction. */
+export interface Swipe {
+  dx: number;
+  dy: number;
+}
+
 export function attachInput(
   canvas: HTMLCanvasElement,
   getLayout: () => Layout | null,
-  onInput: (input: Input) => void,
+  onInput: (input: Input, swipe?: Swipe) => void,
 ): void {
   let down: { pointerId: number; point: Point; ring: RingIndex | null } | null = null;
 
@@ -30,9 +36,10 @@ export function attachInput(
     if (!down || down.pointerId !== e.pointerId) return;
     const { point, ring } = down;
     down = null;
-    if (classifyGesture(point, pointOf(e)) === "swipe") {
+    const up = pointOf(e);
+    if (classifyGesture(point, up) === "swipe") {
       // A swipe counts wherever it started on the board.
-      onInput({ type: "swipe" });
+      onInput({ type: "swipe" }, { dx: up.x - point.x, dy: up.y - point.y });
     } else if (ring !== null) {
       onInput({ type: "tap", ring });
     }

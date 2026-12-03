@@ -8,6 +8,7 @@ import {
   type Slot,
 } from "../../core/index.ts";
 import { computeLayout, type Layout, ringCentre, slotAngle } from "../layout.ts";
+import type { Animations } from "./animations.ts";
 import {
   BACKGROUND,
   buildSprites,
@@ -86,8 +87,14 @@ function slotSprite(s: Sprites, slot: Slot): Sprite | null {
   return slot.kind === "joker" ? s.jokerSlot : (s.slot[slot.colour] ?? null);
 }
 
-/** 04-01: drawBoard(canvas, l, state); 04-03 adds the animations and the frame time. */
-export function drawBoard(canvas: HTMLCanvasElement, l: Layout, state: GameState): void {
+/** Draws the board of `state`, then the animations running at `now`, then the timer arc. */
+export function drawBoard(
+  canvas: HTMLCanvasElement,
+  l: Layout,
+  state: GameState,
+  anims: Animations,
+  now: number,
+): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const dpr = pixelRatio();
@@ -134,6 +141,8 @@ export function drawBoard(canvas: HTMLCanvasElement, l: Layout, state: GameState
     const angle = piece.kind === "segment" ? slotAngle(piece.position) : 0;
     drawSprite(ctx, centre, dpr, l.cx, l.cy, angle);
   }
+
+  anims.draw(ctx, l, s, now);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawTimer(ctx, l, state);
