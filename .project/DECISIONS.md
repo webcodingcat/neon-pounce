@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Position bag refill order
+
+- Type: decision
+- Phase: phase 03
+- What: A refilled position bag lists positions 0..5 once, then again for each further copy, and a draw with no positive weight left takes the last entry.
+- Why: A seed always gives the same pieces; the fallback cannot occur because a full ring always clears.
+- Cost of change: low
+
+## 2026-12-04 Colour refill at level change
+
+- Type: decision
+- Phase: phase 03
+- What: endTurn requests a colour refill when the new level's colour count differs from that of the previous spawn's level, and the refill happens before the bonus roll, so a bonus spawn returns the refilled bag; newGame never forces one.
+- Why: A level-up spawn that is a bonus piece must not lose the new colour.
+- Cost of change: low
+
 ## 2026-12-04 Bot wait before each action
 
 - Type: decision

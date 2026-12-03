@@ -84,15 +84,15 @@ checks table and the tuning values.
 
 ## Plans
 
-- [ ] 03-01 Core: position and colour bags, bonus roll
+- [x] 03-01 Core: position and colour bags, bonus roll
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: GEN-01, GEN-02, GEN-03, BONUS-01 | Tests: src/core/draw.test.ts
   - Reads: REQUIREMENTS "Generator", "Bonus segments"; SPEC "Game rules in numbers" (position generator, colour generator, bonus pieces, order of one draw); ARCHITECTURE "Tuning", "Rules core"; CONTEXT.md; this plan's Interfaces
   - Size: ~180 lines in 4 files
   - Adjusts: src/core/game.test.ts, only where a helper assumes every spawned piece is a segment and a test now meets a bonus piece after placement 20 (patch `current` to a segment or let the helper take bonus pieces; what the tests check stays)
-  - [ ] Replace the uniform draw in `src/core/draw.ts` with `drawPiece` of the Interfaces (bonus roll, weighted position bag with forgiving start, colour bag with refill on a change of the colour count)
-  - [ ] Use it in `newGame` (`src/core/game.ts`) and `endTurn` (`src/core/turn.ts`), storing the bags and `lastWasBonus` in the state; weights use the rings after the move's clear
-  - [ ] Run `npx vitest run src/core` and `npm run e2e -- --project mobile-chromium` (the e2e harness mirrors the core, so a changed piece sequence must still play through)
+  - [x] Replace the uniform draw in `src/core/draw.ts` with `drawPiece` of the Interfaces (bonus roll, weighted position bag with forgiving start, colour bag with refill on a change of the colour count)
+  - [x] Use it in `newGame` (`src/core/game.ts`) and `endTurn` (`src/core/turn.ts`), storing the bags and `lastWasBonus` in the state; weights use the rings after the move's clear
+  - [x] Run `npx vitest run src/core` and `npm run e2e -- --project mobile-chromium` (the e2e harness mirrors the core, so a changed piece sequence must still play through)
 
 - [ ] 03-02 Core: joker and cleaner taps
   - Wave: 2 | Depends on: 03-01 | Review: alone
