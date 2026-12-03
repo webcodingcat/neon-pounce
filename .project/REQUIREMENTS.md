@@ -148,29 +148,29 @@ until a milestone takes it in.
 |-------------|-------|------|
 | MOVE-01 | 01 | yes |
 | MOVE-02 | 01 | yes |
-| MOVE-03 | 02 | |
-| MOVE-04 | 02 | |
-| MOVE-05 | 02 | |
-| MOVE-06 | 02 | |
-| MOVE-07 | 02 | |
-| MOVE-08 | 02 | |
+| MOVE-03 | 02 | yes |
+| MOVE-04 | 02 | yes |
+| MOVE-05 | 02 | yes |
+| MOVE-06 | 02 | yes |
+| MOVE-07 | 02 | yes |
+| MOVE-08 | 02 | yes |
 | MOVE-09 | 01 | yes |
 | MOVE-10 | 01 | yes |
-| MOVE-11 | 02 | |
-| MOVE-12 | 02 | |
-| RULE-01 | 02 | |
-| RULE-02 | 02 | |
-| RULE-03 | 02 | |
-| RULE-04 | 02 | |
-| RULE-05 | 02 | |
-| RULE-06 | 02 | |
-| RULE-07 | 02 | |
-| LVL-01 | 02 | |
-| LVL-02 | 02 | |
-| SCORE-01 | 02 | |
-| SCORE-02 | 02 | |
+| MOVE-11 | 02 | yes |
+| MOVE-12 | 02 | yes |
+| RULE-01 | 02 | yes |
+| RULE-02 | 02 | yes |
+| RULE-03 | 02 | yes |
+| RULE-04 | 02 | yes |
+| RULE-05 | 02 | yes |
+| RULE-06 | 02 | yes |
+| RULE-07 | 02 | yes |
+| LVL-01 | 02 | yes |
+| LVL-02 | 02 | yes |
+| SCORE-01 | 02 | yes |
+| SCORE-02 | 02 | yes |
 | SCORE-03 | 03 | |
-| SCORE-04 | 02 | |
+| SCORE-04 | 02 | yes |
 | BONUS-01 | 03 | |
 | BONUS-02 | 03 | |
 | BONUS-03 | 03 | |
@@ -188,8 +188,8 @@ until a milestone takes it in.
 | SIM-07 | 03 | |
 | SIM-08 | 03 | |
 | SIM-09 | 01 | yes |
-| UI-01 | 02 | |
-| UI-02 | 02 | |
+| UI-01 | 02 | yes |
+| UI-02 | 02 | yes |
 | UI-03 | 05 | |
 | UI-04 | 05 | |
 | UI-05 | 01 | yes |
@@ -205,7 +205,7 @@ until a milestone takes it in.
 | PWA-01 | 05 | |
 | PWA-02 | 01 | yes |
 | PLAY-01 | 01 | yes |
-| PLAY-02 | 02 | |
+| PLAY-02 | 02 | manual check open |
 | DOC-01 | all | |
 | DOC-02 | all | |
 | DOC-03 | all | |

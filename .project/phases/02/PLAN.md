@@ -114,3 +114,8 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - Size: ~80 lines in 1 file
   - Adjusts: -
   - [x] README.md: rewrite "How to play" with the full rules of this phase (timer, mis-tap penalties, swipe and discards, lives, levels, score, combo, game over and best score), every number from the tuning file; update "Development" (e2e tests of the game, the harness) and "Architecture" (screens, storage, frame loop).
+
+## Close
+
+- Unit suite and lint in full: green (141 tests).
+- End-to-end selection MOVE_11, UI_01, UI_02, SCORE_04: `npm run e2e -- -g "MOVE_11|UI_01|UI_02|SCORE_04"` ran green on bdeb00b; since then only README.md and planning documents changed, so it counts. The doc-writer's full `npm run e2e` also passed (9 tests).

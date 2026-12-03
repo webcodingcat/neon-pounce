@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 02 closed before its manual check
+
+- Type: decision
+- Phase: phase 02
+- What: Phase 02 was closed and merged before its manual check PLAY-02, which waits in "Open manual checks" of STATUS.md.
+- Why: The options say "Chain phases: yes" and "Manual checks: at the end", so the milestone collects the manual checks for its end.
+- Cost of change: low
+
 ## 2026-12-04 Board and HUD around the start screen
 
 - Type: decision

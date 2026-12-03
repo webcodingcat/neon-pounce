@@ -139,6 +139,8 @@ type RngState = [number, number, number, number];
 interface Rng { next(): number; /* uniform [0, 1) */ int(n: number): number; /* 0..n-1 */ state(): RngState; }
 function createRng(seed: number): Rng;
 function rngFromState(s: RngState): Rng;
+
+// src/core/turn.ts, exported from src/core/index.ts
 function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: number; multiplier: number };
 ```
 
