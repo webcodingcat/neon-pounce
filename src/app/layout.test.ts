@@ -1,14 +1,31 @@
 import { describe, expect, it } from "vitest";
-import type { RingIndex } from "../core/index.ts";
-import { computeLayout, ringAt } from "./layout.ts";
+import { type RingIndex, TUNING } from "../core/index.ts";
+import { computeLayout, ringAt, ringCentre } from "./layout.ts";
 
 const layout = computeLayout(400, 600);
+const tolerance = TUNING.tapTolerancePx;
+const rings: RingIndex[] = [0, 1, 2, 3, 4, 5];
 
-// Angle in degrees from 12 o'clock, clockwise; ring 0 sits at 2 o'clock (60°).
-function ringAngle(ring: RingIndex): number {
-  return 60 + ring * 60;
+// Point at `distance` from `from` in the direction of `to`.
+function towards(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  distance: number,
+): { x: number; y: number } {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy);
+  return { x: from.x + (dx / len) * distance, y: from.y + (dy / len) * distance };
 }
 
+// Point at `distance` from the ring centre, on the side facing away from the board centre.
+function outward(ring: RingIndex, distance: number): { x: number; y: number } {
+  const c = ringCentre(layout, ring);
+  const board = { x: layout.cx, y: layout.cy };
+  return towards(c, { x: 2 * c.x - board.x, y: 2 * c.y - board.y }, distance);
+}
+
+// Angle in degrees from 12 o'clock, clockwise.
 function pointAt(angleDeg: number, distance: number): { x: number; y: number } {
   const a = (angleDeg * Math.PI) / 180;
   return { x: layout.cx + distance * Math.sin(a), y: layout.cy - distance * Math.cos(a) };
@@ -16,48 +33,58 @@ function pointAt(angleDeg: number, distance: number): { x: number; y: number } {
 
 interface Case {
   name: string;
-  angle: number;
-  distance: number;
+  point: { x: number; y: number };
   expected: RingIndex | null;
 }
 
-const near = layout.centreRadius + 2;
-const far = layout.size;
 const cases: Case[] = [];
-for (const ring of [0, 1, 2, 3, 4, 5] as RingIndex[]) {
-  for (const [edge, offset] of [
-    ["counter-clockwise edge", -28],
-    ["middle", 0],
-    ["clockwise edge", 28],
-  ] as const) {
-    for (const [reach, distance] of [
-      ["near the centre", near],
-      ["far from the centre", far],
-    ] as const) {
-      cases.push({
-        name: `ring ${ring}, ${edge}, ${reach}`,
-        angle: ringAngle(ring) + offset,
-        distance,
-        expected: ring,
-      });
-    }
-  }
+for (const ring of rings) {
+  const next = ((ring + 1) % 6) as RingIndex;
+  const a = ringCentre(layout, ring);
+  const b = ringCentre(layout, next);
+  const half = Math.hypot(b.x - a.x, b.y - a.y) / 2;
+  cases.push(
+    { name: `ring ${ring}, centre`, point: a, expected: ring },
+    {
+      name: `ring ${ring}, just inside its edge`,
+      point: outward(ring, layout.ringRadius - 1),
+      expected: ring,
+    },
+    {
+      name: `ring ${ring}, within the margin outside its edge`,
+      point: outward(ring, layout.ringRadius + tolerance - 1),
+      expected: ring,
+    },
+    {
+      name: `ring ${ring}, beyond the margin`,
+      point: outward(ring, layout.ringRadius + tolerance + 2),
+      expected: null,
+    },
+    {
+      name: `gap between ring ${ring} and ring ${next}, nearer ring ${ring}`,
+      point: towards(a, b, half - 1),
+      expected: ring,
+    },
+    {
+      name: `gap between ring ${ring} and ring ${next}, nearer ring ${next}`,
+      point: towards(a, b, half + 1),
+      expected: next,
+    },
+  );
 }
-cases.push({ name: "centre point", angle: 0, distance: 0, expected: null });
+cases.push({ name: "centre point", point: { x: layout.cx, y: layout.cy }, expected: null });
 for (const angle of [0, 45, 150, 270]) {
   cases.push({
     name: `inside the centre disc at ${angle}°`,
-    angle,
-    distance: layout.centreRadius * 0.9,
+    point: pointAt(angle, layout.centreRadius * 0.9),
     expected: null,
   });
 }
 
 describe("Layout", () => {
   describe("MOVE_10", () => {
-    it.each(cases)("$name", ({ angle, distance, expected }) => {
-      const { x, y } = pointAt(angle, distance);
-      expect(ringAt(layout, x, y)).toBe(expected);
+    it.each(cases)("$name", ({ point, expected }) => {
+      expect(ringAt(layout, point.x, point.y)).toBe(expected);
     });
   });
 });
