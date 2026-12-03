@@ -232,3 +232,29 @@ press stays set); with capture `pointerup` arrives in all three projects.
 mobile-webkit coordinates are off by up to about 0.8 px, so tests aim well
 inside or beyond the 30 px tap threshold. Consequence: `src/app/input.ts`
 should take pointer capture on pointerdown (a repair, no interface change).
+
+## E9 Web Audio runs in the mobile-chromium e2e project and a test-side probe can read the master gain; Playwright's WebKit on Windows has no Web Audio
+
+- Result: confirmed for mobile-chromium; refuted for mobile-webkit (no Web Audio API at all)
+- Checked on: 2026-12-04, with @playwright/test 1.65.2 (chromium-1255, Chrome/159; webkit-2388, Version/27.2), Node 26.13.0, a page served on localhost, `devices["Pixel 7"]` with `hasTouch` and `devices["iPhone 13"]`
+- By: experiment
+- Status: valid
+
+How: a test page imitated the planned `audio/` module (context created on the first tap, master `GainNode` connected to `destination`, quiet oscillator, `resume()` when not running, `muted` read from `localStorage["neon-pounce:settings"]` and saved as `{format:1, muted}`). A test-side init script, loaded with `page.addInitScript` like the crypto override, wraps `AudioNode.prototype.connect` and records every node connected to an `AudioDestinationNode` as a master; `read()` returns the last master's `context.state`, `context.currentTime` and `gain.value`. Each case ran with and without `page.clock.install` plus `pauseAt`, as the harness does.
+
+Observed:
+
+- mobile-chromium: a context created without a gesture is `suspended`; after a tap and `resume()` it is `running` about 0.4 s later in real time, also under the paused fake clock. The fake clock does not move the audio clock (`fastForward(60000)` moved `currentTime` by 0.01 s). Mute with `setValueAtTime(0, now)` reads 0 only after the next render quantum (poll needed); mute with `cancelScheduledValues` plus `gain.value = 0` reads 0 at once. After a reload with muted saved, the master gain starts at 0; unmuting brings it to 1. 7/7 passed.
+- mobile-webkit: `AudioContext`, `webkitAudioContext`, `AudioNode`, `GainNode`, `AudioParam` are all undefined; `HTMLAudioElement` exists. `navigator.audioSession` is undefined there and in Chromium.
+
+Consequences:
+
+- `audio/` treats a missing constructor, a throwing constructor and a rejected `resume()` as "no sound" and never throws; game, mute switch and its saved setting work without sound. `navigator.audioSession.type` is set only after a feature check. Without the guard every `@webkit` e2e test would fail at the first tap.
+- The audio half of AV-05 can be proved in mobile-chromium only; that test is not tagged `@webkit`, and the probe tolerates missing Web Audio.
+- The probe finds the master as the node connected to `destination`, so the master `GainNode` must be the last node before it (no compressor after it).
+- "Silences at once" is cheapest to prove when mute sets `cancelScheduledValues` plus `gain.value` directly.
+- The audio clock is always real time while the Playwright clock is faked: the sequencer schedules up to `ctx.currentTime + lookahead` and never one note per timer tick; audio time never drives game logic.
+- `ctx.state` becomes `running` asynchronously; tests wait with `expect.poll` and a deadline.
+- A host without an audio device was not checked; the e2e tests run locally only.
+
+Repeat: build such a page and probe, run with `npx playwright test --config <config>` from the repository root with the project's own Playwright.
