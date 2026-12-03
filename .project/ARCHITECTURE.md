@@ -228,7 +228,7 @@ interface CheckResult { id: string; passed: boolean; measured: string; limit: st
 function runSuite(tuning?: Tuning): SuiteResult;      // all bots x all seeds of SPEC.md "Simulation"
 function evaluateChecks(s: SuiteResult): CheckResult[];
 function renderReport(s: SuiteResult, checks: CheckResult[]): string; // Markdown
-function writeReport(path: string, tuning?: Tuning): void;             // runSuite + checks + renderReport to a file
+function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult; checks: CheckResult[] }; // runSuite + checks + renderReport to a file
 ```
 
   `playGame` runs the core with virtual time: per piece it draws the bot's
