@@ -169,24 +169,24 @@ until a milestone takes it in.
 | LVL-02 | 02 | yes |
 | SCORE-01 | 02 | yes |
 | SCORE-02 | 02 | yes |
-| SCORE-03 | 03 | |
+| SCORE-03 | 03 | yes |
 | SCORE-04 | 02 | yes |
-| BONUS-01 | 03 | |
-| BONUS-02 | 03 | |
-| BONUS-03 | 03 | |
-| BONUS-04 | 03 | |
-| GEN-01 | 03 | |
-| GEN-02 | 03 | |
-| GEN-03 | 03 | |
+| BONUS-01 | 03 | yes |
+| BONUS-02 | 03 | yes |
+| BONUS-03 | 03 | yes |
+| BONUS-04 | 03 | manual check open |
+| GEN-01 | 03 | yes |
+| GEN-02 | 03 | yes |
+| GEN-03 | 03 | yes |
 | GEN-04 | 01 | yes |
 | SIM-01 | 01 | yes |
-| SIM-02 | 03 | |
-| SIM-03 | 03 | |
-| SIM-04 | 03 | |
-| SIM-05 | 03 | |
-| SIM-06 | 03 | |
-| SIM-07 | 03 | |
-| SIM-08 | 03 | |
+| SIM-02 | 03 | yes |
+| SIM-03 | 03 | yes |
+| SIM-04 | 03 | yes |
+| SIM-05 | 03 | yes |
+| SIM-06 | 03 | yes |
+| SIM-07 | 03 | yes |
+| SIM-08 | 03 | manual check open |
 | SIM-09 | 01 | yes |
 | UI-01 | 02 | yes |
 | UI-02 | 02 | yes |

@@ -6,6 +6,22 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 1
 
+- [ ] 03 Generator, bonus pieces and balance: the bag-and-weight position
+      generator with forgiving start, the colour bag, joker and cleaner,
+      the beginner and skilled bots with the sorting dial, all five hard
+      checks, the report, and tuning until the checks pass.
+      Requirements: GEN-01, GEN-02, GEN-03, BONUS-01, BONUS-02, BONUS-03,
+      BONUS-04, SCORE-03, SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-07,
+      SIM-08.
+      Depends on: 02.
+      Success criteria:
+      1. `npm run sim` passes the checks for goals 1, 2, 3, 4a and 5 and
+         the unit tests fail when one of them fails.
+      2. The report shows the discard stock per dial setting and the spread
+         of the game length, and the user signs it off.
+      3. Joker and cleaner appear in play as their own symbols and behave as
+         the rules say.
+      Stops for: manual check.
 - [ ] 02 Full rules: timer, mis-tap penalties, swipe and discards, lives,
       levels, score, combo, game over with "Again" and the best score.
       Pieces still come from the plain uniform draw of phase 01 (no bonus

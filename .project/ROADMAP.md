@@ -17,22 +17,7 @@ the release (SPEC.md "Release").
 
 - [x] 01 Walking skeleton (MOVE-01, MOVE-02, MOVE-09, MOVE-10, GEN-04, SIM-01, SIM-09, UI-05, PWA-02, PLAY-01) → phases/01/
 - [x] 02 Full rules (MOVE-03, MOVE-04, MOVE-05, MOVE-06, MOVE-07, MOVE-08, MOVE-11, MOVE-12, RULE-01, RULE-02, RULE-03, RULE-04, RULE-05, RULE-06, RULE-07, LVL-01, LVL-02, SCORE-01, SCORE-02, SCORE-04, UI-01, UI-02, PLAY-02) → phases/02/
-- [ ] 03 Generator, bonus pieces and balance: the bag-and-weight position
-      generator with forgiving start, the colour bag, joker and cleaner,
-      the beginner and skilled bots with the sorting dial, all five hard
-      checks, the report, and tuning until the checks pass.
-      Requirements: GEN-01, GEN-02, GEN-03, BONUS-01, BONUS-02, BONUS-03,
-      BONUS-04, SCORE-03, SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-07,
-      SIM-08.
-      Depends on: 02.
-      Success criteria:
-      1. `npm run sim` passes the checks for goals 1, 2, 3, 4a and 5 and
-         the unit tests fail when one of them fails.
-      2. The report shows the discard stock per dial setting and the spread
-         of the game length, and the user signs it off.
-      3. Joker and cleaner appear in play as their own symbols and behave as
-         the rules say.
-      Stops for: manual check.
+- [x] 03 Generator, bonus pieces and balance (GEN-01, GEN-02, GEN-03, BONUS-01, BONUS-02, BONUS-03, BONUS-04, SCORE-03, SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-07, SIM-08) → phases/03/
 - [ ] 04 Neon look and sound: the full look of UI-SPEC.md with glow and
       animations, synthwave music, sound effects and the mute switch.
       Requirements: AV-01, AV-02, AV-03, AV-04, AV-05.

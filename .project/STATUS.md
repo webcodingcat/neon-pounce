@@ -7,10 +7,10 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 03 Generator, bonus pieces and balance (in progress on wcc/phase-03)
+- Phase: 04 Neon look and sound (next)
 - Base branch: wcc/milestone-1
-- Last done: phase 02 Full rules merged into wcc/milestone-1, closed before its manual check PLAY-02.
-- Next: phase 03 Generator, bonus pieces and balance (chained in this session).
+- Last done: phase 03 Generator, bonus pieces and balance merged into wcc/milestone-1, closed before its manual checks BONUS-04 and SIM-08.
+- Next: phase 04 Neon look and sound.
 
 ## Open manual checks
 
@@ -19,6 +19,8 @@ STATUS: IN_PROGRESS
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
 - PLAY-02 (02): On the user's phone a game with the full rules runs up to game over, and timer, penalties, lives and levels are noticeable.
+- BONUS-04 (03): Joker and cleaner show as symbols of their own, never as wedges, and are recognisable at a glance.
+- SIM-08 (03): The user signs off the report on the discard stock and the spread of the game length.
 
 ## Open decisions
 
