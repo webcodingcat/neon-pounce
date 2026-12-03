@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 One mute button and audio unlock
+
+- Type: decision
+- Phase: phase 04
+- What: One mute button instance moves between start screen (below "Play") and HUD (right end, HUD padding 2 px), its speaker icon shows an X via CSS on aria-pressed, and audio unlocks through one document click listener for buttons plus a canvas pointerup listener registered before the input's.
+- Why: Only one "Mute" button is ever in the DOM, the 44 px button fits the 48 px HUD, and every first gesture unlocks sound.
+- Cost of change: low
+
 ## 2026-12-04 Animations drawn over the state
 
 - Type: decision

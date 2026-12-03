@@ -160,15 +160,15 @@ or delays input.
   - [x] `src/app/audio/effects.ts`: seven synthesised one-shots (placement, mis-tap, discard, ring clear with a pitch step per combo, single-colour ring, life lost, game over) into a given output node, louder than the music
   - [x] `src/app/audio/index.ts`: `createSound` with the guarded context, audio session, master gain as the last node before destination, mute by `cancelScheduledValues` plus `gain.value`, the event mapping, music start, stop and tempo through `createMusic`, `setVisible`, and the "interrupted" recovery on the next `unlock`
 
-- [ ] 04-05 Mute switch and audio wiring
+- [x] 04-05 Mute switch and audio wiring
   - Wave: 3 | Depends on: 04-03, 04-04 | Review: alone
   - Requirements: AV-03, AV-04, AV-05 | Tests: e2e/sound.spec.ts, e2e/audio-probe.ts
   - Reads: UI-SPEC "Building blocks" (icon button, HUD), "Views" (start), "Behaviour" (accessibility); ARCHITECTURE "Browser app", "Save format", "Flows"; DECISIONS "Save format in localStorage", "HUD test ids hold bare numbers, one screen in the DOM"; E9; CONTEXT.md; this plan's Interfaces; TESTS.md
   - Size: ~230 lines in 6 files
   - Adjusts: -
-  - [ ] `src/app/storage.ts` `loadMuted`/`saveMuted`; `src/app/screens/dom.ts` `muteButton`; the mute button on the start screen (`start.ts`) and at the right end of the HUD (`hud.ts`) within the 48 px row; icon button styles in `src/app/style.css`
-  - [ ] `src/app/main.ts`: one `Sound` and one mute state loaded at boot; toggling saves, updates every shown button and calls `setMuted`; `unlock` on canvas pointerup and on every button click; `play(events)` after each step; `startMusic` on a new game, `setLevel` on `levelUp`, `stopMusic` at game over and on "Menu"; `visibilitychange` calls `setVisible`
-  - [ ] Run `npx playwright test e2e/sound.spec.ts` and `npm run e2e -- --project mobile-chromium`, then `npm run e2e -- --project mobile-webkit` (the guard keeps WebKit without Web Audio working)
+  - [x] `src/app/storage.ts` `loadMuted`/`saveMuted`; `src/app/screens/dom.ts` `muteButton`; the mute button on the start screen (`start.ts`) and at the right end of the HUD (`hud.ts`) within the 48 px row; icon button styles in `src/app/style.css`
+  - [x] `src/app/main.ts`: one `Sound` and one mute state loaded at boot; toggling saves, updates every shown button and calls `setMuted`; `unlock` on canvas pointerup and on every button click; `play(events)` after each step; `startMusic` on a new game, `setLevel` on `levelUp`, `stopMusic` at game over and on "Menu"; `visibilitychange` calls `setVisible`
+  - [x] Run `npx playwright test e2e/sound.spec.ts` and `npm run e2e -- --project mobile-chromium`, then `npm run e2e -- --project mobile-webkit` (the guard keeps WebKit without Web Audio working)
 
 - [ ] 04-06 Documentation
   - Wave: 4 | Depends on: 04-05 | Review: alone
