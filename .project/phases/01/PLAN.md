@@ -121,9 +121,16 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - [x] `src/app/render/board.ts`: draws ring outlines as six 60° wedges with a gap, filled slots in the palette colour, the current segment as a large wedge in the centre at its slot angle; flat, no glow; canvas scaled by `devicePixelRatio`
   - [x] `src/app/input.ts` (pointerdown stores point and ring via `ringAt`, pointerup sends `tap` only if `classifyGesture` says tap and the ring is not null; no `pointerType` filter) and `src/app/main.ts` (seed from `crypto.getRandomValues`, `newGame`, `ResizeObserver` on the board container -> `computeLayout` and redraw, tap while status "over" starts a new game; temporary, marked in a comment)
 
-- [ ] 01-06 Documentation
+- [x] 01-06 Documentation
   - Wave: 4 | Depends on: 01-03, 01-04, 01-05 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts
   - Reads: SPEC.md "Documentation", "Repository"; REQUIREMENTS.md "Documentation"; CONTEXT.md; README.md; package.json
   - Size: ~90 lines in 1 file
-  - [ ] README.md: "How to play" (short: six rings around the centre, each piece keeps its spot, you only choose the ring, a full ring clears; no digits that are not tuning values), "Development" (every script of `package.json` including `sim` and `dev:phone`, unit and e2e tests, the simulation and its report, tuning in `src/core/tuning.ts`, build with `version.json`, deployment through `pages.yml`), "Architecture" (core, app, simulation in a few lines); keep "Prerequisites and setup" and "License"
+  - [x] README.md: "How to play" (short: six rings around the centre, each piece keeps its spot, you only choose the ring, a full ring clears; no digits that are not tuning values), "Development" (every script of `package.json` including `sim` and `dev:phone`, unit and e2e tests, the simulation and its report, tuning in `src/core/tuning.ts`, build with `version.json`, deployment through `pages.yml`), "Architecture" (core, app, simulation in a few lines); keep "Prerequisites and setup" and "License"
+
+## Close
+
+- Unit suite, lint and type check in full: green on 4aa85ec.
+- End-to-end selection: `npm run e2e -- -g "UI_05"`, 4 passed on 4aa85ec (both projects).
+- Verifier: no blockers, no decisions, no backlog; manual checks in CHECKS.md.
+- Waits for the manual check (ROADMAP "Stops for: manual check"); not merged yet.

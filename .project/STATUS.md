@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: 01 Walking skeleton
 - Base branch: wcc/milestone-1
-- Last done: spec approved by the user
-- Next: /wcc:prepare, then /wcc:phase
+- Last done: phase 01 built and verified on branch wcc/phase-01; it waits for the manual check before it is merged.
+- Next: /wcc:report for the manual checks, then /wcc:phase.
 
 ## Open manual checks
 
@@ -18,7 +18,8 @@ STATUS: IN_PROGRESS
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- none
+- PLAY-01 (01): On the user's phone the board fits the screen and taps hit the intended ring reliably.
+- UI-05 (01): The game fills a phone screen in portrait without scrolling or zooming (zoom, bars and notch on a real phone).
 
 ## Open decisions
 
