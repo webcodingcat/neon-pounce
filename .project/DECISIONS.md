@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Board and HUD around the start screen
+
+- Type: decision
+- Phase: phase 02
+- What: The HUD is built when a game starts and emptied on the start screen; the board stays blank until the first "Play", and after "Menu" the last game stays drawn behind the start overlay.
+- Why: Keeps the score from sitting hidden under the start screen with the least code.
+- Cost of change: low
+
+## 2026-12-04 Flat timer arc just outside the centre disc
+
+- Type: decision
+- Phase: phase 02
+- What: The timer arc is drawn just outside the centre disc in #22e6ff (#ff3d6e below 1 s), starting at 12 o'clock with its start moving clockwise as time runs out.
+- Why: Follows UI-SPEC.md without the glow that phase 04 adds.
+- Cost of change: low
+
 ## 2026-12-04 MOVE_01 checks colours against the current level
 
 - Type: decision

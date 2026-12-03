@@ -98,14 +98,14 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - [x] `src/app/screens/start.ts` and `src/app/screens/gameover.ts` as overlays (title with slogan "Think fast!", best, "Play"; "GAME OVER", score, best with "New best!", level, single-colour rings, longest combo, "Again", "Menu").
   - [x] Button, overlay and HUD styles in `src/app/style.css`; an overlay root in `index.html` if needed. The UI-05 layout must stay intact.
 
-- [ ] 02-06 Game loop, timer arc and wiring
+- [x] 02-06 Game loop, timer arc and wiring
   - Wave: 3 | Depends on: 02-02, 02-03, 02-04, 02-05 | Review: alone
   - Requirements: MOVE-11, UI-01, UI-02, SCORE-04, PLAY-02 | Tests: e2e/game.spec.ts
   - Reads: ARCHITECTURE "Browser app", "Flows"; UI-SPEC "Board", "Views"; EXPERIMENTS E6, E7, E8; CONTEXT.md; this plan's Interfaces
   - Size: ~200 lines in 2 files
   - Adjusts: -
-  - [ ] `src/app/main.ts`: start screen on load, "Play" and "Again" start `newGame` with a `crypto.getRandomValues` seed, `requestAnimationFrame` loop ticking with `ts - lastTs` capped at 100 ms (first frame after load or new game is a baseline only), HUD update after every step, game over screen with best score saved when beaten, "Menu" back to the start screen.
-  - [ ] `src/app/render/board.ts`: flat timer arc around the centre disc (full circle = full time of the level, shrinking clockwise, `#ff3d6e` below 1 s, none while `timerMs` is null).
+  - [x] `src/app/main.ts`: start screen on load, "Play" and "Again" start `newGame` with a `crypto.getRandomValues` seed, `requestAnimationFrame` loop ticking with `ts - lastTs` capped at 100 ms (first frame after load or new game is a baseline only), HUD update after every step, game over screen with best score saved when beaten, "Menu" back to the start screen.
+  - [x] `src/app/render/board.ts`: flat timer arc around the centre disc (full circle = full time of the level, shrinking clockwise, `#ff3d6e` below 1 s, none while `timerMs` is null).
 
 - [ ] 02-07 Documentation
   - Wave: 4 | Depends on: 02-06 | Review: alone
