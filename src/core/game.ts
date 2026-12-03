@@ -5,7 +5,7 @@ import { createRng } from "./rng.ts";
 import { clearPoints, isSingleColour, nextCombo, placementPoints } from "./score.ts";
 import { TUNING, type Tuning } from "./tuning.ts";
 import { endTurn, levelInfo, type StepResult, swipe, tick, timeout } from "./turn.ts";
-import type { GameEvent, GameState, Input, RingIndex, Slot } from "./types.ts";
+import type { GameEvent, GameState, Input, Position, RingIndex, Slot } from "./types.ts";
 
 const RING_COUNT = 6;
 const SLOT_COUNT = 6;
@@ -56,9 +56,13 @@ export function newGame(seed: number, tuning: Tuning = TUNING): GameState {
 function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
   const piece = state.current;
   const target = state.rings[ring];
-  if (piece.kind !== "segment" || !target) return { state, events: [] };
+  if (!target) return { state, events: [] };
+  if (piece.kind === "cleaner") return clean(state, ring, target, tuning);
 
-  if (target[piece.position] !== null) {
+  // A joker has no position: it fills the first free slot clockwise from 0
+  // (a ring always has one, since a full ring clears at once).
+  const position = piece.kind === "joker" ? target.indexOf(null) : piece.position;
+  if (position < 0 || target[position] !== null) {
     // The first piece has no timer, so its mis-taps cost nothing.
     const penalties = tuning.mistapPenaltiesMs;
     const penaltyMs =
@@ -72,11 +76,12 @@ function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
 
   const rings = state.rings.map((slots) => [...slots]);
   const filled = rings[ring] as Slot[];
-  filled[piece.position] = { kind: "segment", colour: piece.colour };
+  filled[position] =
+    piece.kind === "joker" ? { kind: "joker" } : { kind: "segment", colour: piece.colour };
   // Points use the multiplier of the level before any level-up of this placement.
   const { multiplier } = levelInfo(state.level, tuning);
   const points = placementPoints(multiplier, tuning);
-  const events: GameEvent[] = [{ type: "placed", ring, position: piece.position, points }];
+  const events: GameEvent[] = [{ type: "placed", ring, position: position as Position, points }];
   const cleared = filled.every((slot) => slot !== null);
   const combo = nextCombo(state.combo, cleared, tuning);
   let { score, discards, singleColourRings } = state;
@@ -113,6 +118,26 @@ function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
     singleColourRings,
   };
   return endTurn(next, events, false, tuning);
+}
+
+/**
+ * A cleaner empties the tapped ring and counts as a placement; score,
+ * discards, combo and single-colour count stay as they are.
+ */
+function clean(state: GameState, ring: RingIndex, target: Slot[], tuning: Tuning): StepResult {
+  const events: GameEvent[] = [{ type: "cleaned", ring }];
+  if (target.some((slot) => slot !== null)) {
+    events.push({
+      type: "ringCleared",
+      ring,
+      singleColour: false,
+      byCleaner: true,
+      combo: state.combo,
+      points: 0,
+    });
+  }
+  const rings = state.rings.map((slots, i) => (i === ring ? slots.map(() => null) : [...slots]));
+  return endTurn({ ...state, rings, placements: state.placements + 1 }, events, false, tuning);
 }
 
 export function step(state: GameState, input: Input, tuning: Tuning = TUNING): StepResult {
