@@ -77,14 +77,14 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
 
 ## Plans
 
-- [ ] 01-01 Rules core
+- [x] 01-01 Rules core
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: MOVE-01, MOVE-02, MOVE-09, GEN-04 | Tests: src/core/game.test.ts
   - Reads: ARCHITECTURE.md "Tuning", "Rules core"; SPEC.md "Stack", "Game rules in numbers"; CONTEXT.md; E2
   - Size: ~380 lines in 6 files
   - Adjusts: src/core/index.test.ts (delete; it only checks `GAME_NAME`, which this plan removes)
-  - [ ] Tuning, RNG and types: `src/core/tuning.ts` (all values of SPEC.md), `src/core/rng.ts` (sfc32 seeded from a uint32, `int` via `next`), `src/core/types.ts`
-  - [ ] Game: `src/core/draw.ts` (uniform draw: `rng.int(6)` position, then `rng.int(colours)` colour; comment that phase 03 replaces it), `src/core/game.ts` (`newGame`, `step`, `levelInfo` with the behaviour under Interfaces; never mutates its argument, no literal game numbers), `src/core/index.ts` re-exports
+  - [x] Tuning, RNG and types: `src/core/tuning.ts` (all values of SPEC.md), `src/core/rng.ts` (sfc32 seeded from a uint32, `int` via `next`), `src/core/types.ts`
+  - [x] Game: `src/core/draw.ts` (uniform draw: `rng.int(6)` position, then `rng.int(colours)` colour; comment that phase 03 replaces it), `src/core/game.ts` (`newGame`, `step`, `levelInfo` with the behaviour under Interfaces; never mutates its argument, no literal game numbers), `src/core/index.ts` re-exports
 
 - [x] 01-05 Pages workflow
   - Wave: 1 | Depends on: - | Review: alone

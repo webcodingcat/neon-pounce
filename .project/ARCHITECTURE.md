@@ -104,7 +104,7 @@ interface GameState {
   positionBag: Position[];      // remaining entries of the position bag
   colourBag: Colour[];          // remaining entries of the colour bag
   lastWasBonus: boolean;
-  status: "playing" | "paused" | "over";
+  status: GameStatus;           // type GameStatus = "playing" | "paused" | "over" (exported)
 }
 
 type Input =

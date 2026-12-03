@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-03 Seeding of the sfc32 generator
+
+- Type: decision
+- Phase: phase 01
+- What: `createRng` seeds sfc32 with three fixed constants plus the uint32 seed and discards the first 15 outputs.
+- Why: The usual sfc32 warm-up gives well-mixed sequences from small seeds such as 1 to 200.
+- Cost of change: low
+
 ## 2026-12-03 Layout carries the board size and HUD constants
 
 - Type: decision
