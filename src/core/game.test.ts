@@ -168,6 +168,7 @@ describe("Core", () => {
       expectValidSegment(state.current);
       let spawns = 0;
       for (let i = 0; i < 300 && state.status === "playing"; i++) {
+        state = step(state, { type: "tick", ms: TUNING.graceMs }).state;
         const ring = fullestFittingRing(state);
         if (ring === null) break;
         const result = step(state, { type: "tap", ring });
@@ -185,7 +186,7 @@ describe("Core", () => {
   });
 
   it("MOVE_02_FreeSlot", () => {
-    const before = newGame(7);
+    const before = ready(7);
     const { position, colour } = segmentOf(before.current);
     const ring: RingIndex = 3;
     expect(slotAt(before, ring, position)).toBeNull();
@@ -204,7 +205,7 @@ describe("Core", () => {
   });
 
   it("MOVE_02_TakenSlot", () => {
-    const fresh = newGame(11);
+    const fresh = ready(11);
     const { position, colour } = segmentOf(fresh.current);
     const ring: RingIndex = 4;
     const rings = structuredClone(fresh.rings);
@@ -221,7 +222,7 @@ describe("Core", () => {
   });
 
   it("MOVE_09", () => {
-    const fresh = newGame(5);
+    const fresh = ready(5);
     const { position, colour } = segmentOf(fresh.current);
     const ring: RingIndex = 2;
     const rings = structuredClone(fresh.rings);

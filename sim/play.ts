@@ -1,6 +1,7 @@
 // Plays bots against the headless core with the bot's own RNG.
 import {
   createRng,
+  type Input,
   newGame,
   type RingIndex,
   step,
@@ -29,15 +30,9 @@ export function playGame(bot: Bot, seed: number, tuning: Tuning = TUNING): GameR
   let movesWithEmptyStock = 0;
   let movesWithFullStock = 0;
 
-  while (state.status !== "over" && state.placements < MAX_PLACEMENTS) {
-    bot.thinkMs(state, rng);
-    let action = bot.decide(state, rng);
-    if (action.type === "tap" && rng.next() < bot.errorRate) {
-      const other = (action.ring + 1 + rng.int(RING_COUNT - 1)) % RING_COUNT;
-      action = { type: "tap", ring: other as RingIndex };
-    }
+  const apply = (input: Input): void => {
     const stock = state.discards;
-    const result = step(state, action, tuning);
+    const result = step(state, input, tuning);
     for (const event of result.events) {
       if (
         event.type === "placed" ||
@@ -55,6 +50,17 @@ export function playGame(bot: Bot, seed: number, tuning: Tuning = TUNING): GameR
       }
     }
     state = result.state;
+  };
+
+  while (state.status !== "over" && state.placements < MAX_PLACEMENTS) {
+    // The bot acts once its thinking time and the input grace have passed.
+    apply({ type: "tick", ms: Math.max(bot.thinkMs(state, rng), tuning.graceMs) });
+    let action = bot.decide(state, rng);
+    if (action.type === "tap" && rng.next() < bot.errorRate) {
+      const other = (action.ring + 1 + rng.int(RING_COUNT - 1)) % RING_COUNT;
+      action = { type: "tap", ring: other as RingIndex };
+    }
+    apply(action);
   }
 
   return {
