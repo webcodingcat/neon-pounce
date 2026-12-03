@@ -18,6 +18,8 @@ Each piece keeps its spot — you only choose the ring.
   the board) to throw the piece away. That uses one discard; with no discards
   left it costs a life instead.
 - Taps and swipes in the first 100 ms after a piece appears are ignored.
+- In the first 30 placements, a new piece never points at a slot that is
+  taken in all six rings.
 
 ### Timer and mistakes
 
@@ -39,7 +41,21 @@ Each piece keeps its spot — you only choose the ring.
   both times the level multiplier.
 - The combo counts placements in a row that clear a ring, up to 6. A
   placement that clears nothing, a give-up swipe and a timeout reset it;
-  discards and mis-taps leave it as it is.
+  discards, mis-taps and cleaners leave it as it is.
+
+### Joker and cleaner
+
+From placement 20 on, a new piece is sometimes a bonus piece instead: a joker
+in 3 % of cases, a cleaner in 2 %, never two bonus pieces in a row. A bonus
+piece has a timer like any other piece.
+
+- The **joker** shows as a white star. Tap any ring: it lands in the first
+  free slot, starting at 1 o'clock and going clockwise, and scores like a
+  placement. In the ring it shows as a white slot with a star and counts as
+  any colour, so it never spoils a single-colour ring.
+- The **cleaner** shows as a white circle with a diagonal line. Tap any ring
+  to empty it. It counts as a placement for the level, but scores no points,
+  returns no discard and leaves the combo as it is.
 
 ### Levels
 
@@ -159,23 +175,71 @@ two clears in a row.
 
 ### Simulation
 
-`npm run sim` lets a bot play the real game logic without a browser: a
-beginner bot that picks the fullest fitting ring a bit more than half the
-time, otherwise a random fitting ring, swipes when no ring fits, and taps a
-wrong ring now and then. The bot acts as soon as the input grace has passed,
-so its games end by losing lives through swipes, not through the timer. It
-plays one game for each of the seeds 1 to 200 and stops a game after 2000
-placements. The run is deterministic, prints a summary and rewrites
-[sim/report.md](sim/report.md):
+`npm run sim` lets bots play the real game logic without a browser, one game
+for each of the seeds 1 to 200 per bot setting, and rewrites
+[sim/report.md](sim/report.md). The run is deterministic:
 
 ```text
-beginner: 200 games, placements median 55.5 (min 18, max 168)
+beginner: 200 games, placements median 53 (min 12, max 115)
+skilled: 200 games, placements median 230 (min 106, max 337)
+skilled: 200 games, placements median 223.5 (min 122, max 329)
+skilled: 200 games, placements median 218 (min 133, max 316)
+skilled: 200 games, placements median 212.5 (min 116, max 326)
+skilled: 200 games, placements median 179 (min 53, max 307)
+SIM-02: pass (median placements 218 (skilled, dial 0.5), limit 150 to 300)
+SIM-03: pass (median level 4 (beginner), limit at least 4)
+SIM-04: pass (median first clear 14, 12.0 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
+SIM-05: pass (best median score 16407.5 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
+SIM-06: pass (skilled (dial 0.5) wins 200 of 200 seeds (100.0 %), limit at least 90.0 %)
 Report written to sim/report.md
 ```
 
-The report lists placements per game, rings cleared, when the first ring
-clears, and all tuning values of the run. Commit it together with any change
-to the rules or the tuning.
+The skilled lines are the dial settings 0, 0.25, 0.5, 0.75 and 1, in this
+order. The command exits with code 1 when a check fails.
+
+**Bots.** Both bots think before every piece: the beginner 900 ms plus a
+random extra of 1200 ms on average, the skilled bot 600 ms plus 500 ms on
+average. A thinking time that reaches the end of the timer is a timeout.
+After a mis-tap the bot thinks again for half a new thinking time. Each tap
+goes to a random other ring now and then (beginner 8 %, skilled 2 %).
+
+- The **beginner** ignores colours. It takes the fullest ring where the piece
+  fits a bit more than half the time, otherwise a random one; a joker goes to
+  a random ring, a cleaner to the fullest ring.
+- The **skilled** bot weighs sorting colours against filling rings with a
+  dial from 0 (only filling) to 1 (only sorting); "skilled" alone means
+  dial 0.5. When its best ring would mix colours, it swipes the piece away
+  instead if it has enough discards left, the more readily the higher the
+  dial. A joker goes to the fullest ring, a cleaner to the fullest mixed ring.
+- With no fitting ring, both bots swipe: a discard while they have one, a
+  give-up otherwise.
+
+The bot parameters are assumptions, not measured on real players. They live
+at the top of `sim/bots.ts`; the seeds, the dial settings and the game limit
+of 2000 placements are in `sim/types.ts`.
+
+**Checks.** `sim/checks.ts` turns the games into five balance checks, and
+`npm test` fails when one of them fails (`sim/checks.test.ts`, tests `SIM_02`
+to `SIM_06`):
+
+- SIM-02: the skilled bot at dial 0.5 lasts 150 to 300 placements in the
+  median.
+- SIM-03: the beginner reaches level 4 or higher in the median.
+- SIM-04: the beginner clears its first ring by placement 15 in the median,
+  and 5 to 25 % of its games clear it later than placement 20 or never.
+- SIM-05: the best median score of the five dial settings is at 0.25, 0.5
+  or 0.75.
+- SIM-06: the skilled bot at dial 0.5 scores more than the beginner on at
+  least 90 % of the seeds; a tie is no win.
+
+**Report.** `sim/report.md` has one section per bot setting (median score
+and placements, the share of moves made with an empty and with a full discard
+stock, rings cleared; the beginner's first clear; the skilled bot's
+placements as minimum, quartiles and maximum), the table of the checks and
+every tuning value of the run. The discard-stock shares and the spread of
+the game length have no automatic limit; the maintainer reviews them in the
+report. Commit the report together with any change to the rules or the
+tuning.
 
 ### Tuning
 
@@ -216,8 +280,10 @@ The code has three parts:
   so the core has no clock of its own. All chance comes from a seeded random
   number generator stored in the state, so the same seed and the same inputs
   always give the same game. `game.ts` handles the inputs, `turn.ts` the end
-  of a move (life loss, level, next piece), `score.ts` points, combo and
-  levels. `index.ts` is its public interface.
+  of a move (life loss, level, next piece), `draw.ts` the next piece (bonus
+  roll, then a weighted draw from the position bag, then the colour bag; the
+  bags are part of the state), `score.ts` points, combo and levels.
+  `index.ts` is its public interface.
 - **App** (`src/app/`) is the browser front end. `main.ts` owns the one game
   state and runs the frame loop: every animation frame it sends a tick with
   the time since the last frame (at most 100 ms, so a stalled tab cannot
@@ -225,14 +291,17 @@ The code has three parts:
   the board into taps and swipes (the ring of a tap is chosen where the
   finger touches down; the pointer is captured, so a swipe released outside
   the board still counts), `layout.ts` holds the board geometry, and
-  `render/board.ts` draws the board and the timer arc on a canvas. The
-  screens in `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
+  `render/board.ts` draws the board, the joker and cleaner symbols and the
+  timer arc on a canvas. The screens in `screens/` are plain DOM over the
+  canvas: `start.ts`, `hud.ts`
   (score, combo, level, lives, discards) and `gameover.ts`. `storage.ts`
   keeps the best score in `localStorage` under `neon-pounce:best` as
   `{"format":1,"score":...}` and drops a stored value it cannot read.
 - **Simulation** (`sim/`) plays the core headless with bots: `bots.ts`
-  defines how a bot chooses, `play.ts` plays games and suites, `report.ts`
-  writes the Markdown report, and `cli.ts` is the entry point of `npm run sim`.
+  defines how a bot chooses and how long it thinks, `play.ts` plays games and
+  the suite of all bot settings, `checks.ts` evaluates the balance checks,
+  `report.ts` writes the Markdown report, and `cli.ts` is the entry point of
+  `npm run sim`.
 
 The app and the simulation both use only the core's public interface; the
 core knows neither of them.

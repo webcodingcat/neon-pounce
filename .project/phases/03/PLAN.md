@@ -137,10 +137,10 @@ checks table and the tuning values.
   - [x] Run `npm run sim`; while a check fails, change only game numbers in `src/core/tuning.ts` (level table first, then generator weights and bonus chances); never bots, check limits or rules. If no set passes, stop and report the closest results
   - [x] Update every changed number in the README rules (DOC-02 checks them), regenerate and commit `sim/report.md`, and list every changed tuning value in the plan's report so the main session carries it into SPEC.md "Game rules in numbers"
 
-- [ ] 03-07 Documentation
+- [x] 03-07 Documentation
   - Wave: 4 | Depends on: 03-06 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts (existing)
   - Reads: SPEC "Documentation", "Simulation"; REQUIREMENTS "Documentation"; CONTEXT.md; README.md
   - Size: ~60 lines in 1 file
   - Adjusts: -
-  - [ ] README.md "How to play": joker, cleaner and the forgiving start (numbers from the tuning file); "Simulation": both bots, the sorting dial, the five checks, the report and its sign-off; "Architecture": `sim/checks.ts`
+  - [x] README.md "How to play": joker, cleaner and the forgiving start (numbers from the tuning file); "Simulation": both bots, the sorting dial, the five checks, the report and its sign-off; "Architecture": `sim/checks.ts`
