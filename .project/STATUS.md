@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 02 Full rules (next)
+- Phase: 02 Full rules (in progress on wcc/phase-02)
 - Base branch: wcc/milestone-1
 - Last done: phase 01 Walking skeleton merged into wcc/milestone-1, with the MOVE-10 change from manual testing.
 - Next: /wcc:phase for phase 02 Full rules, best in a new session.

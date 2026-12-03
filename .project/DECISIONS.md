@@ -27,6 +27,54 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-03 No DOC-04 test row in phase 02
+
+- Type: decision
+- Phase: phase 02
+- What: DOC-04 gets no test row in phase 02, because the game shows no rule numbers until the in-game "How to play" of phase 05.
+- Why: Follows the phase 01 decision; there is nothing in the game yet to compare with the tuning file.
+- Cost of change: low
+
+## 2026-12-03 HUD test ids hold bare numbers, one screen in the DOM
+
+- Type: decision
+- Phase: phase 02
+- What: Each data-testid element holds only the bare number and only the visible screen is in the DOM, so `best` serves start and game over screens; `combo` exists only from combo 2 on.
+- Why: Simplest way for e2e tests to read values without duplicate ids.
+- Cost of change: low
+
+## 2026-12-03 Core details at game over, full stock and timeout by mis-tap
+
+- Type: decision
+- Phase: phase 02
+- What: At game over `current` keeps the last piece and `timerMs` is null, no `discardReturned` event is sent at a full stock, and a mis-tap that empties the timer handles the timeout in the same step (details in phases/02/PLAN.md "Interfaces").
+- Why: Keeps the step function total and the event list free of no-op events.
+- Cost of change: low
+
+## 2026-12-03 Move handling split into turn and score modules
+
+- Type: decision
+- Phase: phase 02
+- What: The core's move handling lives in the new modules `src/core/turn.ts` and `src/core/score.ts`; the `index.ts` interface stays unchanged apart from the `isSingleColour` export ARCHITECTURE.md already lists.
+- Why: Keeps the files small without changing what the app and the simulation use.
+- Cost of change: low
+
+## 2026-12-03 Simulation report regenerated in phase 02, zero thinking time
+
+- Type: decision
+- Phase: phase 02
+- What: Phase 02 regenerates `sim/report.md` because the rules change the simulated games, and bot thinking times stay zero until phase 03.
+- Why: The committed report must match the rules; timing belongs to the bots of phase 03.
+- Cost of change: low
+
+## 2026-12-03 One MOVE-11 e2e test for touch and mouse
+
+- Type: decision
+- Phase: phase 02
+- What: MOVE-11 is one e2e test tagged `@desktop`, so it runs with touch in mobile-chromium and with the mouse in desktop-chromium.
+- Why: One test proves both input kinds without duplicating the flow.
+- Cost of change: low
+
 ## 2026-12-03 Upgrade to wcc 0.37.1
 
 - Type: approval
