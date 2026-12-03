@@ -15,24 +15,7 @@ the release (SPEC.md "Release").
 
 ## Milestone 1: first version (v1.0.0)
 
-- [ ] 01 Walking skeleton: walking skeleton including the test harness
-      against the real environment (Playwright with mobile Chromium and
-      mobile WebKit), the CI and the Pages workflow. A segment appears,
-      a tap on a ring places it, a full ring clears; a first bot plays
-      through `npm run sim`.
-      Requirements: MOVE-01, MOVE-02, MOVE-09, MOVE-10, GEN-04, SIM-01,
-      SIM-09, UI-05, PWA-02, PLAY-01. Pieces come from a plain uniform
-      draw on the seeded RNG until phase 03 builds the generator.
-      Success criteria:
-      1. On the user's phone the board fills the portrait screen and a tap
-         on a ring (or within a small margin around it) puts the segment
-         into that ring at its fixed position; taps beside the rings do
-         nothing.
-      2. A ring with six segments clears at once.
-      3. `npm run sim` plays bot games and writes `sim/report.md`.
-      4. The CI runs lint, type check, unit tests, build and the e2e tests
-         in both browsers and is green.
-      Stops for: manual check.
+- [x] 01 Walking skeleton (MOVE-01, MOVE-02, MOVE-09, MOVE-10, GEN-04, SIM-01, SIM-09, UI-05, PWA-02, PLAY-01) → phases/01/
 - [ ] 02 Full rules: timer, mis-tap penalties, swipe and discards, lives,
       levels, score, combo, game over with "Again" and the best score.
       Pieces still come from the plain uniform draw of phase 01 (no bonus

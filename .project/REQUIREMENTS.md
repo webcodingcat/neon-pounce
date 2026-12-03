@@ -146,16 +146,16 @@ until a milestone takes it in.
 
 | Requirement | Phase | Done |
 |-------------|-------|------|
-| MOVE-01 | 01 | |
-| MOVE-02 | 01 | |
+| MOVE-01 | 01 | yes |
+| MOVE-02 | 01 | yes |
 | MOVE-03 | 02 | |
 | MOVE-04 | 02 | |
 | MOVE-05 | 02 | |
 | MOVE-06 | 02 | |
 | MOVE-07 | 02 | |
 | MOVE-08 | 02 | |
-| MOVE-09 | 01 | |
-| MOVE-10 | 01 | |
+| MOVE-09 | 01 | yes |
+| MOVE-10 | 01 | yes |
 | MOVE-11 | 02 | |
 | MOVE-12 | 02 | |
 | RULE-01 | 02 | |
@@ -178,8 +178,8 @@ until a milestone takes it in.
 | GEN-01 | 03 | |
 | GEN-02 | 03 | |
 | GEN-03 | 03 | |
-| GEN-04 | 01 | |
-| SIM-01 | 01 | |
+| GEN-04 | 01 | yes |
+| SIM-01 | 01 | yes |
 | SIM-02 | 03 | |
 | SIM-03 | 03 | |
 | SIM-04 | 03 | |
@@ -187,12 +187,12 @@ until a milestone takes it in.
 | SIM-06 | 03 | |
 | SIM-07 | 03 | |
 | SIM-08 | 03 | |
-| SIM-09 | 01 | |
+| SIM-09 | 01 | yes |
 | UI-01 | 02 | |
 | UI-02 | 02 | |
 | UI-03 | 05 | |
 | UI-04 | 05 | |
-| UI-05 | 01 | |
+| UI-05 | 01 | yes |
 | AV-01 | 04 | |
 | AV-02 | 04 | |
 | AV-03 | 04 | |
@@ -203,8 +203,8 @@ until a milestone takes it in.
 | SAVE-03 | 05 | |
 | SAVE-04 | 05 | |
 | PWA-01 | 05 | |
-| PWA-02 | 01 | |
-| PLAY-01 | 01 | |
+| PWA-02 | 01 | yes |
+| PLAY-01 | 01 | yes |
 | PLAY-02 | 02 | |
 | DOC-01 | all | |
 | DOC-02 | all | |
