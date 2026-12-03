@@ -27,6 +27,54 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Generator tested directly on drawPiece
+
+- Type: decision
+- Phase: phase 03
+- What: Generator rows test `drawPiece` in `src/core/draw.ts` directly with hand-built states and fixed seeds, statistical rows with a tolerance of at least four standard deviations.
+- Why: Bags and rates cannot be reached cheaply through `step`, and the wide tolerance keeps the tests deterministic.
+- Cost of change: low
+
+## 2026-12-04 Two test rows per hard check
+
+- Type: decision
+- Phase: phase 03
+- What: Each hard check has one row on the real suite (owned by the tuning plan) and one `_Limits` row on synthetic suites covering the edge rules (inclusive limits, ties, "never" counted as late).
+- Why: The unit tests must fail exactly when a check fails.
+- Cost of change: low
+
+## 2026-12-04 Bots measured only through the checks
+
+- Type: decision
+- Phase: phase 03
+- What: The bots get no test rows of their own; the SIM checks measure them.
+- Why: No requirement names their behaviour separately.
+- Cost of change: low
+
+## 2026-12-04 Simulation module layout
+
+- Type: decision
+- Phase: phase 03
+- What: `evaluateChecks` moves to `sim/checks.ts` with its tests in `sim/checks.test.ts`, the SIM-07 report test stays in `sim/sim.test.ts`, `sim/report.ts` gains `quartiles`, and `DIALS`, `DEFAULT_DIAL` and the config names "beginner" and "skilled" live in `sim/types.ts`.
+- Why: Keeps checks, report and shared constants each in one place.
+- Cost of change: low
+
+## 2026-12-04 Tuning values carried into SPEC and README
+
+- Type: decision
+- Phase: phase 03
+- What: The tuning plan updates changed numbers in the README rules and reports every changed value, which the main session carries into SPEC.md "Game rules in numbers".
+- Why: DOC_02 checks the README rules, and subagents do not write planning documents.
+- Cost of change: low
+
+## 2026-12-04 In-game How to play stays in phase 05
+
+- Type: decision
+- Phase: phase 03
+- What: Phase 03 adds no DOC-04 row; DOC-01 to DOC-03 keep their existing tests.
+- Why: The in-game "How to play" arrives in phase 05, as planned in phase 02.
+- Cost of change: low
+
 ## 2026-12-04 Phase 02 closed before its manual check
 
 - Type: decision

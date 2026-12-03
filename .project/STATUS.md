@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 03 Generator, bonus pieces and balance (next)
+- Phase: 03 Generator, bonus pieces and balance (in progress on wcc/phase-03)
 - Base branch: wcc/milestone-1
 - Last done: phase 02 Full rules merged into wcc/milestone-1, closed before its manual check PLAY-02.
 - Next: phase 03 Generator, bonus pieces and balance (chained in this session).
