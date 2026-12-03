@@ -80,13 +80,13 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - Adjusts: -
   - [ ] `src/app/input.ts`: take pointer capture on pointerdown, emit `swipe` for every gesture `classifyGesture` calls a swipe wherever it started, keep taps as they are; `src/app/gesture.ts` unchanged unless the MOVE-12 test finds a bug.
 
-- [ ] 02-04 Storage: best score
+- [x] 02-04 Storage: best score
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: SCORE-04 | Tests: e2e/game.spec.ts (SCORE_04, through 02-06)
   - Reads: ARCHITECTURE "Save format", "Browser app"; this plan's Interfaces
   - Size: ~60 lines in 1 file
   - Adjusts: -
-  - [ ] New `src/app/storage.ts` with `loadBest`/`saveBest` as in Interfaces; validation drops a value of another format, unparsable JSON or a wrong shape (non-negative finite number); `localStorage` exceptions are caught.
+  - [x] New `src/app/storage.ts` with `loadBest`/`saveBest` as in Interfaces; validation drops a value of another format, unparsable JSON or a wrong shape (non-negative finite number); `localStorage` exceptions are caught.
 
 - [ ] 02-05 Screens: start, HUD and game over
   - Wave: 1 | Depends on: - | Review: alone
