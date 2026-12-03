@@ -1,6 +1,7 @@
 // The end of a move: life loss, game over or the spawn of the next piece.
 import { drawPiece } from "./draw.ts";
 import { rngFromState } from "./rng.ts";
+import { levelFor } from "./score.ts";
 import { TUNING, type Tuning } from "./tuning.ts";
 import type { GameEvent, GameState } from "./types.ts";
 
@@ -20,8 +21,9 @@ export interface StepResult {
 
 /**
  * Finishes a move whose own events are already in `events`: takes a life
- * when `loseLife` is set, then ends the game on the last life or spawns the
- * next piece with the full timer of the current level.
+ * (and the combo) when `loseLife` is set, raises the level to the one of the
+ * placement count, then ends the game on the last life or spawns the next
+ * piece with the full timer and colours of the current level.
  */
 export function endTurn(
   state: GameState,
@@ -30,17 +32,22 @@ export function endTurn(
   tuning: Tuning,
 ): StepResult {
   let lives = state.lives;
+  let combo = state.combo;
   if (loseLife) {
     lives -= 1;
+    combo = 0;
     events.push({ type: "lifeLost", livesLeft: lives });
   }
 
+  const level = levelFor(state.placements, tuning);
+  if (level > state.level) events.push({ type: "levelUp", level });
+
   if (lives <= 0) {
     events.push({ type: "gameOver" });
-    return { state: { ...state, lives, timerMs: null, status: "over" }, events };
+    return { state: { ...state, lives, combo, level, timerMs: null, status: "over" }, events };
   }
 
-  const info = levelInfo(state.level, tuning);
+  const info = levelInfo(level, tuning);
   const rng = rngFromState(state.rng);
   const next = drawPiece(rng, info.colours);
   events.push({ type: "spawned", piece: next });
@@ -48,6 +55,8 @@ export function endTurn(
     state: {
       ...state,
       lives,
+      combo,
+      level,
       rng: rng.state(),
       current: next,
       timerMs: info.timerMs,
