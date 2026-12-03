@@ -48,7 +48,7 @@ export const BOARD_MARGIN_PX = 96;
 export function computeLayout(width: number, height: number): Layout;  // width/height of the area below the HUD; S = min(width, height - BOARD_MARGIN_PX), centred
 export function ringCentre(l: Layout, ring: RingIndex): Point;
 export function slotAngle(position: Position): number;                  // radians, 0 = 12 o'clock, clockwise (1 o'clock = 30°)
-export function ringAt(l: Layout, x: number, y: number): RingIndex | null;
+export function ringAt(l: Layout, x: number, y: number, tuning?: Tuning): RingIndex | null; // inside the ring circle or within tuning.tapTolerancePx of its edge, nearer ring centre wins; null elsewhere (finding 01-07)
 
 // src/app/gesture.ts
 export function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swipe";
@@ -127,6 +127,21 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - Reads: SPEC.md "Documentation", "Repository"; REQUIREMENTS.md "Documentation"; CONTEXT.md; README.md; package.json
   - Size: ~90 lines in 1 file
   - [x] README.md: "How to play" (short: six rings around the centre, each piece keeps its spot, you only choose the ring, a full ring clears; no digits that are not tuning values), "Development" (every script of `package.json` including `sim` and `dev:phone`, unit and e2e tests, the simulation and its report, tuning in `src/core/tuning.ts`, build with `version.json`, deployment through `pages.yml`), "Architecture" (core, app, simulation in a few lines); keep "Prerequisites and setup" and "License"
+
+- [ ] 01-07 Taps only on the rings (finding from manual testing)
+  - Wave: 5 | Depends on: 01-02, 01-04 | Review: alone
+  - Requirements: MOVE-10 | Tests: src/app/layout.test.ts
+  - Reads: REQUIREMENTS.md MOVE-10; SPEC.md "Game rules in numbers" (gesture); ARCHITECTURE.md "Tuning", "Layout and gestures"; this PLAN.md "Findings from manual testing"
+  - Size: ~40 lines in 3 files
+  - [ ] `src/core/tuning.ts`: `tapTolerancePx: 10` in `Tuning` and `TUNING`; `src/app/layout.ts`: `ringAt(l, x, y, tuning = TUNING)` returns the ring whose circle (radius `ringRadius`) plus `tapTolerancePx` holds the point, the nearer ring centre where two hold it, null elsewhere and inside the centre disc
+  - [ ] Check that `src/app/input.ts` still sends no tap for a null ring, so taps beside the rings do nothing
+
+- [ ] 01-08 Documentation of the finding
+  - Wave: 6 | Depends on: 01-07 | Review: alone
+  - Requirements: DOC-02 | Tests: src/docs.test.ts
+  - Reads: README.md "How to play"; REQUIREMENTS.md MOVE-10
+  - Size: ~3 lines in 1 file
+  - [ ] README.md "How to play": a tap counts on a ring or just beside its edge; taps elsewhere do nothing
 
 ## Close
 
