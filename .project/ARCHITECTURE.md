@@ -228,6 +228,8 @@ interface Bot { name: string; decide(state: GameState, rng: Rng): BotAction; thi
 type BotAction = { type: "tap"; ring: RingIndex } | { type: "swipe" };
 function beginnerBot(): Bot;
 function skilledBot(dial: number): Bot;                 // dial 0..1, the sorting inclination
+const DIALS: readonly number[];                         // 0, 0.25, 0.5, 0.75, 1 (sim/types.ts)
+const DEFAULT_DIAL: number;                             // 0.5
 function playGame(bot: Bot, seed: number, tuning?: Tuning): GameResult;
 interface GameResult { seed: number; placements: number; level: number; score: number; firstClearAt: number | null;
                        singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number;
@@ -235,7 +237,9 @@ interface GameResult { seed: number; placements: number; level: number; score: n
 interface SuiteResult { configs: { name: string; dial: number | null; games: GameResult[] }[]; tuning: Tuning; }
 interface CheckResult { id: string; passed: boolean; measured: string; limit: string; }  // id "SIM-02".."SIM-06"
 function runSuite(tuning?: Tuning): SuiteResult;      // all bots x all seeds of SPEC.md "Simulation"
-function evaluateChecks(s: SuiteResult): CheckResult[];
+function evaluateChecks(s: SuiteResult): CheckResult[];  // sim/checks.ts
+function median(values: number[]): number;              // sim/report.ts
+function quartiles(values: number[]): { min: number; q1: number; median: number; q3: number; max: number }; // sim/report.ts, linear interpolation
 function renderReport(s: SuiteResult, checks: CheckResult[]): string; // Markdown
 function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult; checks: CheckResult[] }; // runSuite + checks + renderReport to a file
 ```

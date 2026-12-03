@@ -144,3 +144,10 @@ checks table and the tuning values.
   - Size: ~60 lines in 1 file
   - Adjusts: -
   - [x] README.md "How to play": joker, cleaner and the forgiving start (numbers from the tuning file); "Simulation": both bots, the sorting dial, the five checks, the report and its sign-off; "Architecture": `sim/checks.ts`
+
+## Close
+
+- Unit suite and lint in full: green (182 tests).
+- End-to-end: the phase changed the rules core and the board renderer, which every end-to-end test uses, so all ran: `npm run e2e` green on the documentation commit (9 runs across the projects).
+- Verifier: no blockers; ARCHITECTURE.md "Simulation" gained `DIALS`, `DEFAULT_DIAL`, `median`, `quartiles` and the location of `evaluateChecks`.
+- Manual checks BONUS-04 and SIM-08 wait in CHECKS.md; the phase was closed before them (Chain phases: yes, Manual checks: at the end).

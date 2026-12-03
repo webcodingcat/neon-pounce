@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 03 closed before its manual check
+
+- Type: decision
+- Phase: phase 03
+- What: Phase 03 was merged although ROADMAP.md says it stops for a manual check; BONUS-04 and the report sign-off SIM-08 wait with the other checks at the end of milestone 1.
+- Why: The options say Chain phases: yes and Manual checks: at the end.
+- Cost of change: low
+
 ## 2026-12-04 Report figures for the simulation
 
 - Type: decision
