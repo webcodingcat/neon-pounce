@@ -88,15 +88,15 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - Adjusts: -
   - [x] New `src/app/storage.ts` with `loadBest`/`saveBest` as in Interfaces; validation drops a value of another format, unparsable JSON or a wrong shape (non-negative finite number); `localStorage` exceptions are caught.
 
-- [ ] 02-05 Screens: start, HUD and game over
+- [x] 02-05 Screens: start, HUD and game over
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: UI-01, UI-02 | Tests: e2e/game.spec.ts (UI_01, UI_02, through 02-06)
   - Reads: UI-SPEC "Colours", "Typography", "Spacing and grid", "Building blocks", "Views", "Behaviour", "Language of the interface"; ARCHITECTURE "Browser app"; CONTEXT.md; this plan's Interfaces
   - Size: ~320 lines in 5 files
   - Adjusts: -
-  - [ ] `src/app/screens/hud.ts`: score, "LV n", three hearts (lost ones dimmed), five discard slots, combo "×n" under the score from combo 2; no pause or mute button.
-  - [ ] `src/app/screens/start.ts` and `src/app/screens/gameover.ts` as overlays (title with slogan "Think fast!", best, "Play"; "GAME OVER", score, best with "New best!", level, single-colour rings, longest combo, "Again", "Menu").
-  - [ ] Button, overlay and HUD styles in `src/app/style.css`; an overlay root in `index.html` if needed. The UI-05 layout must stay intact.
+  - [x] `src/app/screens/hud.ts`: score, "LV n", three hearts (lost ones dimmed), five discard slots, combo "×n" under the score from combo 2; no pause or mute button.
+  - [x] `src/app/screens/start.ts` and `src/app/screens/gameover.ts` as overlays (title with slogan "Think fast!", best, "Play"; "GAME OVER", score, best with "New best!", level, single-colour rings, longest combo, "Again", "Menu").
+  - [x] Button, overlay and HUD styles in `src/app/style.css`; an overlay root in `index.html` if needed. The UI-05 layout must stay intact.
 
 - [ ] 02-06 Game loop, timer arc and wiring
   - Wave: 3 | Depends on: 02-02, 02-03, 02-04, 02-05 | Review: alone

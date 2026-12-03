@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 01 core tests start past the input grace
+
+- Type: decision
+- Phase: phase 02
+- What: The phase 01 tests MOVE_01, MOVE_02_FreeSlot, MOVE_02_TakenSlot and MOVE_09 now tap after the 100 ms input grace instead of at spawn age 0; what they check is unchanged.
+- Why: MOVE-08 makes the core ignore taps inside the grace, so the old setup contradicted a requirement.
+- Cost of change: low
+
+## 2026-12-04 Simulation waits out the input grace before each bot move
+
+- Type: decision
+- Phase: phase 02
+- What: `sim/play.ts` ticks max(thinking time, grace) before every bot action and counts the events of that tick, until phase 03 brings real thinking times.
+- Why: Without it the grace would ignore every bot input and a simulated game would never end.
+- Cost of change: low
+
+## 2026-12-04 Lives and discards shown as icons, numbers hidden
+
+- Type: decision
+- Phase: phase 02
+- What: The HUD shows lives and discards only as hearts and slots; their numbers stay in the page, visually hidden, for the tests and screen readers, and the game over screen shows a best of 0 as "—" like the start screen.
+- Why: UI-SPEC.md shows only icons, and the e2e tests read the bare numbers.
+- Cost of change: low
+
 ## 2026-12-03 No DOC-04 test row in phase 02
 
 - Type: decision
