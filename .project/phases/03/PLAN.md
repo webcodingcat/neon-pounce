@@ -128,14 +128,14 @@ checks table and the tuning values.
   - [x] `sim/checks.ts`: `evaluateChecks` with the five checks and their edge rules from the Interfaces; remove the stub from `sim/play.ts`
   - [x] `sim/report.ts`: `quartiles`, per-configuration sections with score, placements, empty and full stock shares, skilled spread, beginner first-clear figures, checks table, tuning; `sim/cli.ts` imports `evaluateChecks` from its new place
 
-- [ ] 03-06 Balance tuning until the checks pass
+- [x] 03-06 Balance tuning until the checks pass
   - Wave: 3 | Depends on: 03-02, 03-05 | Review: alone
   - Requirements: SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-08 | Tests: sim/checks.test.ts (the real-suite rows)
   - Reads: SPEC "Game rules in numbers", "Simulation"; DECISIONS "Rules fixed, numbers tunable", "Bot parameters and check limits"; E1; CONTEXT.md (only game numbers change; stop when no set passes)
   - Size: ~60 lines in 3 files plus the regenerated report
   - Adjusts: -
-  - [ ] Run `npm run sim`; while a check fails, change only game numbers in `src/core/tuning.ts` (level table first, then generator weights and bonus chances); never bots, check limits or rules. If no set passes, stop and report the closest results
-  - [ ] Update every changed number in the README rules (DOC-02 checks them), regenerate and commit `sim/report.md`, and list every changed tuning value in the plan's report so the main session carries it into SPEC.md "Game rules in numbers"
+  - [x] Run `npm run sim`; while a check fails, change only game numbers in `src/core/tuning.ts` (level table first, then generator weights and bonus chances); never bots, check limits or rules. If no set passes, stop and report the closest results
+  - [x] Update every changed number in the README rules (DOC-02 checks them), regenerate and commit `sim/report.md`, and list every changed tuning value in the plan's report so the main session carries it into SPEC.md "Game rules in numbers"
 
 - [ ] 03-07 Documentation
   - Wave: 4 | Depends on: 03-06 | Review: alone
