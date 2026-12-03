@@ -128,13 +128,13 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - Size: ~90 lines in 1 file
   - [x] README.md: "How to play" (short: six rings around the centre, each piece keeps its spot, you only choose the ring, a full ring clears; no digits that are not tuning values), "Development" (every script of `package.json` including `sim` and `dev:phone`, unit and e2e tests, the simulation and its report, tuning in `src/core/tuning.ts`, build with `version.json`, deployment through `pages.yml`), "Architecture" (core, app, simulation in a few lines); keep "Prerequisites and setup" and "License"
 
-- [ ] 01-07 Taps only on the rings (finding from manual testing)
+- [x] 01-07 Taps only on the rings (finding from manual testing)
   - Wave: 5 | Depends on: 01-02, 01-04 | Review: alone
   - Requirements: MOVE-10 | Tests: src/app/layout.test.ts
   - Reads: REQUIREMENTS.md MOVE-10; SPEC.md "Game rules in numbers" (gesture); ARCHITECTURE.md "Tuning", "Layout and gestures"; this PLAN.md "Findings from manual testing"
   - Size: ~40 lines in 3 files
   - [ ] `src/core/tuning.ts`: `tapTolerancePx: 10` in `Tuning` and `TUNING`; `src/app/layout.ts`: `ringAt(l, x, y, tuning = TUNING)` returns the ring whose circle (radius `ringRadius`) plus `tapTolerancePx` holds the point, the nearer ring centre where two hold it, null elsewhere and inside the centre disc
-  - [ ] Check that `src/app/input.ts` still sends no tap for a null ring, so taps beside the rings do nothing
+  - [x] Check that `src/app/input.ts` still sends no tap for a null ring, so taps beside the rings do nothing
 
 - [ ] 01-08 Documentation of the finding
   - Wave: 6 | Depends on: 01-07 | Review: alone
