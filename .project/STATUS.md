@@ -18,7 +18,7 @@ STATUS: MANUAL_CHECK
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- PLAY-01 (01): On the user's phone the board fits the screen and taps hit the intended ring reliably.
+- none
 
 ## Open decisions
 
