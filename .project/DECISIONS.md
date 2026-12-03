@@ -47,7 +47,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: The game is published at https://saijsaij.github.io/neon-pounce/ with the build base path `/neon-pounce/`, configurable through `BASE_PATH`.
+- What: The game is published at https://webcodingcat.github.io/neon-pounce/ with the build base path `/neon-pounce/`, configurable through `BASE_PATH`.
 - Why: GitHub Pages project site of the public repository; a configurable base keeps Capacitor packaging open.
 - Cost of change: high
 
@@ -290,3 +290,11 @@ in ARCHITECTURE.md or the plan.
 - What: Goals 3, 4 (sorting dial) and 5 get hard yes/no checks in the simulation, discard stock and spread are reported and signed off by the user, goal 6 needs a test with a test person; all are conditions for "first version done". Details: decisions/soft-goals.md.
 - Why: Decided by the user in a clarification session; hard checks only where the measurement is robust.
 - Cost of change: low
+
+## 2026-12-03 Repository under the organisation webcodingcat
+
+- Type: decision
+- Phase: prepare
+- What: The public repository is https://github.com/webcodingcat/neon-pounce instead of SaijSaij/neon-pounce, so the game is published at https://webcodingcat.github.io/neon-pounce/; the base path `/neon-pounce/` stays.
+- Why: Decided by the user during /wcc:prepare; the name SaijSaij/neon-pounce was taken by an older, unrelated copy.
+- Cost of change: high

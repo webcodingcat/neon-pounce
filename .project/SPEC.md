@@ -185,7 +185,7 @@ touches here instead of relying on memory.
 What the user has to provide before the implementation runs. Values never
 appear here, only names.
 
-- GitHub: login of `gh` (account `SaijSaij`, scopes `repo` and
+- GitHub: login of `gh` (account `SaijSaij`, admin of the organisation `webcodingcat`, scopes `repo` and
   `workflow`), for creating the repository, pushing and the CI; GitHub
   Pages uses the workflow's own `GITHUB_TOKEN`, no secret of ours.
 
@@ -201,7 +201,7 @@ appear here, only names.
 
 ## Repository
 
-- Host: https://github.com/SaijSaij/neon-pounce, public
+- Host: https://github.com/webcodingcat/neon-pounce, public
 - Tool: `gh` logged in with the scopes repo and workflow
 - Licence: MIT
 - CI: `.github/workflows/ci.yml`, on pushes to `main` and
@@ -216,7 +216,7 @@ appear here, only names.
 
 - Version tag: `vX.Y.Z`; next version: `v1.0.0` for milestone 1, then a
   minor per milestone, the user confirms.
-- Remote: `origin`, https://github.com/SaijSaij/neon-pounce
+- Remote: `origin`, https://github.com/webcodingcat/neon-pounce
 - Tools: `gh` logged in with the scopes repo and workflow
 - Before the tag: CI green on the merge commit of `main`:
   `gh run list --branch main --workflow ci.yml --limit 1`
@@ -225,7 +225,7 @@ appear here, only names.
 - Notes: from the message of the annotated tag, `gh release create <tag>
   --notes-from-tag`.
 - Done when: `gh run list --branch main --workflow pages.yml --limit 1`
-  shows success, https://saijsaij.github.io/neon-pounce/version.json shows
+  shows success, https://webcodingcat.github.io/neon-pounce/version.json shows
   the tag's version, and the user has played a complete game with sound on
   their phone through that URL, up to game over and "Again", also offline
   (success criterion 1 of IDEA.md), and the game, added to the home screen,
