@@ -50,3 +50,28 @@ export function overlay(
   root.append(shell);
   return { panel, remove: () => shell.remove() };
 }
+
+/** The mute icon button of UI-SPEC.md, shared by start screen and HUD. */
+export interface MuteButton {
+  node: HTMLButtonElement;
+  set(muted: boolean): void;
+}
+
+const SPEAKER =
+  '<path d="M4 9h4l5-4v14l-5-4H4z"/>' +
+  '<path class="icon-sound" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>';
+const CROSS = '<path class="icon-cross" d="M16 9l6 6M22 9l-6 6"/>';
+
+/** `<button aria-label="Mute" aria-pressed>`: a speaker icon, crossed out while muted. */
+export function muteButton(muted: boolean, onToggle: () => void): MuteButton {
+  const node = el("button", "icon-btn");
+  node.type = "button";
+  node.setAttribute("aria-label", "Mute");
+  node.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SPEAKER}${CROSS}</svg>`;
+  node.addEventListener("click", onToggle);
+  const set = (value: boolean): void => {
+    node.setAttribute("aria-pressed", String(value));
+  };
+  set(muted);
+  return { node, set };
+}

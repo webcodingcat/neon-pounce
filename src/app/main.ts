@@ -1,14 +1,16 @@
 // Entry point of the browser app: owns the single GameState, the frame loop and the screens.
 import "./style.css";
 import { type GameState, type Input, newGame, step } from "../core/index.ts";
+import { createSound } from "./audio/index.ts";
 import { attachInput, type Swipe } from "./input.ts";
 import { computeLayout, type Layout } from "./layout.ts";
 import { createAnimations } from "./render/animations.ts";
 import { drawBoard, resizeCanvas } from "./render/board.ts";
+import { muteButton } from "./screens/dom.ts";
 import { showGameOver } from "./screens/gameover.ts";
 import { type Hud, mountHud } from "./screens/hud.ts";
 import { showStart } from "./screens/start.ts";
-import { loadBest, saveBest } from "./storage.ts";
+import { loadBest, loadMuted, saveBest, saveMuted } from "./storage.ts";
 
 /** Longest frame delta fed to the core; a longer gap (background tab, stall) is clamped. */
 const MAX_FRAME_MS = 100;
@@ -41,6 +43,16 @@ const anims = createAnimations();
 /** True while the last frame drawn outside play still showed an animation. */
 let animating = false;
 
+let muted = loadMuted();
+const sound = createSound(muted);
+/** One mute button, moved between the start screen and the HUD. */
+const mute = muteButton(muted, () => {
+  muted = !muted;
+  saveMuted(muted);
+  mute.set(muted);
+  sound.setMuted(muted);
+});
+
 function redraw(now: number = performance.now()): void {
   if (layout && state) drawBoard(boardCanvas, layout, state, anims, now);
 }
@@ -53,7 +65,7 @@ function setScreen(remove: (() => void) | null): void {
 function toStart(): void {
   hudRoot.replaceChildren();
   hud = null;
-  setScreen(showStart(overlayRoot, loadBest(), startGame));
+  setScreen(showStart(overlayRoot, loadBest(), startGame, mute));
 }
 
 function startGame(): void {
@@ -61,12 +73,14 @@ function startGame(): void {
   state = newGame(randomSeed());
   lastTs = null;
   anims.clear();
-  hud = mountHud(hudRoot);
+  hud = mountHud(hudRoot, mute);
   hud.update(state);
+  sound.startMusic(state.level);
   redraw();
 }
 
 function finishGame(s: GameState): void {
+  sound.stopMusic();
   const stored = loadBest();
   const newBest = s.score > stored;
   if (newBest) saveBest(s.score);
@@ -82,7 +96,10 @@ function finishGame(s: GameState): void {
         longestCombo: s.longestCombo,
       },
       startGame,
-      toStart,
+      () => {
+        sound.stopMusic();
+        toStart();
+      },
     ),
   );
 }
@@ -92,7 +109,11 @@ function apply(input: Input, now: number, swipe?: Swipe): void {
   const before = state;
   const result = step(state, input);
   state = result.state;
-  if (result.events.length > 0) anims.push(result.events, before, now, swipe);
+  if (result.events.length > 0) {
+    anims.push(result.events, before, now, swipe);
+    sound.play(result.events);
+    for (const e of result.events) if (e.type === "levelUp") sound.setLevel(e.level);
+  }
   if (result.events.length > 0) hud?.update(state);
   if (result.events.some((e) => e.type === "gameOver")) finishGame(state);
 }
@@ -118,6 +139,15 @@ new ResizeObserver(() => {
   layout = computeLayout(width, height);
   redraw();
 }).observe(board);
+
+// The audio context may only start or resume inside a user gesture.
+boardCanvas.addEventListener("pointerup", () => sound.unlock());
+document.addEventListener("click", (e) => {
+  if (e.target instanceof Element && e.target.closest("button")) sound.unlock();
+});
+document.addEventListener("visibilitychange", () => {
+  sound.setVisible(document.visibilityState === "visible");
+});
 
 attachInput(
   boardCanvas,
