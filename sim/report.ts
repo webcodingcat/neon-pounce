@@ -1,17 +1,49 @@
 // Markdown report of a simulation run.
 import { writeFileSync } from "node:fs";
 import { TUNING, type Tuning } from "../src/core/index.ts";
-import { evaluateChecks, runSuite } from "./play.ts";
-import type { CheckResult, SuiteResult } from "./types.ts";
-
-/** First clears later than this placement are counted (SIM-04). */
-const LATE_FIRST_CLEAR = 20;
+import {
+  evaluateChecks,
+  firstClearMedian,
+  LATE_FIRST_CLEAR,
+  lateFirstClearShare,
+} from "./checks.ts";
+import { runSuite } from "./play.ts";
+import type { CheckResult, GameResult, SuiteResult } from "./types.ts";
 
 export function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   if (sorted.length % 2 === 1) return sorted[mid] as number;
   return ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
+}
+
+/** Quartiles by linear interpolation between order statistics (q at index q × (n − 1)). */
+export function quartiles(values: number[]): {
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+} {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (q: number): number => {
+    const pos = q * (sorted.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    const a = sorted[lo] as number;
+    return a + ((sorted[hi] as number) - a) * (pos - lo);
+  };
+  return {
+    min: sorted[0] as number,
+    q1: at(0.25),
+    median: median(sorted),
+    q3: at(0.75),
+    max: sorted[sorted.length - 1] as number,
+  };
+}
+
+function sum(games: GameResult[], measure: (g: GameResult) => number): number {
+  return games.reduce((total, g) => total + measure(g), 0);
 }
 
 function percent(part: number, whole: number): string {
@@ -31,21 +63,49 @@ export function renderReport(s: SuiteResult, checks: CheckResult[]): string {
   for (const config of s.configs) {
     const games = config.games;
     const placements = games.map((g) => g.placements);
-    const firstClears = games.flatMap((g) => (g.firstClearAt === null ? [] : [g.firstClearAt]));
-    const lateOrNever = games.filter(
-      (g) => g.firstClearAt === null || g.firstClearAt > LATE_FIRST_CLEAR,
-    ).length;
+    const moves = sum(games, (g) => g.moves);
     const title = config.dial === null ? config.name : `${config.name} (dial ${config.dial})`;
     const rows: [string, string | number][] = [
       ["Games", games.length],
       ["Games at the limit", games.filter((g) => g.hitLimit).length],
-      ["Placements min", Math.min(...placements)],
+      ["Score, median", median(games.map((g) => g.score))],
       ["Placements median", median(placements)],
-      ["Placements max", Math.max(...placements)],
+      [
+        "Moves with an empty stock",
+        percent(
+          sum(games, (g) => g.movesWithEmptyStock),
+          moves,
+        ),
+      ],
+      [
+        "Moves with a full stock",
+        percent(
+          sum(games, (g) => g.movesWithFullStock),
+          moves,
+        ),
+      ],
       ["Rings cleared per game, median", median(games.map((g) => g.ringsCleared))],
-      ["First clear, median placement", firstClears.length > 0 ? median(firstClears) : "never"],
-      [`First clear later than ${LATE_FIRST_CLEAR} or never`, percent(lateOrNever, games.length)],
     ];
+    if (config.dial === null) {
+      const firstClear = firstClearMedian(games);
+      rows.push(
+        ["Placements min", Math.min(...placements)],
+        ["Placements max", Math.max(...placements)],
+        ["First clear, median placement", Number.isFinite(firstClear) ? firstClear : "never"],
+        [
+          `First clear later than ${LATE_FIRST_CLEAR} or never`,
+          `${(100 * lateFirstClearShare(games)).toFixed(1)} %`,
+        ],
+      );
+    } else {
+      const spread = quartiles(placements);
+      rows.push(
+        ["Placements min", spread.min],
+        ["Placements q1", spread.q1],
+        ["Placements q3", spread.q3],
+        ["Placements max", spread.max],
+      );
+    }
     lines.push(
       `## ${title}`,
       "",
@@ -57,11 +117,8 @@ export function renderReport(s: SuiteResult, checks: CheckResult[]): string {
     );
   }
   lines.push("## Checks", "");
-  if (checks.length === 0) lines.push("No checks yet.", "");
-  else {
-    const rows = checks.map((c) => [c.id, c.passed ? "pass" : "FAIL", c.measured, c.limit]);
-    lines.push(...table(["Check", "Result", "Measured", "Limit"], rows), "");
-  }
+  const checkRows = checks.map((c) => [c.id, c.passed ? "pass" : "FAIL", c.measured, c.limit]);
+  lines.push(...table(["Check", "Result", "Measured", "Limit"], checkRows), "");
   const tuningRows = Object.entries(s.tuning)
     .filter(([key]) => key !== "levels")
     .map(([key, value]) => [key, JSON.stringify(value)]);
