@@ -39,7 +39,7 @@ export function endTurn(
     events.push({ type: "lifeLost", livesLeft: lives });
   }
 
-  const level = Math.max(state.level, levelFor(state.placements, tuning));
+  const level = levelFor(state.placements, tuning);
   if (level > state.level) events.push({ type: "levelUp", level });
 
   if (lives <= 0) {
