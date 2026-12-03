@@ -60,8 +60,7 @@ function wedge(
  */
 function drawTimer(ctx: CanvasRenderingContext2D, l: Layout, state: GameState): void {
   if (state.timerMs === null) return;
-  const share = Math.min(Math.max(state.timerMs / levelInfo(state.level).timerMs, 0), 1);
-  if (share === 0) return;
+  const share = state.timerMs / levelInfo(state.level).timerMs;
   const top = -Math.PI / 2;
   const width = Math.max(2, l.centreRadius * 0.08);
   ctx.beginPath();
