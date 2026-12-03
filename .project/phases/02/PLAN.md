@@ -52,15 +52,15 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
 
 ## Plans
 
-- [ ] 02-01 Core: swipe, timer, mis-taps, lives and game over
+- [x] 02-01 Core: swipe, timer, mis-taps, lives and game over
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: MOVE-03, MOVE-04, MOVE-05, MOVE-06, MOVE-07, MOVE-08, RULE-01, RULE-06, RULE-07 | Tests: src/core/game.test.ts
   - Reads: REQUIREMENTS "Move", "Rules"; SPEC "Game rules in numbers"; ARCHITECTURE "Tuning", "Rules core"; CONTEXT.md; this plan's Interfaces
   - Size: ~230 lines in 3 files
   - Adjusts: -
-  - [ ] Split the move handling of `src/core/game.ts` into a new `src/core/turn.ts` (spawn of the next piece with the full timer of the current level, life loss, game over); remove the temporary blockade end of phase 01.
-  - [ ] Implement `swipe` (discard with stock, give-up costing a life without), `tick` (spawn age, timer, timeout), mis-tap penalties from `mistapPenaltiesMs` (0 on the first, timer-less piece), the input grace and the event order of Interfaces, in `src/core/game.ts` and `src/core/turn.ts`.
-  - [ ] Update the comment in `sim/bots.ts` that thinking times come in phase 03; run `npm test` (SIM_01 and GEN_04 must stay green).
+  - [x] Split the move handling of `src/core/game.ts` into a new `src/core/turn.ts` (spawn of the next piece with the full timer of the current level, life loss, game over); remove the temporary blockade end of phase 01.
+  - [x] Implement `swipe` (discard with stock, give-up costing a life without), `tick` (spawn age, timer, timeout), mis-tap penalties from `mistapPenaltiesMs` (0 on the first, timer-less piece), the input grace and the event order of Interfaces, in `src/core/game.ts` and `src/core/turn.ts`.
+  - [x] Update the comment in `sim/bots.ts` that thinking times come in phase 03; run `npm test` (SIM_01 and GEN_04 must stay green).
 
 - [ ] 02-02 Core: score, combo, levels and discard return
   - Wave: 2 | Depends on: 02-01 | Review: alone
