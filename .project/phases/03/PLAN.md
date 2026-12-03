@@ -102,13 +102,13 @@ checks table and the tuning values.
   - Adjusts: -
   - [ ] In `tap` of `src/core/game.ts`: a joker goes through the segment placement path into the first free slot from position 0; a cleaner empties the ring with the events and counters of the Interfaces and ends the turn as a placement
 
-- [ ] 03-03 Renderer: joker and cleaner symbols
+- [x] 03-03 Renderer: joker and cleaner symbols
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: BONUS-04 | Tests: - (manual)
   - Reads: UI-SPEC "Colours", "Board"; CONTEXT.md (flat symbols, no glow)
   - Size: ~70 lines in 1 file
   - Adjusts: -
-  - [ ] In `src/app/render/board.ts` draw a joker in the centre as a white five-pointed star, a cleaner as a white circle with a diagonal wiper line, and a joker slot in a ring as a white wedge with a small star; no wedge for bonus pieces in the centre
+  - [x] In `src/app/render/board.ts` draw a joker in the centre as a white five-pointed star, a cleaner as a white circle with a diagonal wiper line, and a joker slot in a ring as a white wedge with a small star; no wedge for bonus pieces in the centre
 
 - [ ] 03-04 Simulation: skilled bot and thinking times
   - Wave: 1 | Depends on: - | Review: alone

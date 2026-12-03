@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Joker wedge star in background colour
+
+- Type: decision
+- Phase: phase 03
+- What: The small star inside a white joker wedge is drawn in the background colour #0b0618.
+- Why: It must show against the white wedge.
+- Cost of change: low
+
 ## 2026-12-04 Generator tested directly on drawPiece
 
 - Type: decision
