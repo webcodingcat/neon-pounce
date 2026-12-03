@@ -107,10 +107,10 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - [x] `src/app/main.ts`: start screen on load, "Play" and "Again" start `newGame` with a `crypto.getRandomValues` seed, `requestAnimationFrame` loop ticking with `ts - lastTs` capped at 100 ms (first frame after load or new game is a baseline only), HUD update after every step, game over screen with best score saved when beaten, "Menu" back to the start screen.
   - [x] `src/app/render/board.ts`: flat timer arc around the centre disc (full circle = full time of the level, shrinking clockwise, `#ff3d6e` below 1 s, none while `timerMs` is null).
 
-- [ ] 02-07 Documentation
+- [x] 02-07 Documentation
   - Wave: 4 | Depends on: 02-06 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts
   - Reads: SPEC "Documentation", "Game rules in numbers"; REQUIREMENTS "Documentation"; CONTEXT.md
   - Size: ~80 lines in 1 file
   - Adjusts: -
-  - [ ] README.md: rewrite "How to play" with the full rules of this phase (timer, mis-tap penalties, swipe and discards, lives, levels, score, combo, game over and best score), every number from the tuning file; update "Development" (e2e tests of the game, the harness) and "Architecture" (screens, storage, frame loop).
+  - [x] README.md: rewrite "How to play" with the full rules of this phase (timer, mis-tap penalties, swipe and discards, lives, levels, score, combo, game over and best score), every number from the tuning file; update "Development" (e2e tests of the game, the harness) and "Architecture" (screens, storage, frame loop).
