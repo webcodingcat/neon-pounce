@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Bot wait before each action
+
+- Type: decision
+- Phase: phase 03
+- What: The simulated bot waits max(thinking time, rest of the input grace) before each action, capped at the remaining timer, so a re-think after a mis-tap adds no second grace.
+- Why: Matches SPEC "Simulation" for a new piece without double-counting the grace.
+- Cost of change: low
+
 ## 2026-12-04 Joker wedge star in background colour
 
 - Type: decision

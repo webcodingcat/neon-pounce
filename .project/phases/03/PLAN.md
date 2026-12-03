@@ -110,14 +110,14 @@ checks table and the tuning values.
   - Adjusts: -
   - [x] In `src/app/render/board.ts` draw a joker in the centre as a white five-pointed star, a cleaner as a white circle with a diagonal wiper line, and a joker slot in a ring as a white wedge with a small star; no wedge for bonus pieces in the centre
 
-- [ ] 03-04 Simulation: skilled bot and thinking times
+- [x] 03-04 Simulation: skilled bot and thinking times
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: SIM-02, SIM-05, SIM-06 (bots they measure) | Tests: sim/sim.test.ts (SIM_01 keeps passing)
   - Reads: SPEC "Simulation"; ARCHITECTURE "Simulation"; DECISIONS "Bot parameters and check limits", "Simulation waits out the input grace before each bot move"; E1; CONTEXT.md; this plan's Interfaces
   - Size: ~200 lines in 3 files
   - Adjusts: -
-  - [ ] `sim/bots.ts`: thinking times for both bots and `skilledBot(dial)` with value, discard threshold, blockade, joker and cleaner rules of SPEC.md; `DIALS`, `DEFAULT_DIAL` in `sim/types.ts`
-  - [ ] `sim/play.ts`: per piece tick the smaller of max(thinking time, grace) and the remaining timer (timeout when thinking time ≥ timer), after a mis-tap re-think with half a new thinking time, error taps on bonus pieces too; `runSuite` plays beginner, then skilled at each of `DIALS`
+  - [x] `sim/bots.ts`: thinking times for both bots and `skilledBot(dial)` with value, discard threshold, blockade, joker and cleaner rules of SPEC.md; `DIALS`, `DEFAULT_DIAL` in `sim/types.ts`
+  - [x] `sim/play.ts`: per piece tick the smaller of max(thinking time, grace) and the remaining timer (timeout when thinking time ≥ timer), after a mis-tap re-think with half a new thinking time, error taps on bonus pieces too; `runSuite` plays beginner, then skilled at each of `DIALS`
 
 - [ ] 03-05 Simulation: checks and report
   - Wave: 2 | Depends on: 03-04 | Review: alone
