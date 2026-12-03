@@ -12,7 +12,6 @@ import {
 import { beginnerBot, skilledBot } from "./bots.ts";
 import {
   type Bot,
-  type CheckResult,
   DIALS,
   type GameResult,
   MAX_PLACEMENTS,
@@ -107,9 +106,4 @@ export function runSuite(tuning: Tuning = TUNING): SuiteResult {
     })),
     tuning,
   };
-}
-
-/** The balance checks SIM-02 to SIM-06 follow in a later phase. */
-export function evaluateChecks(_s: SuiteResult): CheckResult[] {
-  return [];
 }
