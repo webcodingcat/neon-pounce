@@ -59,6 +59,7 @@ interface Tuning {
   jokerChance: number;               // 0.03
   cleanerChance: number;             // 0.02
   swipeMinPx: number;                // 30 (CSS px)
+  tapTolerancePx: number;            // 10 (CSS px) around a ring's circle that still counts as a tap on it
 }
 ```
 
@@ -104,7 +105,7 @@ interface GameState {
   positionBag: Position[];      // remaining entries of the position bag
   colourBag: Colour[];          // remaining entries of the colour bag
   lastWasBonus: boolean;
-  status: "playing" | "paused" | "over";
+  status: GameStatus;           // type GameStatus = "playing" | "paused" | "over" (exported)
 }
 
 type Input =
@@ -158,10 +159,12 @@ function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: 
 
 ```ts
 interface Point { x: number; y: number; }
-interface Layout { cx: number; cy: number; centreRadius: number; ringRadius: number; ringDistance: number; }
-function computeLayout(width: number, height: number): Layout;          // board area in CSS pixels
+interface Layout { cx: number; cy: number; size: number; centreRadius: number; ringRadius: number; ringDistance: number; }
+const HUD_HEIGHT_PX = 48; const BOARD_MARGIN_PX = 96;
+function computeLayout(width: number, height: number): Layout;          // area below the HUD in CSS pixels; size = min(width, height - BOARD_MARGIN_PX)
 function ringCentre(l: Layout, ring: RingIndex): { x: number; y: number };
-function ringAt(l: Layout, x: number, y: number): RingIndex | null;     // 60° sector around the ring's angle; null inside the centre disc
+function slotAngle(position: Position): number;                         // radians, 0 = 12 o'clock, clockwise (1 o'clock = 30°)
+function ringAt(l: Layout, x: number, y: number, tuning?: Tuning): RingIndex | null; // inside the ring's circle or within tapTolerancePx of its edge, nearer ring centre wins; null elsewhere
 function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swipe";
 ```
 
@@ -175,6 +178,8 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     single `GameState` and the frame loop (`requestAnimationFrame`), feeds
     `tick` with the frame delta (capped at 100 ms per frame) and routes
     events to renderer, screens, audio and storage.
+  - `index.html`: root `#app`, the 48 px strip `#hud` and `#board` holding
+    `canvas#board-canvas`; the e2e tests find the board canvas there.
   - `input.ts`: Pointer Events on the board canvas; pointer down/up through
     `classifyGesture` and `ringAt` into `tap`/`swipe` inputs. Mouse and touch
     go through the same code.
@@ -220,12 +225,14 @@ function beginnerBot(): Bot;
 function skilledBot(dial: number): Bot;                 // dial 0..1, the sorting inclination
 function playGame(bot: Bot, seed: number, tuning?: Tuning): GameResult;
 interface GameResult { seed: number; placements: number; level: number; score: number; firstClearAt: number | null;
-                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number; }
+                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number;
+                       ringsCleared: number; hitLimit: boolean; }
 interface SuiteResult { configs: { name: string; dial: number | null; games: GameResult[] }[]; tuning: Tuning; }
 interface CheckResult { id: string; passed: boolean; measured: string; limit: string; }  // id "SIM-02".."SIM-06"
 function runSuite(tuning?: Tuning): SuiteResult;      // all bots x all seeds of SPEC.md "Simulation"
 function evaluateChecks(s: SuiteResult): CheckResult[];
 function renderReport(s: SuiteResult, checks: CheckResult[]): string; // Markdown
+function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult; checks: CheckResult[] }; // runSuite + checks + renderReport to a file
 ```
 
   `playGame` runs the core with virtual time: per piece it draws the bot's

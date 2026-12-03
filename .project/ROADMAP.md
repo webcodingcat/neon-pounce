@@ -25,8 +25,9 @@ the release (SPEC.md "Release").
       draw on the seeded RNG until phase 03 builds the generator.
       Success criteria:
       1. On the user's phone the board fills the portrait screen and a tap
-         in a ring's sector puts the segment into that ring at its fixed
-         position.
+         on a ring (or within a small margin around it) puts the segment
+         into that ring at its fixed position; taps beside the rings do
+         nothing.
       2. A ring with six segments clears at once.
       3. `npm run sim` plays bot games and writes `sim/report.md`.
       4. The CI runs lint, type check, unit tests, build and the e2e tests

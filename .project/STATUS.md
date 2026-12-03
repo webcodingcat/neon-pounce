@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -6,11 +6,11 @@ STATUS: READY
 
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
-- Milestone: -
-- Phase: -
+- Milestone: 1
+- Phase: 01 Walking skeleton
 - Base branch: wcc/milestone-1
-- Last done: spec approved by the user
-- Next: /wcc:prepare, then /wcc:phase
+- Last done: phase 01 built and verified on branch wcc/phase-01; it waits for the manual check before it is merged.
+- Next: /wcc:phase builds the MOVE-10 change in phase 01, then PLAY-01 is checked again.
 
 ## Open manual checks
 
