@@ -1,0 +1,292 @@
+# DECISIONS
+
+Every decision Claude takes without asking, and every assumption, is recorded
+here, as long as it holds. Newest entries first.
+
+Format:
+
+## <date> <short title>
+
+- Type: decision | assumption | change | approval
+- Phase: idea | spec | phase <id> | change | feedback | upgrade
+- What: <one sentence>
+- Why: <one sentence>
+- Cost of change: low | medium | high
+- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
+
+The cost is high when a later change needs a migration or breaks something
+others already use: data schema, file and save formats, public URLs and
+interfaces, authentication. Claude never takes such decisions alone. They are
+taken with the approval of the spec or by an answer from the user.
+
+An entry that revokes or changes an earlier one states in full what holds
+now, names the earlier entry under `Replaces:`, and the earlier entry moves
+unchanged to DECISIONS-DONE.md, so this file holds only what is valid.
+
+Keep entries short and their titles telling: phases find the entries
+they need by their titles and do not read this file in full. Details belong
+in ARCHITECTURE.md or the plan.
+
+## 2026-12-03 Spec approved
+
+- Type: approval
+- Phase: spec
+- What: The user approved REQUIREMENTS, SPEC, ARCHITECTURE, UI-SPEC and ROADMAP with their test levels, including the high-consequence decisions public URL and base path, save format in localStorage and web app with later Capacitor packaging.
+- Why: Approval of the spec summary.
+- Cost of change: low
+
+## 2026-12-03 Stack: TypeScript, Vite, Canvas 2D, Web Audio
+
+- Type: decision
+- Phase: spec
+- What: Node 26 LTS, TypeScript 7.0.2, Vite 8.4.1, vite-plugin-pwa 2.0.0, plain Canvas 2D with pre-rendered glow, Web Audio with procedural synthesis, own sfc32 RNG, simulation via Node type stripping, Vitest 5.1.2, Playwright 1.65.2, Biome 2.6.10; rejected PixiJS (dependency and GPU filters for a tiny scene), Tone.js and audio files (not needed, files need precaching), ESLint with typescript-eslint (does not support TypeScript 7), tsx (Node runs TS natively). Sources: research/stack.md; checked together in E2 and E3.
+- Why: Fits a small static game, one language for game and simulation, few dependencies the user can maintain, mature test tooling.
+- Cost of change: medium
+
+## 2026-12-03 Public URL and base path
+
+- Type: decision
+- Phase: spec
+- What: The game is published at https://saijsaij.github.io/neon-pounce/ with the build base path `/neon-pounce/`, configurable through `BASE_PATH`.
+- Why: GitHub Pages project site of the public repository; a configurable base keeps Capacitor packaging open.
+- Cost of change: high
+
+## 2026-12-03 Save format in localStorage
+
+- Type: decision
+- Phase: spec
+- What: Three localStorage keys `neon-pounce:save` (the full GameState), `neon-pounce:best` and `neon-pounce:settings`, each JSON with `format: 1`; unknown or broken values are dropped, no migrations in milestone 1, a new best-score format must read the old one (ARCHITECTURE.md "Save format").
+- Why: Small data, synchronous writes on every move and on `visibilitychange`; dropping a running game on a format change is acceptable, losing the best score is not.
+- Cost of change: high
+
+## 2026-12-03 Core as a pure step function
+
+- Type: decision
+- Phase: spec
+- What: The rules core is `newGame(seed)` and `step(state, input)` over plain-JSON state with inputs tap, swipe, tick, pause, resume and a list of events (ARCHITECTURE.md); it never reads a clock or Math.random.
+- Why: The same code serves browser, saving and simulation, deterministic per seed.
+- Cost of change: medium
+
+## 2026-12-03 Packaging route is Capacitor
+
+- Type: decision
+- Phase: spec
+- What: Later store apps wrap the built site with Capacitor, not a Trusted Web Activity.
+- Why: A TWA needs `/.well-known/assetlinks.json` at the origin root, which a GitHub Pages project path cannot serve without a custom domain (research/stack.md section 10).
+- Cost of change: low
+
+## 2026-12-03 Level rises by placements
+
+- Type: decision
+- Phase: spec
+- What: The level rises with the number of placements by the table in SPEC.md; "level" in the score formulas of IDEA.md means the level multiplier (×1 to ×3.75).
+- Why: Placements are what goals 1 and 2 count, so the level table can be tuned directly against them; the multiplier is the only per-level score factor IDEA.md names.
+- Cost of change: low
+
+## 2026-12-03 Combo, cleaner and joker details
+
+- Type: assumption
+- Phase: spec
+- What: A placement without a clear, a give-up and a timeout reset the combo; the cleaner counts as a placement but scores nothing, returns no discard and keeps the combo; the joker fills the first free slot clockwise from 1 o'clock; bonus pieces have the timer like any piece and appear at 3 % (joker) and 2 % (cleaner) from placement 20, never twice in a row.
+- Why: Simplest rules that keep the cleaner a rescue rather than a score source and the joker predictable (decisions/joker-landing.md).
+- Cost of change: low
+
+## 2026-12-03 Position and colour generator
+
+- Type: decision
+- Phase: spec
+- What: Positions come from a bag with each position twice, weighted `1 + 0.5 × free rings`, with blocked positions excluded during the first 30 placements; colours from a bag with each level colour twice (SPEC.md).
+- Why: The bag limits streaks of luck, the weighting makes blockades mostly the player's doing, the exclusion makes the start forgiving.
+- Cost of change: low
+
+## 2026-12-03 Bot parameters and check limits
+
+- Type: assumption
+- Phase: spec
+- What: Bots as in SPEC.md "Simulation" (thinking times 600+500 ms and 900+1200 ms, error rates 2 % and 8 %, beginner takes the fullest fitting ring with probability 0.55 and ignores colour, skilled dial 0/0.25/0.5/0.75/1 with discard threshold `Math.round(5 × (1 − d))`), seeds 1–200; limits: first ring median ≤ 15 placements with 5–25 % later than 20 or never, skilled beats beginner in ≥ 90 % of seeds.
+- Why: Example values of decisions/soft-goals.md, changed where the feasibility check refuted them: a beginner spreading over all rings clears its first ring only at about placement 26 whatever the numbers, and "median ≤ 12" with "≥ 5 % later than 20" left no room; the changed bot and limit passed on four seed ranges (E1). Bots are not calibrated (IDEA.md).
+- Cost of change: low
+
+## 2026-12-03 Sound is synthesised at runtime
+
+- Type: decision
+- Phase: spec
+- What: Music and effects are generated with Web Audio at runtime, without audio files; where available `navigator.audioSession.type = "playback"` keeps the iPhone silent switch from muting the game, so the in-game mute switch is the control.
+- Why: No licence questions, nothing to precache for offline play; the silent-switch behaviour on current iOS is unverified and is checked in the phase 04 play session.
+- Cost of change: low
+
+## 2026-12-03 Play sessions in the local network, install at release
+
+- Type: decision
+- Phase: spec
+- What: Phase play sessions use the dev server in the local network (`npm run dev:phone`, plain HTTP); home-screen install and offline on the phone are checked at the release on the published URL, offline in the browser by an e2e test.
+- Why: Install and service workers need HTTPS, and nothing is published before the milestone is done.
+- Cost of change: low
+
+## 2026-12-03 How e2e tests observe the game
+
+- Type: decision
+- Phase: spec
+- What: E2e tests read the HUD through `data-testid` attributes and the board through the `neon-pounce:save` key, fix randomness by overriding `crypto.getRandomValues` and time through Playwright's clock in the test's init script; the product gets no seed parameter or test hook (E3).
+- Why: The canvas exposes nothing, and the project rules forbid debugging ways into the product.
+- Cost of change: low
+
+## 2026-12-03 Tap sector and gesture threshold
+
+- Type: decision
+- Phase: spec
+- What: A tap anywhere in a ring's 60° sector outside the centre disc hits that ring; movements under 30 CSS px are taps, longer ones swipes in any direction.
+- Why: Large targets under time pressure on a phone; a direction-free swipe is the simplest to learn.
+- Cost of change: low
+
+## 2026-12-03 UI look assumed
+
+- Type: assumption
+- Phase: spec
+- What: Colours, palette, symbols, layout and animations of UI-SPEC.md, including the position sentence "Each piece keeps its spot — you only choose the ring.", are chosen without a reference from the user.
+- Why: IDEA.md names only "neon glow" and "synthwave"; the play sessions correct the look.
+- Cost of change: low
+
+## 2026-12-03 E2e tests run in CI
+
+- Type: decision
+- Phase: spec
+- What: CI on GitHub Actions runs lint, type check, unit tests with simulation checks, build and the e2e tests in Chromium and WebKit.
+- Why: The e2e tests need only a browser, so the hosted runner can run them.
+- Cost of change: low
+
+## 2026-12-03 Pause button hides the board
+
+- Type: decision
+- Phase: idea
+- What: The game has a pause button; pausing hides the board and stops the timer, and going to the background pauses the same way (the latter is an assumption).
+- Why: The user asked for a pause; hiding the board keeps a pause from giving time to think.
+- Cost of change: low
+
+## 2026-12-03 Rules fixed, numbers tunable
+
+- Type: decision
+- Phase: idea
+- What: The rules in IDEA.md are fixed; all numbers are starting values that may be tuned until the goals are met.
+- Why: The user chose this; the balance goals cannot be guaranteed by untested values.
+- Cost of change: low
+
+## 2026-12-03 Platform is a web app
+
+- Type: decision
+- Phase: idea
+- What: Neon Pounce is a web app in the phone browser, offline-capable and installable; store apps come later as a packaged web app (packaging is an assumption).
+- Why: The user chose the web app; packaging reuses it instead of a second native code base.
+- Cost of change: high
+
+## 2026-12-03 Public GitHub repository under MIT, GitHub Pages
+
+- Type: assumption
+- Phase: idea
+- What: The code is public on GitHub (user's choice) under the MIT licence and is deployed as a static site on GitHub Pages (both assumed, confirmed by the user).
+- Why: MIT is the simplest permissive licence; Pages needs no server and sits next to the repository.
+- Cost of change: medium
+
+## 2026-12-03 High score only on the device
+
+- Type: assumption
+- Phase: idea
+- What: The high score is stored only in the browser of the device and is lost when browser data is cleared.
+- Why: No account and no server are allowed.
+- Cost of change: medium
+
+## 2026-12-03 Supported devices
+
+- Type: assumption
+- Phase: idea
+- What: Current Chrome on Android and Safari on iOS are supported; desktop browsers are playable with the mouse but not optimised.
+- Why: The game is made for phones in portrait format.
+- Cost of change: low
+
+## 2026-12-03 Sound is made for the project
+
+- Type: assumption
+- Phase: idea
+- What: Synthwave music and effects are generated or made for the project, with a mute switch; no licensed third-party tracks.
+- Why: The repository is public under MIT, so all assets must be free to publish.
+- Cost of change: low
+
+## 2026-12-03 Non-goals and later options
+
+- Type: assumption
+- Phase: idea
+- What: No ads, purchases or multiplayer; colour-blind mode, vibration, further languages, more offline content and an online leaderboard are "possible later", not part of the first version.
+- Why: It stays a small game; the user picked only polish and store apps as target vision.
+- Cost of change: low
+
+## 2026-12-03 Game texts in English only
+
+- Type: decision
+- Phase: idea
+- What: All texts in the game are English.
+- Why: The user chose it; it matches "Think fast!" and "Again".
+- Cost of change: low
+
+## 2026-12-03 Problem statement
+
+- Type: assumption
+- Phase: idea
+- What: There is no tool-like problem; the motive is a short-session phone game driven by decisions under time pressure, not reflexes.
+- Why: The idea names no problem, only the game.
+- Cost of change: low
+
+## 2026-12-03 Running game survives a reload
+
+- Type: decision
+- Phase: idea
+- What: The state of a running game is saved continuously; after a reload or a discarded background tab the game resumes paused.
+- Why: The user chose it; phone browsers often discard background tabs and games last 150 to 300 moves.
+- Cost of change: medium
+
+## 2026-12-03 Bots use assumed parameters
+
+- Type: decision
+- Phase: idea
+- What: Thinking time and error rate of the simulation bots are assumed values fixed in the spec, not calibrated against the user's real games; no local game log is built for it.
+- Why: The user chose it over a local log and export.
+- Cost of change: low
+
+## 2026-12-03 Beginner goal is a median
+
+- Type: decision
+- Phase: idea
+- What: "Beginners reach at least level 4" holds in the median of the beginner bot's games.
+- Why: The user chose it; same measure as the goal for skilled players.
+- Cost of change: low
+
+## 2026-12-03 No minimum device, mouse counts as touch
+
+- Type: assumption
+- Phase: idea
+- What: There is no stated minimum device (the user's phone is the reference, effects must be reducible later); mouse click and drag count as tap and swipe on a desktop.
+- Why: Recommendations of the gap check, taken without asking because they do not change the scope.
+- Cost of change: low
+
+## 2026-12-03 Simulation is permanent with automatic checks
+
+- Type: decision
+- Phase: idea
+- What: The bot simulation stays in the repository as a command with automatic checks of the goals; numbers are tuned by hand, no parameter search. Details: decisions/simulation-role.md.
+- Why: Decided by the user in a clarification session; polish and balance changes must not break the goals unnoticed.
+- Cost of change: low
+
+## 2026-12-03 Bonus segments have no position
+
+- Type: decision
+- Phase: idea
+- What: Joker and cleaner have no position and appear as symbols; the joker fills a free slot of the tapped ring by a fixed rule. Details: decisions/joker-landing.md.
+- Why: Decided by the user in a clarification session; one short exception keeps "the position is fixed" true for all normal segments.
+- Cost of change: medium
+
+## 2026-12-03 Soft goals: three hard checks, report, test person
+
+- Type: decision
+- Phase: idea
+- What: Goals 3, 4 (sorting dial) and 5 get hard yes/no checks in the simulation, discard stock and spread are reported and signed off by the user, goal 6 needs a test with a test person; all are conditions for "first version done". Details: decisions/soft-goals.md.
+- Why: Decided by the user in a clarification session; hard checks only where the measurement is robust.
+- Cost of change: low

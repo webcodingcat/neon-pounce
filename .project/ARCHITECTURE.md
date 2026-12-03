@@ -1,0 +1,298 @@
+# ARCHITECTURE: Neon Pounce
+
+<!-- What other components build on: components, interfaces and their
+     meaning, data schema, formats, flows. How a component works inside
+     (timeouts, step orders, retries, workarounds) goes into code comments.
+     Every phase reads this file. -->
+
+## Overview
+
+Neon Pounce is a static single-page web app. A pure, deterministic rules core
+(`src/core`) holds the whole game: state, rules, position and colour
+generator, levels and scoring, driven only by inputs (tap, swipe, elapsed
+time, pause). The browser app (`src/app`) feeds it real pointer input and
+frame time, draws the board on a canvas, shows screens and the HUD as DOM,
+plays sound from the core's events and saves the state to `localStorage`
+after every input that changes it. The simulation (`sim/`) feeds the same core
+with bot decisions and virtual time and checks the balance goals. All
+tunable numbers live in one tuning file read by core, app texts and
+simulation alike.
+
+```
+            tuning.ts
+               |
+   +------- src/core (pure TS, no DOM) -------+
+   |                                           |
+src/app (browser)                       sim/ (Node)
+ input -> core.step -> state + events    bots -> core.step (virtual time)
+ render (canvas), screens/HUD (DOM)      checks + report
+ audio, storage, PWA shell
+```
+
+## Components
+
+### Tuning (`src/core/tuning.ts`)
+
+- Purpose: every number of the game in one typed constant, so the user can
+  tune after a play session without touching rules code.
+- Interface: `export const TUNING: Tuning` with the starting values of
+  SPEC.md "Game rules in numbers":
+
+```ts
+interface LevelRow { fromPlacement: number; timerMs: number; colours: number; multiplier: number; }
+interface Tuning {
+  lives: number;                     // 3
+  discardsStart: number;             // 3
+  discardsMax: number;               // 5
+  mistapPenaltiesMs: number[];       // [500, 1000, 2000, 4000]; the last repeats
+  graceMs: number;                   // 100
+  levels: LevelRow[];                // 12 rows, index 0 = level 1
+  placementPoints: number;           // 10
+  clearPoints: number;               // 100
+  singleColourFactor: number;        // 3
+  comboMax: number;                  // 6
+  positionCopies: number;            // 2 per position in the bag
+  positionFreeWeight: number;        // 0.5: weight = 1 + 0.5 × free rings
+  forgivingPlacements: number;       // 30
+  colourCopies: number;              // 2 per colour in the bag
+  bonusFromPlacement: number;        // 20
+  jokerChance: number;               // 0.03
+  cleanerChance: number;             // 0.02
+  swipeMinPx: number;                // 30 (CSS px)
+}
+```
+
+  `newGame` takes an optional `Tuning` so tests and the simulation can pass
+  variants. Rules code never contains a literal game number.
+- Depends on: nothing.
+
+### Rules core (`src/core`)
+
+- Purpose: the complete game as a pure state machine; the same code runs in
+  the browser and in Node.
+- Interface (`src/core/index.ts`):
+
+```ts
+type Position = 0 | 1 | 2 | 3 | 4 | 5;   // slot: 0 = 1 o'clock, clockwise in 2-hour steps (1,3,5,7,9,11)
+type RingIndex = 0 | 1 | 2 | 3 | 4 | 5;  // ring: 0 = 2 o'clock, clockwise (2,4,6,8,10,12)
+type Colour = 0 | 1 | 2 | 3 | 4 | 5;     // index into the palette of UI-SPEC.md; level n uses colours 0..k-1
+
+type Piece =
+  | { kind: "segment"; position: Position; colour: Colour }
+  | { kind: "joker" }
+  | { kind: "cleaner" };
+
+type Slot = null | { kind: "segment"; colour: Colour } | { kind: "joker" };
+
+interface GameState {
+  format: 1;                    // save format version, see "Save format"
+  seed: number;                 // uint32 the game was started with
+  rng: [number, number, number, number]; // sfc32 state, advanced by draws only
+  rings: Slot[][];              // [ring][position], 6 x 6
+  current: Piece;
+  timerMs: number | null;       // remaining time of `current`; null = no timer (first segment)
+  spawnAgeMs: number;           // time since `current` appeared (100 ms input grace)
+  mistaps: number;              // mis-taps on `current`
+  lives: number;
+  discards: number;
+  placements: number;           // placements so far (taps that landed a piece, cleaner included)
+  level: number;                // 1..12
+  score: number;
+  combo: number;                // current combo, 0..6
+  longestCombo: number;
+  singleColourRings: number;
+  positionBag: Position[];      // remaining entries of the position bag
+  colourBag: Colour[];          // remaining entries of the colour bag
+  lastWasBonus: boolean;
+  status: "playing" | "paused" | "over";
+}
+
+type Input =
+  | { type: "tap"; ring: RingIndex }
+  | { type: "swipe" }
+  | { type: "tick"; ms: number }    // elapsed time while playing; ignored when paused or over
+  | { type: "pause" }
+  | { type: "resume" };
+
+type GameEvent =
+  | { type: "spawned"; piece: Piece }
+  | { type: "placed"; ring: RingIndex; position: Position; points: number }  // segment or joker (position = slot filled)
+  | { type: "cleaned"; ring: RingIndex }                                     // cleaner used; no "placed" event
+  | { type: "mistap"; ring: RingIndex; penaltyMs: number }
+  | { type: "discarded" }
+  | { type: "gaveUp" }                       // swipe with empty stock
+  | { type: "timeout" }
+  | { type: "ringCleared"; ring: RingIndex; singleColour: boolean; byCleaner: boolean; combo: number; points: number }
+  | { type: "discardReturned" }
+  | { type: "lifeLost"; livesLeft: number }
+  | { type: "levelUp"; level: number }
+  | { type: "paused" } | { type: "resumed" }
+  | { type: "gameOver" };
+
+function newGame(seed: number, tuning?: Tuning): GameState;  // status "playing", first piece spawned, timerMs null
+function step(state: GameState, input: Input, tuning?: Tuning): { state: GameState; events: GameEvent[] };
+function isSingleColour(ring: Slot[]): boolean;
+
+// src/core/rng.ts: sfc32, the only source of chance
+type RngState = [number, number, number, number];
+interface Rng { next(): number; /* uniform [0, 1) */ int(n: number): number; /* 0..n-1 */ state(): RngState; }
+function createRng(seed: number): Rng;
+function rngFromState(s: RngState): Rng;
+function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: number; multiplier: number };
+```
+
+  `step` never mutates its argument and never reads a clock or `Math.random`;
+  all chance comes from `state.rng`. The state is plain JSON (no classes,
+  no `undefined`), so it is saved and compared as is. Inputs in the first
+  `graceMs` after a spawn, and taps or swipes while not `playing`, return the
+  state unchanged with no events. A mis-tap on the first piece (no timer)
+  counts as a mis-tap and emits `mistap` with `penaltyMs` 0.
+- Depends on: Tuning.
+
+### Layout and gestures (`src/app/layout.ts`, `src/app/gesture.ts`)
+
+- Purpose: the pure geometry between screen pixels and the core: where rings
+  and slots are drawn, which ring a point hits, whether a pointer movement is
+  a tap or a swipe.
+- Interface:
+
+```ts
+interface Point { x: number; y: number; }
+interface Layout { cx: number; cy: number; centreRadius: number; ringRadius: number; ringDistance: number; }
+function computeLayout(width: number, height: number): Layout;          // board area in CSS pixels
+function ringCentre(l: Layout, ring: RingIndex): { x: number; y: number };
+function ringAt(l: Layout, x: number, y: number): RingIndex | null;     // 60° sector around the ring's angle; null inside the centre disc
+function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swipe";
+```
+
+- Depends on: core types, Tuning.
+
+### Browser app (`src/app`)
+
+- Purpose: the playable game in the phone browser.
+- Parts and their interfaces:
+  - `main.ts`: boots the app, loads settings, best score and save, owns the
+    single `GameState` and the frame loop (`requestAnimationFrame`), feeds
+    `tick` with the frame delta (capped at 100 ms per frame) and routes
+    events to renderer, screens, audio and storage.
+  - `input.ts`: Pointer Events on the board canvas; pointer down/up through
+    `classifyGesture` and `ringAt` into `tap`/`swipe` inputs. Mouse and touch
+    go through the same code.
+  - `render/`: draws the board, the current piece, the timer arc and the
+    animations on one `<canvas>` (see SPEC.md "Stack"). It reads the state
+    and the events of the last step; it never changes the state. Animations
+    (flight into the slot, ring clear) are cosmetic and never delay the next
+    piece.
+  - `screens/`: DOM views from UI-SPEC.md (start, HUD, pause, how to play,
+    game over) over the canvas. The HUD values carry `data-testid`
+    attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
+    `final-score`, `final-level`, `final-single-colour`, `final-combo`);
+    the e2e tests read them. "How to play" takes its numbers from `TUNING`.
+  - `audio/`: plays music and effects from core events (see SPEC.md
+    "Sound"); `setMuted(boolean)`; unlocks the audio context on the first
+    user gesture and resumes it when the page becomes visible.
+  - `storage.ts`: reads and writes the keys of "Save format"; every read
+    validates and drops what it cannot use (SAVE-04).
+  - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
+    save; a restored save starts in status `paused` with the board hidden.
+- Depends on: core, layout and gestures, Tuning.
+
+### PWA shell
+
+- Purpose: offline play and home-screen install.
+- Interface: a web app manifest (`display: "standalone"`,
+  `orientation: "portrait"`, icons 192/512 px and a maskable one) and a
+  service worker that precaches every built file, generated at build time
+  (see SPEC.md "Stack"). The app is served under the base path
+  `/neon-pounce/`; every URL in the build is relative to it.
+- Depends on: the built app.
+
+### Simulation (`sim/`)
+
+- Purpose: bots play the headless core to measure and guard the balance
+  goals (decisions/simulation-role.md, decisions/soft-goals.md).
+- Interface:
+
+```ts
+interface Bot { name: string; decide(state: GameState, rng: Rng): BotAction; thinkMs(state: GameState, rng: Rng): number; errorRate: number; }
+type BotAction = { type: "tap"; ring: RingIndex } | { type: "swipe" };
+function beginnerBot(): Bot;
+function skilledBot(dial: number): Bot;                 // dial 0..1, the sorting inclination
+function playGame(bot: Bot, seed: number, tuning?: Tuning): GameResult;
+interface GameResult { seed: number; placements: number; level: number; score: number; firstClearAt: number | null;
+                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number; }
+interface SuiteResult { configs: { name: string; dial: number | null; games: GameResult[] }[]; tuning: Tuning; }
+interface CheckResult { id: string; passed: boolean; measured: string; limit: string; }  // id "SIM-02".."SIM-06"
+function runSuite(tuning?: Tuning): SuiteResult;      // all bots x all seeds of SPEC.md "Simulation"
+function evaluateChecks(s: SuiteResult): CheckResult[];
+function renderReport(s: SuiteResult, checks: CheckResult[]): string; // Markdown
+```
+
+  `playGame` runs the core with virtual time: per piece it draws the bot's
+  thinking time from the bot's own RNG (seeded from the game seed, separate
+  from `state.rng`), sends `tick` for it, or lets the timer run out if the
+  thinking time is longer, and then the bot's action, or with the error rate
+  a tap on a random other ring. `sim/cli.ts` (`npm run sim`) runs the suite,
+  prints the check results and writes `sim/report.md`; `sim/checks.test.ts`
+  runs the same suite in the unit tests and fails on a failed check.
+- Depends on: core, Tuning.
+
+## Save format
+
+Three `localStorage` keys, each a JSON object with a `format` number. A value
+with another `format`, unparsable JSON or a failed shape check is removed and
+treated as absent (SAVE-04). There are no migrations in milestone 1: a newer
+format drops an older running game, never the best score (a new best-score
+format must read the old one).
+
+| Key | Value | Written |
+|-----|-------|---------|
+| `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | after every tap and swipe, on pause, `visibilitychange` hidden and `pagehide`; never on `tick` |
+| `neon-pounce:best` | `{ "format": 1, "score": number }` | at game over when beaten |
+| `neon-pounce:settings` | `{ "format": 1, "muted": boolean }` | on toggling mute |
+
+The e2e tests read these keys to observe the board, which the canvas does
+not expose.
+
+## Flows
+
+- Move: pointer up -> `classifyGesture` -> `ringAt` -> `step(tap|swipe)` ->
+  events -> renderer animations, audio, HUD -> save.
+- Frame: `requestAnimationFrame` -> `step(tick, delta)` (only while
+  `playing`) -> possible `timeout` events -> draw.
+- Background: `visibilitychange` hidden -> `step(pause)` -> save; visible ->
+  stays paused until the player taps "Resume"; the audio context is resumed
+  on that tap.
+- Start: saved game present -> pause screen ("Resume" / "New game");
+  otherwise start screen.
+
+## Extension to the target vision
+
+- Polish and balance: numbers change in `tuning.ts`, checked by
+  `npm run sim`; visual and sound polish stays inside `render/` and `audio/`
+  and does not touch the core.
+- Packaged store apps: Capacitor wraps the built `dist` folder as it is,
+  built with `BASE_PATH=./` and `NO_SW=1` (both build settings, SPEC.md
+  "Stack"); the app uses only web APIs that run in a WebView. A
+  Trusted Web Activity is not the route: it needs `/.well-known/` at the
+  origin root, which a GitHub Pages project path does not have.
+- Possible later items stay open: a daily challenge is `newGame(seed)` with a
+  date-derived seed; further modes are `Tuning` variants or new inputs;
+  achievements and statistics read core events; colour themes and a
+  colour-blind mode swap palette and symbols in `render/` (colours are
+  indices); further languages replace the text module of `screens/`;
+  vibration hangs on core events like audio; an online leaderboard would
+  read the game-over result without changing the core.
+
+## Verified assumptions
+
+- Balance: with the starting numbers and bots of SPEC.md the hard checks
+  SIM-02 to SIM-06 pass on four seed ranges (E1).
+- One core for browser and Node: the same `.ts` files run with Node 26 type
+  stripping, build with Vite 8 and type-check with TypeScript 7 (E2).
+- E2e: touch and mouse pointer input, fixed randomness through an init
+  script, Playwright's clock and offline reload through the service worker
+  work in mobile Chromium and mobile WebKit on Windows (E3). Input code must
+  not filter by `pointerType`.
+- Simulation speed: the full suite runs in about a second, so it runs with
+  every unit test run (E1).

@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Scratch folder of the feasibility check
+.project/research/experiments/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json
