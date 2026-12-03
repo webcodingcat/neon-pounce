@@ -1,6 +1,5 @@
 // The end of a move: life loss, game over or the spawn of the next piece.
 import { drawPiece } from "./draw.ts";
-import { rngFromState } from "./rng.ts";
 import { levelFor } from "./score.ts";
 import { TUNING, type Tuning } from "./tuning.ts";
 import type { GameEvent, GameState } from "./types.ts";
@@ -48,17 +47,21 @@ export function endTurn(
   }
 
   const info = levelInfo(level, tuning);
-  const rng = rngFromState(state.rng);
-  const next = drawPiece(rng, info.colours);
-  events.push({ type: "spawned", piece: next });
+  // Position weights use the rings after this move, any clear included.
+  const refillColours = info.colours !== levelInfo(state.level, tuning).colours;
+  const drawn = drawPiece(state, info.colours, refillColours, tuning);
+  events.push({ type: "spawned", piece: drawn.piece });
   return {
     state: {
       ...state,
       lives,
       combo,
       level,
-      rng: rng.state(),
-      current: next,
+      rng: drawn.rng,
+      positionBag: drawn.positionBag,
+      colourBag: drawn.colourBag,
+      lastWasBonus: drawn.lastWasBonus,
+      current: drawn.piece,
       timerMs: info.timerMs,
       spawnAgeMs: 0,
       mistaps: 0,

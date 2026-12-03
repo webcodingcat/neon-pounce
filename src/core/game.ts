@@ -15,14 +15,26 @@ function emptyRings(): Slot[][] {
 }
 
 export function newGame(seed: number, tuning: Tuning = TUNING): GameState {
-  const rng = createRng(seed);
-  const current = drawPiece(rng, levelInfo(1, tuning).colours);
+  const rings = emptyRings();
+  const drawn = drawPiece(
+    {
+      rng: createRng(seed).state(),
+      rings,
+      placements: 0,
+      positionBag: [],
+      colourBag: [],
+      lastWasBonus: false,
+    },
+    levelInfo(1, tuning).colours,
+    false,
+    tuning,
+  );
   return {
     format: 1,
     seed: seed >>> 0,
-    rng: rng.state(),
-    rings: emptyRings(),
-    current,
+    rng: drawn.rng,
+    rings,
+    current: drawn.piece,
     timerMs: null,
     spawnAgeMs: 0,
     mistaps: 0,
@@ -34,9 +46,9 @@ export function newGame(seed: number, tuning: Tuning = TUNING): GameState {
     combo: 0,
     longestCombo: 0,
     singleColourRings: 0,
-    positionBag: [],
-    colourBag: [],
-    lastWasBonus: false,
+    positionBag: drawn.positionBag,
+    colourBag: drawn.colourBag,
+    lastWasBonus: drawn.lastWasBonus,
     status: "playing",
   };
 }

@@ -54,6 +54,12 @@ function expectValidSegment(piece: Piece, level = 1) {
   expect(colour).toBeLessThan(TUNING.levels[level - 1]?.colours ?? 0);
 }
 
+// A joker or cleaner, or a valid segment of the given level.
+function expectValidPiece(piece: Piece, level: number) {
+  if (piece.kind !== "segment") return;
+  expectValidSegment(piece, level);
+}
+
 function otherColour(colour: Colour): Colour {
   return (colour === 0 ? 1 : 0) as Colour;
 }
@@ -163,17 +169,18 @@ describe("Core", () => {
       let spawns = 0;
       for (let i = 0; i < 300 && state.status === "playing"; i++) {
         state = step(state, { type: "tick", ms: TUNING.graceMs }).state;
-        const ring = fullestFittingRing(state);
+        const ring =
+          state.current.kind === "segment" ? fullestFittingRing(state) : chooseRing(state);
         if (ring === null) break;
         const result = step(state, { type: "tap", ring });
         for (const event of result.events) {
           if (event.type === "spawned") {
-            expectValidSegment(event.piece, result.state.level);
+            expectValidPiece(event.piece, result.state.level);
             spawns++;
           }
         }
         state = result.state;
-        if (state.status === "playing") expectValidSegment(state.current, state.level);
+        if (state.status === "playing") expectValidPiece(state.current, state.level);
       }
       expect(spawns).toBeGreaterThan(0);
     });
@@ -616,6 +623,9 @@ describe("Core", () => {
     const ups: number[] = [];
     for (let n = 1; n <= last + 40; n++) {
       state = { ...state, rings: EMPTY_RINGS, spawnAgeMs: TUNING.graceMs };
+      if (state.current.kind !== "segment") {
+        state = { ...state, current: { kind: "segment", position: 0, colour: 0 } };
+      }
       const before = state.level;
       const result = step(state, { type: "tap", ring: 0 });
       state = result.state;
