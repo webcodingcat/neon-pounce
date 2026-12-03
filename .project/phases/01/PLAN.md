@@ -94,13 +94,13 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - [x] `.github/workflows/pages.yml`: on push to `main`; permissions contents read, pages write, id-token write; concurrency group `pages`; build job (checkout v7, setup-node v7 Node 26 with npm cache, `npm ci`, `npm run build`, configure-pages v6 without inputs, upload-pages-artifact v5 with path `dist`); deploy job with `environment: github-pages` and deploy-pages v5
   - [x] Switch Pages on once with `gh`: `gh api repos/webcodingcat/neon-pounce/pages` (404 = off), then `gh api -X POST repos/webcodingcat/neon-pounce/pages -f build_type=workflow`; on 409 `gh api -X PUT ... -f build_type=workflow`; verify with GET that `build_type` is `workflow`. Report the result; no file changes
 
-- [ ] 01-02 Layout and gestures
+- [x] 01-02 Layout and gestures
   - Wave: 2 | Depends on: 01-01 | Review: alone
   - Requirements: MOVE-10 | Tests: src/app/layout.test.ts
   - Reads: ARCHITECTURE.md "Layout and gestures"; UI-SPEC.md "Spacing and grid", "Board"; CONTEXT.md "Technical"
   - Size: ~120 lines in 2 files
-  - [ ] `src/app/layout.ts`: `computeLayout` (centre disc 0.16 S, ring distance ~0.335 S, ring radius ~0.155 S), `ringCentre` (ring 0 at 2 o'clock, clockwise), `slotAngle`, `ringAt` (null inside the centre disc, else the ring whose 60° sector holds the point, any distance)
-  - [ ] `src/app/gesture.ts`: `classifyGesture` with `swipeMinPx` from the tuning (its MOVE-12 test follows in phase 02)
+  - [x] `src/app/layout.ts`: `computeLayout` (centre disc 0.16 S, ring distance ~0.335 S, ring radius ~0.155 S), `ringCentre` (ring 0 at 2 o'clock, clockwise), `slotAngle`, `ringAt` (null inside the centre disc, else the ring whose 60° sector holds the point, any distance)
+  - [x] `src/app/gesture.ts`: `classifyGesture` with `swipeMinPx` from the tuning (its MOVE-12 test follows in phase 02)
 
 - [ ] 01-03 Simulation
   - Wave: 2 | Depends on: 01-01 | Review: alone
