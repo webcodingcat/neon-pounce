@@ -40,6 +40,13 @@ export function drawPiece(
   tuning: Tuning = TUNING,
 ): DrawResult {
   const rng = rngFromState(input.rng);
+  const fullColourBag = (): Colour[] =>
+    copiesOf(
+      Array.from({ length: colours }, (_, c) => c as Colour),
+      tuning.colourCopies,
+    );
+  // A change of the colour count refills the colour bag, also on a bonus spawn.
+  let colourBag = refillColours ? fullColourBag() : input.colourBag;
 
   if (!input.lastWasBonus && input.placements >= tuning.bonusFromPlacement) {
     const roll = rng.next();
@@ -51,7 +58,7 @@ export function drawPiece(
         piece: bonus,
         rng: rng.state(),
         positionBag: input.positionBag,
-        colourBag: input.colourBag,
+        colourBag,
         lastWasBonus: true,
       };
     }
@@ -84,12 +91,8 @@ export function drawPiece(
   const position = positionBag[index] as Position;
   positionBag = positionBag.filter((_, i) => i !== index);
 
-  // Colour: uniform from the bag, refilled when empty or the colour count changed.
-  let colourBag = input.colourBag;
-  if (refillColours || colourBag.length === 0) {
-    const levelColours = Array.from({ length: colours }, (_, c) => c as Colour);
-    colourBag = copiesOf(levelColours, tuning.colourCopies);
-  }
+  // Colour: uniform from the bag, refilled when empty.
+  if (colourBag.length === 0) colourBag = fullColourBag();
   const colourIndex = rng.int(colourBag.length);
   const colour = colourBag[colourIndex] as Colour;
   colourBag = colourBag.filter((_, i) => i !== colourIndex);
