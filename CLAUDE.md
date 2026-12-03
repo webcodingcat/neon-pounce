@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.37.2
+wcc version: 0.37.3
 
 These rules come from the wcc plugin; `/wcc:upgrade` updates them.
 
