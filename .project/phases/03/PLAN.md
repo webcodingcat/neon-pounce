@@ -94,13 +94,13 @@ checks table and the tuning values.
   - [x] Use it in `newGame` (`src/core/game.ts`) and `endTurn` (`src/core/turn.ts`), storing the bags and `lastWasBonus` in the state; weights use the rings after the move's clear
   - [x] Run `npx vitest run src/core` and `npm run e2e -- --project mobile-chromium` (the e2e harness mirrors the core, so a changed piece sequence must still play through)
 
-- [ ] 03-02 Core: joker and cleaner taps
+- [x] 03-02 Core: joker and cleaner taps
   - Wave: 2 | Depends on: 03-01 | Review: alone
   - Requirements: BONUS-02, BONUS-03, SCORE-03 | Tests: src/core/game.test.ts
   - Reads: REQUIREMENTS "Bonus segments", "Score"; SPEC "Game rules in numbers" (score, combo, single-colour, cleaner, joker, timeouts); ARCHITECTURE "Rules core"; decisions/joker-landing.md; CONTEXT.md; this plan's Interfaces
   - Size: ~90 lines in 1 file
   - Adjusts: -
-  - [ ] In `tap` of `src/core/game.ts`: a joker goes through the segment placement path into the first free slot from position 0; a cleaner empties the ring with the events and counters of the Interfaces and ends the turn as a placement
+  - [x] In `tap` of `src/core/game.ts`: a joker goes through the segment placement path into the first free slot from position 0; a cleaner empties the ring with the events and counters of the Interfaces and ends the turn as a placement
 
 - [x] 03-03 Renderer: joker and cleaner symbols
   - Wave: 1 | Depends on: - | Review: alone
