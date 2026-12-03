@@ -151,14 +151,14 @@ or delays input.
   - [ ] `src/app/input.ts`: pass the swipe vector as the second callback argument; `src/app/main.ts`: keep the state before each step, push the step's events into the animations, pass `now` to `drawBoard`, keep drawing frames while animations run also when the game is not playing, clear them on a new game
   - [ ] Run `npm run e2e -- --project mobile-chromium` (every game test draws through the changed renderer and input)
 
-- [ ] 04-04 Audio: engine, effects and unlock
+- [x] 04-04 Audio: engine, effects and unlock
   - Wave: 2 | Depends on: 04-02 | Review: alone
   - Requirements: AV-03, AV-04, AV-05 | Tests: - (AV-05 through 04-05)
   - Reads: SPEC "Sound"; ARCHITECTURE "Browser app" (audio/); RESEARCH.md "Web Audio on phones"; E9; CONTEXT.md; this plan's Interfaces (Sound, mapping)
   - Size: ~300 lines in 2 files
   - Adjusts: -
-  - [ ] `src/app/audio/effects.ts`: seven synthesised one-shots (placement, mis-tap, discard, ring clear with a pitch step per combo, single-colour ring, life lost, game over) into a given output node, louder than the music
-  - [ ] `src/app/audio/index.ts`: `createSound` with the guarded context, audio session, master gain as the last node before destination, mute by `cancelScheduledValues` plus `gain.value`, the event mapping, music start, stop and tempo through `createMusic`, `setVisible`, and the "interrupted" recovery on the next `unlock`
+  - [x] `src/app/audio/effects.ts`: seven synthesised one-shots (placement, mis-tap, discard, ring clear with a pitch step per combo, single-colour ring, life lost, game over) into a given output node, louder than the music
+  - [x] `src/app/audio/index.ts`: `createSound` with the guarded context, audio session, master gain as the last node before destination, mute by `cancelScheduledValues` plus `gain.value`, the event mapping, music start, stop and tempo through `createMusic`, `setVisible`, and the "interrupted" recovery on the next `unlock`
 
 - [ ] 04-05 Mute switch and audio wiring
   - Wave: 3 | Depends on: 04-03, 04-04 | Review: alone

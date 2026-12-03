@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Sound plays only on a running context
+
+- Type: decision
+- Phase: phase 04
+- What: Effects play only while the audio context is "running", music runs only while requested, unmuted, visible and running and restarts from bar 1, and a cleaner clear plays the clear sound at its combo pitch (base pitch on an empty ring).
+- Why: Effects must not queue up on a suspended context and burst out on resume.
+- Cost of change: low
+
 ## 2026-12-04 Glow sprites and timer glow
 
 - Type: decision
