@@ -2,8 +2,7 @@
 import { button, el, formatBest, label, overlay, testValue } from "./dom.ts";
 
 export function showStart(root: HTMLElement, best: number, onPlay: () => void): () => void {
-  const { panel, remove } = overlay(root);
-  panel.parentElement?.classList.add("overlay-start");
+  const { panel, remove } = overlay(root, "overlay-start");
 
   const bestRow = el("p", "screen-row");
   const bestValue = testValue("best", "screen-number");

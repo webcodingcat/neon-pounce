@@ -16,7 +16,8 @@ export function mountHud(root: HTMLElement): Hud {
   const left = el("div", "hud-left");
   const score = testValue("score", "hud-number");
   const comboRow = el("div", "hud-combo");
-  comboRow.append(label("×", "hud-combo-sign"), testValue("combo"));
+  const combo = testValue("combo");
+  comboRow.append(label("×", "hud-combo-sign"), combo);
   left.append(score);
 
   const centre = el("div", "hud-centre");
@@ -49,8 +50,7 @@ export function mountHud(root: HTMLElement): Hud {
         s.classList.toggle("off", i >= state.discards);
       });
       if (state.combo >= 2) {
-        const value = comboRow.lastElementChild;
-        if (value) value.textContent = String(state.combo);
+        combo.textContent = String(state.combo);
         if (!comboRow.isConnected) left.append(comboRow);
       } else {
         comboRow.remove();

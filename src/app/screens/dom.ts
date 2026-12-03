@@ -20,7 +20,7 @@ export function testValue(testId: string, className?: string): HTMLSpanElement {
 }
 
 /** A visible label next to a value, hidden from assistive technology. */
-export function label(text: string, className = "label"): HTMLSpanElement {
+export function label(text: string, className: string): HTMLSpanElement {
   const node = el("span", className, text);
   node.setAttribute("aria-hidden", "true");
   return node;
@@ -40,8 +40,11 @@ export function formatBest(best: number): string {
 }
 
 /** Adds a full-screen overlay panel to `root`; returns the panel and its remover. */
-export function overlay(root: HTMLElement): { panel: HTMLDivElement; remove: () => void } {
-  const shell = el("div", "overlay");
+export function overlay(
+  root: HTMLElement,
+  className?: string,
+): { panel: HTMLDivElement; remove: () => void } {
+  const shell = el("div", className ? `overlay ${className}` : "overlay");
   const panel = el("div", "overlay-panel");
   shell.append(panel);
   root.append(shell);

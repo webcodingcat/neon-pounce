@@ -143,13 +143,27 @@ canvas {
 }
 
 .overlay-start {
+  overflow: hidden;
+}
+
+/* Faint perspective grid in the bottom third (UI-SPEC.md "Colours"). */
+.overlay-start::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 66%;
   background:
-    linear-gradient(to bottom, transparent 66%, rgb(11 6 24 / 0%) 66%),
-    repeating-linear-gradient(to right, transparent 0 31px, #2a1250 31px 32px) bottom / 100% 33%
-    no-repeat,
-    repeating-linear-gradient(to bottom, transparent 0 23px, #2a1250 23px 24px) bottom / 100% 33%
-    no-repeat,
-    rgb(11 6 24 / 96%);
+    repeating-linear-gradient(to right, transparent 0 31px, #2a1250 31px 32px),
+    repeating-linear-gradient(to bottom, transparent 0 23px, #2a1250 23px 24px);
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+.overlay-start .overlay-panel {
+  position: relative;
 }
 
 .overlay-panel {
