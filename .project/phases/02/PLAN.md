@@ -72,13 +72,13 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - [ ] Use it in `src/core/game.ts`/`src/core/turn.ts`: score, combo and longest combo, single-colour count, discard return up to `discardsMax`, `levelUp` event; the next piece's timer and colours follow the new level.
   - [ ] Regenerate `sim/report.md` with `npm run sim`.
 
-- [ ] 02-03 Input: swipes and pointer capture
+- [x] 02-03 Input: swipes and pointer capture
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: MOVE-12, MOVE-11 | Tests: src/app/gesture.test.ts, e2e/game.spec.ts (MOVE_11, through 02-06)
   - Reads: REQUIREMENTS "Move"; ARCHITECTURE "Layout and gestures", "Browser app"; EXPERIMENTS E8; Pointer Events reference: `setPointerCapture`
   - Size: ~40 lines in 2 files
   - Adjusts: -
-  - [ ] `src/app/input.ts`: take pointer capture on pointerdown, emit `swipe` for every gesture `classifyGesture` calls a swipe wherever it started, keep taps as they are; `src/app/gesture.ts` unchanged unless the MOVE-12 test finds a bug.
+  - [x] `src/app/input.ts`: take pointer capture on pointerdown, emit `swipe` for every gesture `classifyGesture` calls a swipe wherever it started, keep taps as they are; `src/app/gesture.ts` unchanged unless the MOVE-12 test finds a bug.
 
 - [x] 02-04 Storage: best score
   - Wave: 1 | Depends on: - | Review: alone
