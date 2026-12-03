@@ -111,15 +111,15 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
   - [x] `sim/report.ts` (`renderReport`: games, games at the limit, placements min/median/max, rings cleared per game median, first clear median and share later than 20 or never, the tuning values; `writeReport`), `sim/cli.ts` (calls `writeReport("sim/report.md")`, prints a short summary), script `"sim": "node sim/cli.ts"` in `package.json`
   - [x] Run `npm run sim` and commit the generated `sim/report.md`
 
-- [ ] 01-04 Browser app
+- [x] 01-04 Browser app
   - Wave: 3 | Depends on: 01-01, 01-02 | Review: alone
   - Requirements: UI-05, PLAY-01, MOVE-02, MOVE-09 (in the browser) | Tests: e2e/layout.spec.ts
   - Reads: ARCHITECTURE.md "Browser app", "Flows"; UI-SPEC.md "Colours", "Spacing and grid", "Board", "Behaviour"; CONTEXT.md; E3, E4, E5; Pointer Events reference (`touch-action`, `pointerdown`/`pointerup`)
   - Size: ~340 lines in 5 files
   - Adjusts: e2e/smoke.spec.ts (delete; superseded by e2e/layout.spec.ts)
-  - [ ] Page shell: `index.html` (viewport meta adds `maximum-scale=1, user-scalable=no`; root element with a reserved 48 px HUD strip and the board container), `src/app/style.css` (root `height: 100dvh` with safe-area padding, `html, body { height: 100%; overflow: hidden }`, `touch-action: none` and `overscroll-behavior: none` on html, body and canvas, canvas in normal flow, background `#0b0618`, no text selection)
-  - [ ] `src/app/render/board.ts`: draws ring outlines as six 60° wedges with a gap, filled slots in the palette colour, the current segment as a large wedge in the centre at its slot angle; flat, no glow; canvas scaled by `devicePixelRatio`
-  - [ ] `src/app/input.ts` (pointerdown stores point and ring via `ringAt`, pointerup sends `tap` only if `classifyGesture` says tap and the ring is not null; no `pointerType` filter) and `src/app/main.ts` (seed from `crypto.getRandomValues`, `newGame`, `ResizeObserver` on the board container -> `computeLayout` and redraw, tap while status "over" starts a new game; temporary, marked in a comment)
+  - [x] Page shell: `index.html` (viewport meta adds `maximum-scale=1, user-scalable=no`; root element with a reserved 48 px HUD strip and the board container), `src/app/style.css` (root `height: 100dvh` with safe-area padding, `html, body { height: 100%; overflow: hidden }`, `touch-action: none` and `overscroll-behavior: none` on html, body and canvas, canvas in normal flow, background `#0b0618`, no text selection)
+  - [x] `src/app/render/board.ts`: draws ring outlines as six 60° wedges with a gap, filled slots in the palette colour, the current segment as a large wedge in the centre at its slot angle; flat, no glow; canvas scaled by `devicePixelRatio`
+  - [x] `src/app/input.ts` (pointerdown stores point and ring via `ringAt`, pointerup sends `tap` only if `classifyGesture` says tap and the ring is not null; no `pointerType` filter) and `src/app/main.ts` (seed from `crypto.getRandomValues`, `newGame`, `ResizeObserver` on the board container -> `computeLayout` and redraw, tap while status "over" starts a new game; temporary, marked in a comment)
 
 - [ ] 01-06 Documentation
   - Wave: 4 | Depends on: 01-03, 01-04, 01-05 | Review: alone
