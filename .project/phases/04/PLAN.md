@@ -124,14 +124,14 @@ or delays input.
 
 ## Plans
 
-- [ ] 04-01 Renderer: neon glow
+- [x] 04-01 Renderer: neon glow
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-01, AV-02 | Tests: - (manual)
   - Reads: UI-SPEC "Colours", "Board"; SPEC "Stack" (rendering); ARCHITECTURE "Browser app" (render/); RESEARCH.md "Canvas glow pre-rendering"; DECISIONS "Flat timer arc just outside the centre disc", "Joker wedge star in background colour"; CONTEXT.md; this plan's Interfaces
   - Size: ~260 lines in 2 files
   - Adjusts: -
-  - [ ] `src/app/render/sprites.ts`: `buildSprites` with one glowing filled-wedge sprite per palette colour and one white joker wedge with its star, the glowing centre wedge per colour, the joker star and the cleaner symbol, each on a snug plain canvas at the capped pixel ratio using `shadowBlur` only while building; empty ring outlines stay without glow
-  - [ ] `src/app/render/board.ts`: cap the pixel ratio at 2 in `resizeCanvas` and rebuild sprites on resize; draw slots, centre piece and bonus symbols with `drawImage` of the sprites (rotation by `setTransform`, `lighter` composite set once per frame); timer arc glow from two or three layered translucent strokes under the sharp arc, red below 1 s; no `shadowBlur` or `filter` in the frame path
+  - [x] `src/app/render/sprites.ts`: `buildSprites` with one glowing filled-wedge sprite per palette colour and one white joker wedge with its star, the glowing centre wedge per colour, the joker star and the cleaner symbol, each on a snug plain canvas at the capped pixel ratio using `shadowBlur` only while building; empty ring outlines stay without glow
+  - [x] `src/app/render/board.ts`: cap the pixel ratio at 2 in `resizeCanvas` and rebuild sprites on resize; draw slots, centre piece and bonus symbols with `drawImage` of the sprites (rotation by `setTransform`, `lighter` composite set once per frame); timer arc glow from two or three layered translucent strokes under the sharp arc, red below 1 s; no `shadowBlur` or `filter` in the frame path
 
 - [x] 04-02 Audio: synthwave music
   - Wave: 1 | Depends on: - | Review: alone

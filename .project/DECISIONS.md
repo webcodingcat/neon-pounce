@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Glow sprites and timer glow
+
+- Type: decision
+- Phase: phase 04
+- What: The board keeps one sprite cache rebuilt when layout size or pixel ratio changes; each sprite is drawn with a wide and a narrow shadowBlur, and the timer arc glow is three round-capped translucent strokes under the sharp arc with the "lighter" composite.
+- Why: A bright glow built once per layout keeps every frame cheap.
+- Cost of change: low
+
 ## 2026-12-04 Music loop and mix
 
 - Type: decision
