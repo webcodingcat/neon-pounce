@@ -10,7 +10,7 @@ STATUS: MANUAL_CHECK
 - Phase: 01 Walking skeleton
 - Base branch: wcc/milestone-1
 - Last done: phase 01 built and verified on branch wcc/phase-01; it waits for the manual check before it is merged.
-- Next: /wcc:report for the manual checks, then /wcc:phase.
+- Next: /wcc:phase closes phase 01 (all manual checks fit).
 
 ## Open manual checks
 
@@ -18,8 +18,7 @@ STATUS: MANUAL_CHECK
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- PLAY-01 (01): On the user's phone the board fits the screen and taps hit the intended ring reliably.
-- UI-05 (01): The game fills a phone screen in portrait without scrolling or zooming (zoom, bars and notch on a real phone).
+- none
 
 ## Open decisions
 
