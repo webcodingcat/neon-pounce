@@ -1,0 +1,42 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  background: #0b0618;
+  color: #f2eaff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reserved for the HUD of later phases; height = HUD_HEIGHT_PX in layout.ts. */
+#hud {
+  flex: none;
+  height: 48px;
+}
+
+#board {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* In normal flow on purpose: an absolutely positioned canvas breaks touch-action in WebKit. */
+canvas {
+  display: block;
+  touch-action: none;
+  overscroll-behavior: none;
+}
