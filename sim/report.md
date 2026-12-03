@@ -6,16 +6,105 @@
 | ---------------------------------- | ------ |
 | Games                              | 200    |
 | Games at the limit                 | 0      |
-| Placements min                     | 18     |
-| Placements median                  | 55.5   |
-| Placements max                     | 168    |
-| Rings cleared per game, median     | 5      |
-| First clear, median placement      | 19     |
-| First clear later than 20 or never | 44.5 % |
+| Score, median                      | 1742   |
+| Placements median                  | 53     |
+| Moves with an empty stock          | 0.0 %  |
+| Moves with a full stock            | 0.4 %  |
+| Rings cleared per game, median     | 7      |
+| Placements min                     | 12     |
+| Placements max                     | 115    |
+| First clear, median placement      | 14     |
+| First clear later than 20 or never | 12.0 % |
+
+## skilled (dial 0)
+
+| Measure                        | Value  |
+| ------------------------------ | ------ |
+| Games                          | 200    |
+| Games at the limit             | 0      |
+| Score, median                  | 14258  |
+| Placements median              | 230    |
+| Moves with an empty stock      | 0.0 %  |
+| Moves with a full stock        | 0.0 %  |
+| Rings cleared per game, median | 38     |
+| Placements min                 | 106    |
+| Placements q1                  | 203    |
+| Placements q3                  | 250.25 |
+| Placements max                 | 337    |
+
+## skilled (dial 0.25)
+
+| Measure                        | Value  |
+| ------------------------------ | ------ |
+| Games                          | 200    |
+| Games at the limit             | 0      |
+| Score, median                  | 16160  |
+| Placements median              | 223.5  |
+| Moves with an empty stock      | 0.0 %  |
+| Moves with a full stock        | 13.3 % |
+| Rings cleared per game, median | 35     |
+| Placements min                 | 122    |
+| Placements q1                  | 203    |
+| Placements q3                  | 249    |
+| Placements max                 | 329    |
+
+## skilled (dial 0.5)
+
+| Measure                        | Value   |
+| ------------------------------ | ------- |
+| Games                          | 200     |
+| Games at the limit             | 0       |
+| Score, median                  | 16407.5 |
+| Placements median              | 218     |
+| Moves with an empty stock      | 0.1 %   |
+| Moves with a full stock        | 7.6 %   |
+| Rings cleared per game, median | 33      |
+| Placements min                 | 133     |
+| Placements q1                  | 195.75  |
+| Placements q3                  | 239.5   |
+| Placements max                 | 316     |
+
+## skilled (dial 0.75)
+
+| Measure                        | Value  |
+| ------------------------------ | ------ |
+| Games                          | 200    |
+| Games at the limit             | 0      |
+| Score, median                  | 15326  |
+| Placements median              | 212.5  |
+| Moves with an empty stock      | 18.4 % |
+| Moves with a full stock        | 6.3 %  |
+| Rings cleared per game, median | 31.5   |
+| Placements min                 | 116    |
+| Placements q1                  | 188    |
+| Placements q3                  | 235.5  |
+| Placements max                 | 326    |
+
+## skilled (dial 1)
+
+| Measure                        | Value  |
+| ------------------------------ | ------ |
+| Games                          | 200    |
+| Games at the limit             | 0      |
+| Score, median                  | 11932  |
+| Placements median              | 179    |
+| Moves with an empty stock      | 71.7 % |
+| Moves with a full stock        | 3.5 %  |
+| Rings cleared per game, median | 26     |
+| Placements min                 | 53     |
+| Placements q1                  | 149.75 |
+| Placements q3                  | 208    |
+| Placements max                 | 307    |
 
 ## Checks
 
-No checks yet.
+| Check  | Result | Measured                                                        | Limit                                   |
+| ------ | ------ | --------------------------------------------------------------- | --------------------------------------- |
+| SIM-02 | pass   | median placements 218 (skilled, dial 0.5)                       | 150 to 300                              |
+| SIM-03 | pass   | median level 4 (beginner)                                       | at least 4                              |
+| SIM-04 | pass   | median first clear 14, 12.0 % later than 20 or never (beginner) | median at most 15, 5.0 % to 25.0 % late |
+| SIM-05 | pass   | best median score 16407.5 at dial 0.5                           | best at dial 0.25, 0.5, 0.75            |
+| SIM-06 | pass   | skilled (dial 0.5) wins 200 of 200 seeds (100.0 %)              | at least 90.0 %                         |
 
 ## Tuning
 
