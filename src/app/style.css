@@ -162,10 +162,6 @@ canvas {
   pointer-events: none;
 }
 
-.overlay-start .overlay-panel {
-  position: relative;
-}
-
 .overlay-panel {
   width: 100%;
   max-width: 420px;
@@ -176,6 +172,10 @@ canvas {
   align-items: center;
   gap: 12px;
   text-align: center;
+}
+
+.overlay-start .overlay-panel {
+  position: relative;
 }
 
 .screen-title {
