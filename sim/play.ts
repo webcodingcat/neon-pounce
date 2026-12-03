@@ -38,8 +38,6 @@ export function playGame(bot: Bot, seed: number, tuning: Tuning = TUNING): GameR
     }
     const stock = state.discards;
     const result = step(state, action, tuning);
-    // An input the core ignores cannot advance the game; stop instead of looping.
-    if (result.events.length === 0) break;
     for (const event of result.events) {
       if (
         event.type === "placed" ||
