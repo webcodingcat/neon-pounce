@@ -48,7 +48,10 @@ sessions feel right. Times in ms in code.
   further one.
 - Input grace after a spawn: 100 ms.
 - Gesture: movement below 30 CSS px between pointer down and up is a tap,
-  otherwise a swipe in any direction. The centre disc ignores taps.
+  otherwise a swipe in any direction. A tap counts for a ring inside its
+  circle or within 10 CSS px of its edge (the ring with the nearer centre
+  where two overlap); taps anywhere else, the centre disc included, are
+  ignored, with no penalty.
 - Levels rise by placements (taps that landed a piece, cleaner included).
   The level multiplier replaces "level" in the score formulas of IDEA.md.
 

@@ -59,6 +59,7 @@ interface Tuning {
   jokerChance: number;               // 0.03
   cleanerChance: number;             // 0.02
   swipeMinPx: number;                // 30 (CSS px)
+  tapTolerancePx: number;            // 10 (CSS px) around a ring's circle that still counts as a tap on it
 }
 ```
 
@@ -163,7 +164,7 @@ const HUD_HEIGHT_PX = 48; const BOARD_MARGIN_PX = 96;
 function computeLayout(width: number, height: number): Layout;          // area below the HUD in CSS pixels; size = min(width, height - BOARD_MARGIN_PX)
 function ringCentre(l: Layout, ring: RingIndex): { x: number; y: number };
 function slotAngle(position: Position): number;                         // radians, 0 = 12 o'clock, clockwise (1 o'clock = 30°)
-function ringAt(l: Layout, x: number, y: number): RingIndex | null;     // 60° sector around the ring's angle; null inside the centre disc
+function ringAt(l: Layout, x: number, y: number, tuning?: Tuning): RingIndex | null; // inside the ring's circle or within tapTolerancePx of its edge, nearer ring centre wins; null elsewhere
 function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swipe";
 ```
 

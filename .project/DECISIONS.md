@@ -27,6 +27,15 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-03 Taps count only on the rings
+
+- Type: change
+- Phase: feedback
+- What: A tap hits a ring only inside its circle or within 10 CSS px of its edge (nearer ring where two overlap), taps elsewhere are ignored without penalty, and movements under 30 CSS px are taps, longer ones swipes in any direction.
+- Why: The user found that taps far beside the rings placed pieces and wants only taps on the rings to count.
+- Cost of change: low
+- Replaces: 2026-12-03 Tap sector and gesture threshold
+
 ## 2026-12-03 Redraw on change until the timer exists
 
 - Type: decision
@@ -201,14 +210,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: spec
 - What: E2e tests read the HUD through `data-testid` attributes and the board through the `neon-pounce:save` key, fix randomness by overriding `crypto.getRandomValues` and time through Playwright's clock in the test's init script; the product gets no seed parameter or test hook (E3).
 - Why: The canvas exposes nothing, and the project rules forbid debugging ways into the product.
-- Cost of change: low
-
-## 2026-12-03 Tap sector and gesture threshold
-
-- Type: decision
-- Phase: spec
-- What: A tap anywhere in a ring's 60° sector outside the centre disc hits that ring; movements under 30 CSS px are taps, longer ones swipes in any direction.
-- Why: Large targets under time pressure on a phone; a direction-free swipe is the simplest to learn.
 - Cost of change: low
 
 ## 2026-12-03 UI look assumed

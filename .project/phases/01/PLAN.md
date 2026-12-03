@@ -134,3 +134,12 @@ export function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult
 - End-to-end selection: `npm run e2e -- -g "UI_05"`, 4 passed on 4aa85ec (both projects).
 - Verifier: no blockers, no decisions, no backlog; manual checks in CHECKS.md.
 - Waits for the manual check (ROADMAP "Stops for: manual check"); not merged yet.
+
+## Findings from manual testing
+
+- change (2026-12-03, /wcc:report): MOVE-10 changed: a tap hits a ring only inside its circle or within `TUNING.tapTolerancePx` = 10 CSS px of its edge; where the margins of two rings overlap the ring with the nearer centre wins; any other point (beside the rings, centre disc included) gives null and is ignored with no penalty.
+  - What the user did: during the UI-05 check, double-tapped well outside the rings on the phone.
+  - What happened: the piece landed in the ring nearest to the tap, because `ringAt` used the 60° sector at any distance.
+  - What is expected now: nothing happens for taps beside the rings; taps on a ring or just next to its edge still place the piece there.
+  - Changed sections: REQUIREMENTS.md MOVE-10; SPEC.md "Game rules in numbers" (gesture); ARCHITECTURE.md "Tuning" (`tapTolerancePx`) and "Layout and gestures" (`ringAt` with optional `tuning`); ROADMAP.md phase 01 success criterion 1; DECISIONS.md "Taps count only on the rings".
+  - To build: `tapTolerancePx: 10` in `src/core/tuning.ts`, `ringAt` in `src/app/layout.ts`, the MOVE-10 row in TESTS.md and its table in `src/app/layout.test.ts` (points inside each ring, within the margin, beyond the margin, in the gap between two rings, in the centre disc), and README.md if it describes where to tap.

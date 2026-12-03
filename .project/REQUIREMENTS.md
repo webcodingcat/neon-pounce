@@ -26,7 +26,7 @@ from there, so tuning never breaks a test.
 - MOVE-07 The first segment of a game has no timer; every later one starts with the full timer of the current level. (3) [unit]
 - MOVE-08 After a placement, discard or timeout the next segment appears at once, and taps and swipes in its first 100 ms are ignored. (scope) [unit]
 - MOVE-09 A ring whose six slots are full clears in the same move. (scope) [unit]
-- MOVE-10 A point anywhere in a ring's 60° sector outside the centre disc counts as a tap on that ring. (scope) [unit]
+- MOVE-10 A point inside a ring's circle or within 10 CSS px of its edge counts as a tap on that ring (the nearer ring where two overlap); any other point, the centre disc included, is ignored. (scope) [unit]
 - MOVE-11 In the browser a tap on a ring places the segment there and a swipe discards it, with touch on a phone and with mouse click and drag on a desktop. (scope) [e2e]
 - MOVE-12 A pointer movement shorter than 30 px counts as a tap, a longer one as a swipe, in any direction. (scope) [unit]
 
