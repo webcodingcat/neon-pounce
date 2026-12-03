@@ -141,15 +141,15 @@ or delays input.
   - Adjusts: -
   - [x] `src/app/audio/music.ts`: `tempoFor` and `createMusic` with a looping pattern of bass, arpeggio, pad and drums in one minor key (oscillators, filtered noise for drums), a lookahead scheduler on `ctx.currentTime`, tempo change at the next bar, `stop()` clearing the timer and stopping started voices
 
-- [ ] 04-03 Renderer: animations and swipe direction
+- [x] 04-03 Renderer: animations and swipe direction
   - Wave: 2 | Depends on: 04-01 | Review: alone
   - Requirements: AV-01 | Tests: - (manual)
   - Reads: UI-SPEC "Board" (animations), "Colours" (danger, success); ARCHITECTURE "Browser app" (render/, input.ts, main.ts), "Flows"; CONTEXT.md; this plan's Interfaces
   - Size: ~280 lines in 4 files
   - Adjusts: -
-  - [ ] `src/app/render/animations.ts`: `createAnimations` with the animations of the Interfaces, reading colours and positions from the `before` state, drawn with the sprites; `src/app/render/board.ts` draws them after the board and before the timer arc
-  - [ ] `src/app/input.ts`: pass the swipe vector as the second callback argument; `src/app/main.ts`: keep the state before each step, push the step's events into the animations, pass `now` to `drawBoard`, keep drawing frames while animations run also when the game is not playing, clear them on a new game
-  - [ ] Run `npm run e2e -- --project mobile-chromium` (every game test draws through the changed renderer and input)
+  - [x] `src/app/render/animations.ts`: `createAnimations` with the animations of the Interfaces, reading colours and positions from the `before` state, drawn with the sprites; `src/app/render/board.ts` draws them after the board and before the timer arc
+  - [x] `src/app/input.ts`: pass the swipe vector as the second callback argument; `src/app/main.ts`: keep the state before each step, push the step's events into the animations, pass `now` to `drawBoard`, keep drawing frames while animations run also when the game is not playing, clear them on a new game
+  - [x] Run `npm run e2e -- --project mobile-chromium` (every game test draws through the changed renderer and input)
 
 - [x] 04-04 Audio: engine, effects and unlock
   - Wave: 2 | Depends on: 04-02 | Review: alone

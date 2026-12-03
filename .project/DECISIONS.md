@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Animations drawn over the state
+
+- Type: decision
+- Phase: phase 04
+- What: The placement flight is drawn over the piece already in its slot, the mis-tap shake is a red outline and fill jiggling over the ring for 150 ms, and after the game stops main.ts draws while animations run, then one last frame without them.
+- Why: The board stays unaware of animations and no half-finished effect remains on screen.
+- Cost of change: low
+
 ## 2026-12-04 Sound plays only on a running context
 
 - Type: decision
