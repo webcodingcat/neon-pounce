@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-03 Redraw on change until the timer exists
+
+- Type: decision
+- Phase: phase 01
+- What: `main.ts` redraws only when the state or the layout changes; the `requestAnimationFrame` loop arrives in phase 02 with the timer.
+- Why: Phase 01 has no `tick` behaviour, so a frame loop would only redraw the same picture.
+- Cost of change: low
+
+## 2026-12-03 Sim report formatted for Biome
+
+- Type: decision
+- Phase: phase 01
+- What: `renderReport` pads its Markdown tables as Biome formats them, so the committed `sim/report.md` passes the linter.
+- Why: Keeps the report under lint without excluding it.
+- Cost of change: low
+
 ## 2026-12-03 Seeding of the sfc32 generator
 
 - Type: decision

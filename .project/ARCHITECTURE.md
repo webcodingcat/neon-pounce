@@ -177,6 +177,8 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     single `GameState` and the frame loop (`requestAnimationFrame`), feeds
     `tick` with the frame delta (capped at 100 ms per frame) and routes
     events to renderer, screens, audio and storage.
+  - `index.html`: root `#app`, the 48 px strip `#hud` and `#board` holding
+    `canvas#board-canvas`; the e2e tests find the board canvas there.
   - `input.ts`: Pointer Events on the board canvas; pointer down/up through
     `classifyGesture` and `ringAt` into `tap`/`swipe` inputs. Mouse and touch
     go through the same code.
