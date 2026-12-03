@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Report figures for the simulation
+
+- Type: decision
+- Phase: phase 03
+- What: The report's beginner first-clear median counts "never" as the latest game like SIM-04; skilled sections list placements min/q1/median/q3/max, beginner sections min/median/max plus the first-clear figures.
+- Why: Report and check must show the same figure, and the spread is reported for the skilled bot only.
+- Cost of change: low
+
 ## 2026-12-04 Position bag refill order
 
 - Type: decision

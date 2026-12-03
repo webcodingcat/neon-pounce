@@ -119,14 +119,14 @@ checks table and the tuning values.
   - [x] `sim/bots.ts`: thinking times for both bots and `skilledBot(dial)` with value, discard threshold, blockade, joker and cleaner rules of SPEC.md; `DIALS`, `DEFAULT_DIAL` in `sim/types.ts`
   - [x] `sim/play.ts`: per piece tick the smaller of max(thinking time, grace) and the remaining timer (timeout when thinking time ≥ timer), after a mis-tap re-think with half a new thinking time, error taps on bonus pieces too; `runSuite` plays beginner, then skilled at each of `DIALS`
 
-- [ ] 03-05 Simulation: checks and report
+- [x] 03-05 Simulation: checks and report
   - Wave: 2 | Depends on: 03-04 | Review: alone
   - Requirements: SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-07 | Tests: sim/checks.test.ts (the `_Limits` rows), sim/sim.test.ts (SIM_07)
   - Reads: REQUIREMENTS "Simulation"; SPEC "Simulation" (measures, hard checks, reported numbers); ARCHITECTURE "Simulation"; DECISIONS "Sim report formatted for Biome"; CONTEXT.md; this plan's Interfaces
   - Size: ~220 lines in 4 files
   - Adjusts: -
-  - [ ] `sim/checks.ts`: `evaluateChecks` with the five checks and their edge rules from the Interfaces; remove the stub from `sim/play.ts`
-  - [ ] `sim/report.ts`: `quartiles`, per-configuration sections with score, placements, empty and full stock shares, skilled spread, beginner first-clear figures, checks table, tuning; `sim/cli.ts` imports `evaluateChecks` from its new place
+  - [x] `sim/checks.ts`: `evaluateChecks` with the five checks and their edge rules from the Interfaces; remove the stub from `sim/play.ts`
+  - [x] `sim/report.ts`: `quartiles`, per-configuration sections with score, placements, empty and full stock shares, skilled spread, beginner first-clear figures, checks table, tuning; `sim/cli.ts` imports `evaluateChecks` from its new place
 
 - [ ] 03-06 Balance tuning until the checks pass
   - Wave: 3 | Depends on: 03-02, 03-05 | Review: alone
