@@ -80,6 +80,12 @@ for (const angle of [0, 45, 150, 270]) {
     expected: null,
   });
 }
+// On each ring's own angle, just inside the centre disc but within that ring's margin.
+for (const ring of rings) {
+  const c = ringCentre(layout, ring);
+  const point = towards({ x: layout.cx, y: layout.cy }, c, layout.centreRadius - 1);
+  cases.push({ name: `inside the centre disc towards ring ${ring}`, point, expected: null });
+}
 
 describe("Layout", () => {
   describe("MOVE_10", () => {
