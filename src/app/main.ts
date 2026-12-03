@@ -96,10 +96,7 @@ function finishGame(s: GameState): void {
         longestCombo: s.longestCombo,
       },
       startGame,
-      () => {
-        sound.stopMusic();
-        toStart();
-      },
+      toStart,
     ),
   );
 }
