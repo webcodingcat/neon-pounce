@@ -1,7 +1,9 @@
 // Public interface of the rules core.
-export { levelInfo, newGame, step } from "./game.ts";
+export { newGame, step } from "./game.ts";
 export { createRng, type Rng, type RngState, rngFromState } from "./rng.ts";
+export { isSingleColour } from "./score.ts";
 export { type LevelRow, TUNING, type Tuning } from "./tuning.ts";
+export { levelInfo } from "./turn.ts";
 export type {
   Colour,
   GameEvent,

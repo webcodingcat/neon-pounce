@@ -27,6 +27,110 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 02 closed before its manual check
+
+- Type: decision
+- Phase: phase 02
+- What: Phase 02 was closed and merged before its manual check PLAY-02, which waits in "Open manual checks" of STATUS.md.
+- Why: The options say "Chain phases: yes" and "Manual checks: at the end", so the milestone collects the manual checks for its end.
+- Cost of change: low
+
+## 2026-12-04 Board and HUD around the start screen
+
+- Type: decision
+- Phase: phase 02
+- What: The HUD is built when a game starts and emptied on the start screen; the board stays blank until the first "Play", and after "Menu" the last game stays drawn behind the start overlay.
+- Why: Keeps the score from sitting hidden under the start screen with the least code.
+- Cost of change: low
+
+## 2026-12-04 Flat timer arc just outside the centre disc
+
+- Type: decision
+- Phase: phase 02
+- What: The timer arc is drawn just outside the centre disc in #22e6ff (#ff3d6e below 1 s), starting at 12 o'clock with its start moving clockwise as time runs out.
+- Why: Follows UI-SPEC.md without the glow that phase 04 adds.
+- Cost of change: low
+
+## 2026-12-04 MOVE_01 checks colours against the current level
+
+- Type: decision
+- Phase: phase 02
+- What: The MOVE_01 test helper checks spawned colours against the state's level instead of level 1; the check itself is unchanged.
+- Why: Levels now rise after placement 25, and MOVE-01 asks for the current level's colours.
+- Cost of change: low
+
+## 2026-12-04 Phase 01 core tests start past the input grace
+
+- Type: decision
+- Phase: phase 02
+- What: The phase 01 tests MOVE_01, MOVE_02_FreeSlot, MOVE_02_TakenSlot and MOVE_09 now tap after the 100 ms input grace instead of at spawn age 0; what they check is unchanged.
+- Why: MOVE-08 makes the core ignore taps inside the grace, so the old setup contradicted a requirement.
+- Cost of change: low
+
+## 2026-12-04 Simulation waits out the input grace before each bot move
+
+- Type: decision
+- Phase: phase 02
+- What: `sim/play.ts` ticks max(thinking time, grace) before every bot action and counts the events of that tick, until phase 03 brings real thinking times.
+- Why: Without it the grace would ignore every bot input and a simulated game would never end.
+- Cost of change: low
+
+## 2026-12-04 Lives and discards shown as icons, numbers hidden
+
+- Type: decision
+- Phase: phase 02
+- What: The HUD shows lives and discards only as hearts and slots; their numbers stay in the page, visually hidden, for the tests and screen readers, and the game over screen shows a best of 0 as "—" like the start screen.
+- Why: UI-SPEC.md shows only icons, and the e2e tests read the bare numbers.
+- Cost of change: low
+
+## 2026-12-03 No DOC-04 test row in phase 02
+
+- Type: decision
+- Phase: phase 02
+- What: DOC-04 gets no test row in phase 02, because the game shows no rule numbers until the in-game "How to play" of phase 05.
+- Why: Follows the phase 01 decision; there is nothing in the game yet to compare with the tuning file.
+- Cost of change: low
+
+## 2026-12-03 HUD test ids hold bare numbers, one screen in the DOM
+
+- Type: decision
+- Phase: phase 02
+- What: Each data-testid element holds only the bare number and only the visible screen is in the DOM, so `best` serves start and game over screens; `combo` exists only from combo 2 on.
+- Why: Simplest way for e2e tests to read values without duplicate ids.
+- Cost of change: low
+
+## 2026-12-03 Core details at game over, full stock and timeout by mis-tap
+
+- Type: decision
+- Phase: phase 02
+- What: At game over `current` keeps the last piece and `timerMs` is null, no `discardReturned` event is sent at a full stock, and a mis-tap that empties the timer handles the timeout in the same step (details in phases/02/PLAN.md "Interfaces").
+- Why: Keeps the step function total and the event list free of no-op events.
+- Cost of change: low
+
+## 2026-12-03 Move handling split into turn and score modules
+
+- Type: decision
+- Phase: phase 02
+- What: The core's move handling lives in the new modules `src/core/turn.ts` and `src/core/score.ts`; the `index.ts` interface stays unchanged apart from the `isSingleColour` export ARCHITECTURE.md already lists.
+- Why: Keeps the files small without changing what the app and the simulation use.
+- Cost of change: low
+
+## 2026-12-03 Simulation report regenerated in phase 02, zero thinking time
+
+- Type: decision
+- Phase: phase 02
+- What: Phase 02 regenerates `sim/report.md` because the rules change the simulated games, and bot thinking times stay zero until phase 03.
+- Why: The committed report must match the rules; timing belongs to the bots of phase 03.
+- Cost of change: low
+
+## 2026-12-03 One MOVE-11 e2e test for touch and mouse
+
+- Type: decision
+- Phase: phase 02
+- What: MOVE-11 is one e2e test tagged `@desktop`, so it runs with touch in mobile-chromium and with the mouse in desktop-chromium.
+- Why: One test proves both input kinds without duplicating the flow.
+- Cost of change: low
+
 ## 2026-12-03 Upgrade to wcc 0.37.1
 
 - Type: approval

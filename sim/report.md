@@ -6,12 +6,12 @@
 | ---------------------------------- | ------ |
 | Games                              | 200    |
 | Games at the limit                 | 0      |
-| Placements min                     | 11     |
-| Placements median                  | 29.5   |
-| Placements max                     | 93     |
-| Rings cleared per game, median     | 1      |
-| First clear, median placement      | 18     |
-| First clear later than 20 or never | 50.5 % |
+| Placements min                     | 18     |
+| Placements median                  | 55.5   |
+| Placements max                     | 168    |
+| Rings cleared per game, median     | 5      |
+| First clear, median placement      | 19     |
+| First clear later than 20 or never | 44.5 % |
 
 ## Checks
 

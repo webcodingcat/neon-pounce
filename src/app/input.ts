@@ -20,7 +20,9 @@ export function attachInput(
     const layout = getLayout();
     if (!layout) return;
     const point = pointOf(e);
-    // The ring is decided at touch-down.
+    // Capture keeps pointerup coming when a drag is released outside the canvas.
+    canvas.setPointerCapture(e.pointerId);
+    // The ring of a tap is decided at touch-down.
     down = { pointerId: e.pointerId, point, ring: ringAt(layout, point.x, point.y) };
   });
 
@@ -28,7 +30,10 @@ export function attachInput(
     if (!down || down.pointerId !== e.pointerId) return;
     const { point, ring } = down;
     down = null;
-    if (ring !== null && classifyGesture(point, pointOf(e)) === "tap") {
+    if (classifyGesture(point, pointOf(e)) === "swipe") {
+      // A swipe counts wherever it started on the board.
+      onInput({ type: "swipe" });
+    } else if (ring !== null) {
       onInput({ type: "tap", ring });
     }
   });

@@ -139,6 +139,8 @@ type RngState = [number, number, number, number];
 interface Rng { next(): number; /* uniform [0, 1) */ int(n: number): number; /* 0..n-1 */ state(): RngState; }
 function createRng(seed: number): Rng;
 function rngFromState(s: RngState): Rng;
+
+// src/core/turn.ts, exported from src/core/index.ts
 function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: number; multiplier: number };
 ```
 
@@ -179,10 +181,12 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     `tick` with the frame delta (capped at 100 ms per frame) and routes
     events to renderer, screens, audio and storage.
   - `index.html`: root `#app`, the 48 px strip `#hud` and `#board` holding
-    `canvas#board-canvas`; the e2e tests find the board canvas there.
+    `canvas#board-canvas`, and `#overlay` after `#app` as the root of the
+    full-screen views; the e2e tests find the board canvas there.
   - `input.ts`: Pointer Events on the board canvas; pointer down/up through
     `classifyGesture` and `ringAt` into `tap`/`swipe` inputs. Mouse and touch
-    go through the same code.
+    go through the same code; pointer capture on pointerdown keeps a swipe
+    released outside the canvas.
   - `render/`: draws the board, the current piece, the timer arc and the
     animations on one `<canvas>` (see SPEC.md "Stack"). It reads the state
     and the events of the last step; it never changes the state. Animations
@@ -192,7 +196,8 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     game over) over the canvas. The HUD values carry `data-testid`
     attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
     `final-score`, `final-level`, `final-single-colour`, `final-combo`);
-    the e2e tests read them. "How to play" takes its numbers from `TUNING`.
+    the e2e tests read them; each holds the bare number, and only the
+    visible view is in the DOM. "How to play" takes its numbers from `TUNING`.
   - `audio/`: plays music and effects from core events (see SPEC.md
     "Sound"); `setMuted(boolean)`; unlocks the audio context on the first
     user gesture and resumes it when the page becomes visible.

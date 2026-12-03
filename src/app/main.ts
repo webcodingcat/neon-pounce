@@ -1,36 +1,103 @@
-// Entry point of the browser app: owns the single GameState and redraws on change.
+// Entry point of the browser app: owns the single GameState, the frame loop and the screens.
 import "./style.css";
 import { type GameState, type Input, newGame, step } from "../core/index.ts";
 import { attachInput } from "./input.ts";
 import { computeLayout, type Layout } from "./layout.ts";
 import { drawBoard, resizeCanvas } from "./render/board.ts";
+import { showGameOver } from "./screens/gameover.ts";
+import { type Hud, mountHud } from "./screens/hud.ts";
+import { showStart } from "./screens/start.ts";
+import { loadBest, saveBest } from "./storage.ts";
+
+/** Longest frame delta fed to the core; a longer gap (background tab, stall) is clamped. */
+const MAX_FRAME_MS = 100;
 
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 }
 
-const container = document.getElementById("board");
-const canvas = document.getElementById("board-canvas");
-if (!(container instanceof HTMLElement) || !(canvas instanceof HTMLCanvasElement)) {
-  throw new Error("board elements missing");
+function byId(id: string): HTMLElement {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`#${id} missing`);
+  return node;
 }
-const board: HTMLElement = container;
+
+const board = byId("board");
+const hudRoot = byId("hud");
+const overlayRoot = byId("overlay");
+const canvas = byId("board-canvas");
+if (!(canvas instanceof HTMLCanvasElement)) throw new Error("#board-canvas is no canvas");
 const boardCanvas: HTMLCanvasElement = canvas;
 
-let state: GameState = newGame(randomSeed());
+/** The running or last game; null until the first "Play". */
+let state: GameState | null = null;
+let hud: Hud | null = null;
 let layout: Layout | null = null;
+/** Timestamp of the previous frame; null makes the next frame a baseline only. */
+let lastTs: number | null = null;
+let removeScreen: (() => void) | null = null;
 
 function redraw(): void {
-  if (layout) drawBoard(boardCanvas, layout, state);
+  if (layout && state) drawBoard(boardCanvas, layout, state);
 }
 
-function handle(input: Input): void {
-  // Temporary end of phase 01: a tap after a blockade starts a new game; phase 02 replaces it.
-  if (state.status === "over") {
-    if (input.type === "tap") state = newGame(randomSeed());
-  } else {
-    state = step(state, input).state;
+function setScreen(remove: (() => void) | null): void {
+  removeScreen?.();
+  removeScreen = remove;
+}
+
+function toStart(): void {
+  hudRoot.replaceChildren();
+  hud = null;
+  setScreen(showStart(overlayRoot, loadBest(), startGame));
+}
+
+function startGame(): void {
+  setScreen(null);
+  state = newGame(randomSeed());
+  lastTs = null;
+  hud = mountHud(hudRoot);
+  hud.update(state);
+  redraw();
+}
+
+function finishGame(s: GameState): void {
+  const stored = loadBest();
+  const newBest = s.score > stored;
+  if (newBest) saveBest(s.score);
+  setScreen(
+    showGameOver(
+      overlayRoot,
+      {
+        score: s.score,
+        best: newBest ? s.score : stored,
+        newBest,
+        level: s.level,
+        singleColourRings: s.singleColourRings,
+        longestCombo: s.longestCombo,
+      },
+      startGame,
+      toStart,
+    ),
+  );
+}
+
+function apply(input: Input): void {
+  if (state?.status !== "playing") return;
+  const result = step(state, input);
+  state = result.state;
+  if (result.events.length > 0) hud?.update(state);
+  if (result.events.some((e) => e.type === "gameOver")) finishGame(state);
+}
+
+function frame(ts: number): void {
+  requestAnimationFrame(frame);
+  if (state?.status !== "playing") {
+    lastTs = null;
+    return;
   }
+  if (lastTs !== null) apply({ type: "tick", ms: Math.min(ts - lastTs, MAX_FRAME_MS) });
+  lastTs = ts;
   redraw();
 }
 
@@ -42,4 +109,14 @@ new ResizeObserver(() => {
   redraw();
 }).observe(board);
 
-attachInput(boardCanvas, () => layout, handle);
+attachInput(
+  boardCanvas,
+  () => layout,
+  (input) => {
+    apply(input);
+    redraw();
+  },
+);
+
+toStart();
+requestAnimationFrame(frame);

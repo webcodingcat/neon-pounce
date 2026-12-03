@@ -7,10 +7,10 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 02 Full rules (next)
+- Phase: 03 Generator, bonus pieces and balance (next)
 - Base branch: wcc/milestone-1
-- Last done: phase 01 Walking skeleton merged into wcc/milestone-1, with the MOVE-10 change from manual testing.
-- Next: /wcc:phase for phase 02 Full rules, best in a new session.
+- Last done: phase 02 Full rules merged into wcc/milestone-1, closed before its manual check PLAY-02.
+- Next: phase 03 Generator, bonus pieces and balance (chained in this session).
 
 ## Open manual checks
 
@@ -18,7 +18,7 @@ STATUS: IN_PROGRESS
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- none
+- PLAY-02 (02): On the user's phone a game with the full rules runs up to game over, and timer, penalties, lives and levels are noticeable.
 
 ## Open decisions
 

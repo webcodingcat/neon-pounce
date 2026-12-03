@@ -50,7 +50,7 @@ export function beginnerBot(): Bot {
       // A blockade: discard if possible, else give up; the core decides which.
       return ring === undefined ? { type: "swipe" } : { type: "tap", ring };
     },
-    // Thinking times follow in phase 02, together with the timer.
+    // Thinking times follow in phase 03; until then the bot acts as soon as the input grace ends.
     thinkMs: () => 0,
   };
 }

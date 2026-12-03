@@ -1,10 +1,20 @@
 // Draws the board flat (no glow) on the canvas; reads the state, never changes it.
-import type { GameState, Position, RingIndex, Slot } from "../../core/index.ts";
+import {
+  type GameState,
+  levelInfo,
+  type Position,
+  type RingIndex,
+  type Slot,
+} from "../../core/index.ts";
 import { type Layout, ringCentre, slotAngle } from "../layout.ts";
 
 const BACKGROUND = "#0b0618";
 const OUTLINE = "#3b2a66";
 const JOKER = "#ffffff";
+const TIMER = "#22e6ff";
+const TIMER_LOW = "#ff3d6e";
+/** Below this remaining time the timer arc turns red. */
+const TIMER_LOW_MS = 1000;
 /** Segment palette of UI-SPEC.md, indexed by the core's `Colour`. */
 const PALETTE = ["#22e6ff", "#ff3df2", "#ffe23d", "#7dff3d", "#ff8a1f", "#9b6bff"] as const;
 
@@ -42,6 +52,23 @@ function wedge(
   ctx.moveTo(tipX, tipY);
   ctx.arc(tipX, tipY, r - gap, start, start + 2 * HALF_WEDGE);
   ctx.closePath();
+}
+
+/**
+ * Remaining time as an arc around the centre disc: the full circle is the full
+ * time of the level; the arc shrinks clockwise, its end stays at 12 o'clock.
+ */
+function drawTimer(ctx: CanvasRenderingContext2D, l: Layout, state: GameState): void {
+  if (state.timerMs === null) return;
+  const share = state.timerMs / levelInfo(state.level).timerMs;
+  const top = -Math.PI / 2;
+  const width = Math.max(2, l.centreRadius * 0.08);
+  ctx.beginPath();
+  ctx.arc(l.cx, l.cy, l.centreRadius + width, top + (1 - share) * 2 * Math.PI, top + 2 * Math.PI);
+  ctx.lineWidth = width;
+  ctx.lineCap = "butt";
+  ctx.strokeStyle = state.timerMs < TIMER_LOW_MS ? TIMER_LOW : TIMER;
+  ctx.stroke();
 }
 
 function slotFill(slot: Slot): string | null {
@@ -85,4 +112,6 @@ export function drawBoard(canvas: HTMLCanvasElement, l: Layout, state: GameState
     ctx.fillStyle = PALETTE[piece.colour] ?? JOKER;
     ctx.fill();
   }
+
+  drawTimer(ctx, l, state);
 }
