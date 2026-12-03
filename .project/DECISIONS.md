@@ -27,6 +27,46 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 AV-05 end-to-end proof
+
+- Type: decision
+- Phase: phase 04
+- What: AV_05_Silence runs in mobile-chromium only and fails if no master gain node appears within 3 s of the first tap, reading the gain once right after the mute click; AV_05_Remembered is tagged @webkit and checks button and settings key there, plus the gain in Chromium.
+- Why: Playwright's WebKit on Windows has no Web Audio (E9), and the test must not pass vacuously on a host without an audio device.
+- Cost of change: low
+
+## 2026-12-04 Sound event mapping
+
+- Type: decision
+- Phase: phase 04
+- What: A give-up has no sound of its own (life-lost carries it, the discard sound plays with the fly-off), the last life plays only the game over sound, and a cleaner on an empty ring plays the clear sound through its "cleaned" event.
+- Why: One sound per event without doubling.
+- Cost of change: low
+
+## 2026-12-04 Mute button component
+
+- Type: decision
+- Phase: phase 04
+- What: The mute button is one real button labelled "Mute" with aria-pressed for its state, shared by start screen and HUD.
+- Why: One component, accessible and findable by the e2e tests.
+- Cost of change: low
+
+## 2026-12-04 Phase 04 has no unit rows
+
+- Type: decision
+- Phase: phase 04
+- What: AV-01 to AV-04 are manual checks and the mute logic is covered by the AV-05 e2e rows; DOC-01 to DOC-03 keep their tests and there is no DOC-04 row yet.
+- Why: The requirements set these levels; the in-game "How to play" comes in phase 05.
+- Cost of change: low
+
+## 2026-12-04 main.ts changed in sequence
+
+- Type: decision
+- Phase: phase 04
+- What: The plans touching main.ts run one after another, and the music sequencer is a standalone module imported by the audio engine.
+- Why: No wave edits the same file twice.
+- Cost of change: low
+
 ## 2026-12-04 Phase 03 closed before its manual check
 
 - Type: decision
