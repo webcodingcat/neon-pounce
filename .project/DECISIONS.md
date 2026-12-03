@@ -27,6 +27,102 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 03 closed before its manual check
+
+- Type: decision
+- Phase: phase 03
+- What: Phase 03 was merged although ROADMAP.md says it stops for a manual check; BONUS-04 and the report sign-off SIM-08 wait with the other checks at the end of milestone 1.
+- Why: The options say Chain phases: yes and Manual checks: at the end.
+- Cost of change: low
+
+## 2026-12-04 Report figures for the simulation
+
+- Type: decision
+- Phase: phase 03
+- What: The report's beginner first-clear median counts "never" as the latest game like SIM-04; skilled sections list placements min/q1/median/q3/max, beginner sections min/median/max plus the first-clear figures.
+- Why: Report and check must show the same figure, and the spread is reported for the skilled bot only.
+- Cost of change: low
+
+## 2026-12-04 Position bag refill order
+
+- Type: decision
+- Phase: phase 03
+- What: A refilled position bag lists positions 0..5 once, then again for each further copy, and a draw with no positive weight left takes the last entry.
+- Why: A seed always gives the same pieces; the fallback cannot occur because a full ring always clears.
+- Cost of change: low
+
+## 2026-12-04 Colour refill at level change
+
+- Type: decision
+- Phase: phase 03
+- What: endTurn requests a colour refill when the new level's colour count differs from that of the previous spawn's level, and the refill happens before the bonus roll, so a bonus spawn returns the refilled bag; newGame never forces one.
+- Why: A level-up spawn that is a bonus piece must not lose the new colour.
+- Cost of change: low
+
+## 2026-12-04 Bot wait before each action
+
+- Type: decision
+- Phase: phase 03
+- What: The simulated bot waits max(thinking time, rest of the input grace) before each action, capped at the remaining timer, so a re-think after a mis-tap adds no second grace.
+- Why: Matches SPEC "Simulation" for a new piece without double-counting the grace.
+- Cost of change: low
+
+## 2026-12-04 Joker wedge star in background colour
+
+- Type: decision
+- Phase: phase 03
+- What: The small star inside a white joker wedge is drawn in the background colour #0b0618.
+- Why: It must show against the white wedge.
+- Cost of change: low
+
+## 2026-12-04 Generator tested directly on drawPiece
+
+- Type: decision
+- Phase: phase 03
+- What: Generator rows test `drawPiece` in `src/core/draw.ts` directly with hand-built states and fixed seeds, statistical rows with a tolerance of at least four standard deviations.
+- Why: Bags and rates cannot be reached cheaply through `step`, and the wide tolerance keeps the tests deterministic.
+- Cost of change: low
+
+## 2026-12-04 Two test rows per hard check
+
+- Type: decision
+- Phase: phase 03
+- What: Each hard check has one row on the real suite (owned by the tuning plan) and one `_Limits` row on synthetic suites covering the edge rules (inclusive limits, ties, "never" counted as late).
+- Why: The unit tests must fail exactly when a check fails.
+- Cost of change: low
+
+## 2026-12-04 Bots measured only through the checks
+
+- Type: decision
+- Phase: phase 03
+- What: The bots get no test rows of their own; the SIM checks measure them.
+- Why: No requirement names their behaviour separately.
+- Cost of change: low
+
+## 2026-12-04 Simulation module layout
+
+- Type: decision
+- Phase: phase 03
+- What: `evaluateChecks` moves to `sim/checks.ts` with its tests in `sim/checks.test.ts`, the SIM-07 report test stays in `sim/sim.test.ts`, `sim/report.ts` gains `quartiles`, and `DIALS`, `DEFAULT_DIAL` and the config names "beginner" and "skilled" live in `sim/types.ts`.
+- Why: Keeps checks, report and shared constants each in one place.
+- Cost of change: low
+
+## 2026-12-04 Tuning values carried into SPEC and README
+
+- Type: decision
+- Phase: phase 03
+- What: The tuning plan updates changed numbers in the README rules and reports every changed value, which the main session carries into SPEC.md "Game rules in numbers".
+- Why: DOC_02 checks the README rules, and subagents do not write planning documents.
+- Cost of change: low
+
+## 2026-12-04 In-game How to play stays in phase 05
+
+- Type: decision
+- Phase: phase 03
+- What: Phase 03 adds no DOC-04 row; DOC-01 to DOC-03 keep their existing tests.
+- Why: The in-game "How to play" arrives in phase 05, as planned in phase 02.
+- Cost of change: low
+
 ## 2026-12-04 Phase 02 closed before its manual check
 
 - Type: decision

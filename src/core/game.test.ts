@@ -54,6 +54,12 @@ function expectValidSegment(piece: Piece, level = 1) {
   expect(colour).toBeLessThan(TUNING.levels[level - 1]?.colours ?? 0);
 }
 
+// A joker or cleaner, or a valid segment of the given level.
+function expectValidPiece(piece: Piece, level: number) {
+  if (piece.kind !== "segment") return;
+  expectValidSegment(piece, level);
+}
+
 function otherColour(colour: Colour): Colour {
   return (colour === 0 ? 1 : 0) as Colour;
 }
@@ -163,17 +169,18 @@ describe("Core", () => {
       let spawns = 0;
       for (let i = 0; i < 300 && state.status === "playing"; i++) {
         state = step(state, { type: "tick", ms: TUNING.graceMs }).state;
-        const ring = fullestFittingRing(state);
+        const ring =
+          state.current.kind === "segment" ? fullestFittingRing(state) : chooseRing(state);
         if (ring === null) break;
         const result = step(state, { type: "tap", ring });
         for (const event of result.events) {
           if (event.type === "spawned") {
-            expectValidSegment(event.piece, result.state.level);
+            expectValidPiece(event.piece, result.state.level);
             spawns++;
           }
         }
         state = result.state;
-        if (state.status === "playing") expectValidSegment(state.current, state.level);
+        if (state.status === "playing") expectValidPiece(state.current, state.level);
       }
       expect(spawns).toBeGreaterThan(0);
     });
@@ -616,6 +623,9 @@ describe("Core", () => {
     const ups: number[] = [];
     for (let n = 1; n <= last + 40; n++) {
       state = { ...state, rings: EMPTY_RINGS, spawnAgeMs: TUNING.graceMs };
+      if (state.current.kind !== "segment") {
+        state = { ...state, current: { kind: "segment", position: 0, colour: 0 } };
+      }
       const before = state.level;
       const result = step(state, { type: "tap", ring: 0 });
       state = result.state;
@@ -714,6 +724,149 @@ describe("Core", () => {
       expect(cleared?.combo).toBe(combo);
       expect(cleared?.points).toBe(clearPoints);
       expect(state.score).toBe(before.score + placePoints + clearPoints);
+    });
+  });
+
+  describe("BONUS_02_Landing", () => {
+    const placements = TUNING.bonusFromPlacement;
+    const level = levelForPlacements(placements);
+    it.each([
+      { name: "empty ring", taken: [] as number[] },
+      { name: "slot 0 taken", taken: [0] },
+      { name: "slots 0 to 2 taken", taken: [0, 1, 2] },
+      { name: "gaps at 0, 2, 4", taken: [1, 3, 5] },
+      { name: "slots 0, 2, 3 taken", taken: [0, 2, 3] },
+      { name: "four taken, gaps at 1 and 4", taken: [0, 2, 3, 5] },
+      { name: "five taken, gap at 0", taken: [1, 2, 3, 4, 5] },
+      { name: "five taken, gap at 5", taken: [0, 1, 2, 3, 4] },
+    ])("$name", ({ taken }) => {
+      const slots: Slot[] = [0, 1, 2, 3, 4, 5].map((p) =>
+        taken.includes(p) ? { kind: "segment", colour: (p % 2) as Colour } : null,
+      );
+      const before = withRing(
+        ready(20, { current: { kind: "joker" }, placements, level, timerMs: 3000 }),
+        2,
+        slots,
+      );
+      const expected = slots.indexOf(null) as Position;
+      const { state, events } = step(before, { type: "tap", ring: 2 });
+      expect(eventOf(events, "placed")).toEqual({
+        type: "placed",
+        ring: 2,
+        position: expected,
+        points: Math.round(TUNING.placementPoints * levelRow(level).multiplier),
+      });
+      expect(types(events)).not.toContain("mistap");
+      expect(state.placements).toBe(placements + 1);
+      if (taken.length < 5) {
+        const after = [...slots];
+        after[expected] = { kind: "joker" };
+        expect(state.rings[2]).toEqual(after);
+      }
+    });
+  });
+
+  it("BONUS_02_AnyColour", () => {
+    const placements = TUNING.bonusFromPlacement;
+    const level = levelForPlacements(placements);
+    const row = levelRow(level);
+    const slots: Slot[] = [0, 1, 2, 3, 4, 5].map((p) =>
+      p === 3 ? null : { kind: "segment", colour: 1 },
+    );
+    const before = withRing(
+      ready(21, {
+        current: { kind: "joker" },
+        placements,
+        level,
+        timerMs: 3000,
+        combo: 0,
+        discards: 2,
+      }),
+      4,
+      slots,
+    );
+    const { state, events } = step(before, { type: "tap", ring: 4 });
+    const placePoints = Math.round(TUNING.placementPoints * row.multiplier);
+    const clearPoints = Math.round(TUNING.clearPoints * row.multiplier * TUNING.singleColourFactor);
+    const cleared = eventOf(events, "ringCleared");
+    expect(cleared?.ring).toBe(4);
+    expect(cleared?.singleColour).toBe(true);
+    expect(cleared?.byCleaner).toBe(false);
+    expect(cleared?.points).toBe(clearPoints);
+    expect(types(events)).toContain("discardReturned");
+    expect(state.discards).toBe(3);
+    expect(state.singleColourRings).toBe(before.singleColourRings + 1);
+    expect(state.score).toBe(before.score + placePoints + clearPoints);
+    expect(state.rings[4]).toEqual([null, null, null, null, null, null]);
+  });
+
+  describe("BONUS_03", () => {
+    const placements = TUNING.bonusFromPlacement;
+    const level = levelForPlacements(placements);
+    const seg = (colour: Colour): Slot => ({ kind: "segment", colour });
+    it.each([
+      {
+        name: "partly filled",
+        slots: [seg(0), null, { kind: "joker" }, null, seg(1), null] as Slot[],
+      },
+      { name: "nearly full", slots: [seg(0), seg(1), seg(0), null, seg(1), seg(0)] as Slot[] },
+      { name: "empty", slots: [null, null, null, null, null, null] as Slot[] },
+    ])("$name", ({ slots }) => {
+      let before = ready(22, { current: { kind: "cleaner" }, placements, level, timerMs: 3000 });
+      before = withRing(before, 0, [seg(1), seg(1), null, null, null, null]);
+      before = withRing(before, 5, [null, null, null, seg(0), null, { kind: "joker" }]);
+      before = withRing(before, 3, slots);
+      const { state, events } = step(before, { type: "tap", ring: 3 });
+      expect(state.rings[3]).toEqual([null, null, null, null, null, null]);
+      for (const ring of RINGS) {
+        if (ring !== 3) expect(state.rings[ring]).toEqual(before.rings[ring]);
+      }
+      expect(eventOf(events, "cleaned")).toEqual({ type: "cleaned", ring: 3 });
+      expect(state.placements).toBe(placements + 1);
+    });
+  });
+
+  describe("SCORE_03", () => {
+    const placements = TUNING.bonusFromPlacement;
+    const level = levelForPlacements(placements);
+    it.each([
+      { name: "mixed ring", colours: [0, 1, 0, 1, 1] },
+      { name: "single-colour ring", colours: [1, 1, 1, 1, 1] },
+    ])("$name", ({ colours }) => {
+      const slots: Slot[] = [
+        ...colours.map((c): Slot => ({ kind: "segment", colour: c as Colour })),
+        null,
+      ];
+      const before = withRing(
+        ready(23, {
+          current: { kind: "cleaner" },
+          placements,
+          level,
+          timerMs: 3000,
+          score: 500,
+          discards: 2,
+          combo: 2,
+          longestCombo: 3,
+          singleColourRings: 1,
+        }),
+        1,
+        slots,
+      );
+      const { state, events } = step(before, { type: "tap", ring: 1 });
+      expect(state.score).toBe(500);
+      expect(state.discards).toBe(2);
+      expect(state.combo).toBe(2);
+      expect(state.longestCombo).toBe(3);
+      expect(state.singleColourRings).toBe(1);
+      expect(eventOf(events, "ringCleared")).toEqual({
+        type: "ringCleared",
+        ring: 1,
+        singleColour: false,
+        byCleaner: true,
+        combo: 2,
+        points: 0,
+      });
+      expect(types(events)).not.toContain("discardReturned");
     });
   });
 });

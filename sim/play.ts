@@ -1,6 +1,7 @@
 // Plays bots against the headless core with the bot's own RNG.
 import {
   createRng,
+  type GameEvent,
   type Input,
   newGame,
   type RingIndex,
@@ -8,10 +9,10 @@ import {
   TUNING,
   type Tuning,
 } from "../src/core/index.ts";
-import { beginnerBot } from "./bots.ts";
+import { beginnerBot, skilledBot } from "./bots.ts";
 import {
   type Bot,
-  type CheckResult,
+  DIALS,
   type GameResult,
   MAX_PLACEMENTS,
   SEEDS,
@@ -30,7 +31,7 @@ export function playGame(bot: Bot, seed: number, tuning: Tuning = TUNING): GameR
   let movesWithEmptyStock = 0;
   let movesWithFullStock = 0;
 
-  const apply = (input: Input): void => {
+  const apply = (input: Input): GameEvent[] => {
     const stock = state.discards;
     const result = step(state, input, tuning);
     for (const event of result.events) {
@@ -50,17 +51,29 @@ export function playGame(bot: Bot, seed: number, tuning: Tuning = TUNING): GameR
       }
     }
     state = result.state;
+    return result.events;
   };
 
   while (state.status !== "over" && state.placements < MAX_PLACEMENTS) {
-    // The bot acts once its thinking time and the input grace have passed.
-    apply({ type: "tick", ms: Math.max(bot.thinkMs(state, rng), tuning.graceMs) });
-    let action = bot.decide(state, rng);
-    if (action.type === "tap" && rng.next() < bot.errorRate) {
-      const other = (action.ring + 1 + rng.int(RING_COUNT - 1)) % RING_COUNT;
-      action = { type: "tap", ring: other as RingIndex };
+    // One piece: think, then act; after a mis-tap think again for half a new time.
+    let thinkMs = bot.thinkMs(state, rng);
+    for (;;) {
+      // The bot cannot act before the input grace ends; a thinking time at or
+      // above the remaining timer lets the piece time out.
+      const waitMs = Math.max(thinkMs, tuning.graceMs - state.spawnAgeMs);
+      const tickMs = state.timerMs === null ? waitMs : Math.min(waitMs, state.timerMs);
+      if (apply({ type: "tick", ms: tickMs }).some((e) => e.type === "timeout")) break;
+      let action = bot.decide(state, rng);
+      if (action.type === "tap" && rng.next() < bot.errorRate) {
+        const other = (action.ring + 1 + rng.int(RING_COUNT - 1)) % RING_COUNT;
+        action = { type: "tap", ring: other as RingIndex };
+      }
+      const events = apply(action);
+      if (!events.some((e) => e.type === "mistap") || events.some((e) => e.type === "timeout")) {
+        break;
+      }
+      thinkMs = bot.thinkMs(state, rng) / 2;
     }
-    apply(action);
   }
 
   return {
@@ -79,18 +92,18 @@ export function playGame(bot: Bot, seed: number, tuning: Tuning = TUNING): GameR
   };
 }
 
-/** Phase 01: the beginner bot on all seeds. */
+/** The beginner bot, then the skilled bot at each dial, on all seeds. */
 export function runSuite(tuning: Tuning = TUNING): SuiteResult {
-  const bot = beginnerBot();
+  const bots: { bot: Bot; dial: number | null }[] = [
+    { bot: beginnerBot(), dial: null },
+    ...DIALS.map((dial) => ({ bot: skilledBot(dial), dial })),
+  ];
   return {
-    configs: [
-      { name: bot.name, dial: null, games: SEEDS.map((seed) => playGame(bot, seed, tuning)) },
-    ],
+    configs: bots.map(({ bot, dial }) => ({
+      name: bot.name,
+      dial,
+      games: SEEDS.map((seed) => playGame(bot, seed, tuning)),
+    })),
     tuning,
   };
-}
-
-/** The balance checks SIM-02 to SIM-06 follow in a later phase. */
-export function evaluateChecks(_s: SuiteResult): CheckResult[] {
-  return [];
 }
