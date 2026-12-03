@@ -62,15 +62,15 @@ export function showGameOver(root: HTMLElement, r: GameOverResult, onAgain: () =
   - [x] Implement `swipe` (discard with stock, give-up costing a life without), `tick` (spawn age, timer, timeout), mis-tap penalties from `mistapPenaltiesMs` (0 on the first, timer-less piece), the input grace and the event order of Interfaces, in `src/core/game.ts` and `src/core/turn.ts`.
   - [x] Update the comment in `sim/bots.ts` that thinking times come in phase 03; run `npm test` (SIM_01 and GEN_04 must stay green).
 
-- [ ] 02-02 Core: score, combo, levels and discard return
+- [x] 02-02 Core: score, combo, levels and discard return
   - Wave: 2 | Depends on: 02-01 | Review: alone
   - Requirements: RULE-02, RULE-03, RULE-04, RULE-05, LVL-01, LVL-02, SCORE-01, SCORE-02 | Tests: src/core/game.test.ts
   - Reads: REQUIREMENTS "Rules", "Levels", "Score"; SPEC "Game rules in numbers"; ARCHITECTURE "Rules core"; CONTEXT.md; this plan's Interfaces
   - Size: ~200 lines in 4 files
   - Adjusts: -
-  - [ ] New `src/core/score.ts`: `isSingleColour`, placement and clear points at the multiplier before a level-up (rounded), combo update with cap, level from the placement count; export `isSingleColour` from `src/core/index.ts`.
-  - [ ] Use it in `src/core/game.ts`/`src/core/turn.ts`: score, combo and longest combo, single-colour count, discard return up to `discardsMax`, `levelUp` event; the next piece's timer and colours follow the new level.
-  - [ ] Regenerate `sim/report.md` with `npm run sim`.
+  - [x] New `src/core/score.ts`: `isSingleColour`, placement and clear points at the multiplier before a level-up (rounded), combo update with cap, level from the placement count; export `isSingleColour` from `src/core/index.ts`.
+  - [x] Use it in `src/core/game.ts`/`src/core/turn.ts`: score, combo and longest combo, single-colour count, discard return up to `discardsMax`, `levelUp` event; the next piece's timer and colours follow the new level.
+  - [x] Regenerate `sim/report.md` with `npm run sim`.
 
 - [x] 02-03 Input: swipes and pointer capture
   - Wave: 1 | Depends on: - | Review: alone

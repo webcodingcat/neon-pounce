@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 MOVE_01 checks colours against the current level
+
+- Type: decision
+- Phase: phase 02
+- What: The MOVE_01 test helper checks spawned colours against the state's level instead of level 1; the check itself is unchanged.
+- Why: Levels now rise after placement 25, and MOVE-01 asks for the current level's colours.
+- Cost of change: low
+
 ## 2026-12-04 Phase 01 core tests start past the input grace
 
 - Type: decision
