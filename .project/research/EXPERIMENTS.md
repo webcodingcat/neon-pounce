@@ -162,3 +162,73 @@ board container rather than `innerHeight`; e2e asserts `scrollWidth <=
 clientWidth`, `scrollHeight <= clientHeight`, `visualViewport.scale === 1`
 and the canvas rect inside `innerWidth`/`innerHeight`. Bars and notch are part
 of the manual check.
+
+## E6 A Playwright spec can import the rules core and compute the same game from the fixed seed
+
+- Result: confirmed
+- Checked on: 2026-12-03, with @playwright/test 1.65.2 and Node 26.13.0
+- By: experiment
+- Status: valid
+
+How it was checked: a spec imported the core with a relative `.ts` path under
+the project tsconfig (`allowImportingTsExtensions`, `erasableSyntaxOnly`,
+`verbatimModuleSyntax`):
+
+```
+import { newGame, step, type Input } from "../src/core/index.ts";
+const seed = new Uint32Array(1).fill(42)[0] ?? 0; // app seed after getRandomValues = a => a.fill(42)
+const g = newGame(seed); step(g, { type: "tick", ms: 50 });
+```
+
+Observed in mobile-chromium, mobile-webkit and desktop-chromium: seed 42
+gives current `{"kind":"segment","position":3,"colour":1}`, `step` runs, no
+build step or extra config needed. A new game after game over draws seed 42
+again. The spec only matches the app if it feeds the same inputs (taps and
+ticks with the same `ms`) in the same order, so the app should tick only from
+rAF timestamp deltas (see E7).
+
+## E7 The Playwright fake clock drives a requestAnimationFrame loop with exact, controllable frame deltas
+
+- Result: confirmed
+- Checked on: 2026-12-03, with @playwright/test 1.65.2 (Chromium, WebKit)
+- By: experiment
+- Status: valid
+
+How it was checked: a page loop recorded rAF `ts`, `performance.now()` and
+`Date.now()` per frame under `page.clock.install({ time: 1_000_000 })`,
+`pauseAt(+5000)`, then `runFor(16)` x12, `runFor(200)`, `fastForward(200)`,
+waiting while paused, and `resume()`.
+
+Observed, identical in all three projects: rAF `ts` equals
+`performance.now()` (virtual ms since install). The fake clock fires a frame
+every 16 ms: `runFor(16)` gives one frame, `runFor(200)` 13 frames of delta
+16. `fastForward(n)` gives exactly one frame with delta n. A paused clock
+fires no frames; `resume()` returns to real time. Real time per 200 virtual
+ms: Chromium about 2 ms either way; WebKit about 380 ms with `runFor`, about
+29 ms with `fastForward`.
+
+Consequences: the app ticks with `ts - lastTs` and treats the first frame
+after load as a baseline only (its delta is unpredictable). A delta cap in the
+app (100 ms) also clamps a `fastForward` frame, so the spec clamps the same
+way or steps below the cap. Prefer `fastForward` in WebKit; never
+`waitForTimeout` while the clock is paused.
+
+## E8 Mouse taps and drags on the canvas give matching pointer events; a drag released outside the canvas needs pointer capture
+
+- Result: confirmed (with a finding)
+- Checked on: 2026-12-03, with @playwright/test 1.65.2 (Chromium, WebKit)
+- By: experiment
+- Status: valid
+
+How it was checked: a 400x400 canvas with `touch-action:none` logged pointer
+events for `page.mouse` sequences: a 10 px tap, a 200 px drag inside, and a
+drag ending outside the canvas, with and without
+`canvas.setPointerCapture(e.pointerId)` in the pointerdown handler.
+
+Observed: in desktop-chromium the tap and the drag each give `pointerdown` and
+`pointerup` at exact coordinates, `pointerType` "mouse". Without capture a drag
+released outside the canvas gets no `pointerup` (the swipe is lost and the
+press stays set); with capture `pointerup` arrives in all three projects.
+mobile-webkit coordinates are off by up to about 0.8 px, so tests aim well
+inside or beyond the 30 px tap threshold. Consequence: `src/app/input.ts`
+should take pointer capture on pointerdown (a repair, no interface change).
