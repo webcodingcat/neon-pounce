@@ -170,10 +170,10 @@ or delays input.
   - [x] `src/app/main.ts`: one `Sound` and one mute state loaded at boot; toggling saves, updates every shown button and calls `setMuted`; `unlock` on canvas pointerup and on every button click; `play(events)` after each step; `startMusic` on a new game, `setLevel` on `levelUp`, `stopMusic` at game over and on "Menu"; `visibilitychange` calls `setVisible`
   - [x] Run `npx playwright test e2e/sound.spec.ts` and `npm run e2e -- --project mobile-chromium`, then `npm run e2e -- --project mobile-webkit` (the guard keeps WebKit without Web Audio working)
 
-- [ ] 04-06 Documentation
+- [x] 04-06 Documentation
   - Wave: 4 | Depends on: 04-05 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts (existing)
   - Reads: SPEC "Documentation", "Sound"; REQUIREMENTS "Documentation"; CONTEXT.md; README.md
   - Size: ~50 lines in 1 file
   - Adjusts: -
-  - [ ] README.md "How to play" / "Start and game over": music, sound effects and the mute button that is remembered on the device; "Tests": AV-05 checks the sound only in mobile-chromium because Playwright's WebKit on Windows has no Web Audio; "Architecture": `render/` (glow sprites, animations), `audio/` (music, effects, mute) and the `neon-pounce:settings` key
+  - [x] README.md "How to play" / "Start and game over": music, sound effects and the mute button that is remembered on the device; "Tests": AV-05 checks the sound only in mobile-chromium because Playwright's WebKit on Windows has no Web Audio; "Architecture": `render/` (glow sprites, animations), `audio/` (music, effects, mute) and the `neon-pounce:settings` key
