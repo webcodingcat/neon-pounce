@@ -104,3 +104,61 @@ vite-plugin-pwa fills `theme_color`, `background_color` and `lang` with
 defaults: set them. The built manifest has `start_url`, `scope` and `id` as
 set; with `BASE_PATH=./` paths become relative (Capacitor route works).
 Playwright 1.65.2 needs `npx playwright install chromium webkit`.
+
+## E4 Playwright can prove that pinch and double-tap zoom are prevented on the board (UI-05)
+
+- Result: refuted
+- Checked on: 2026-12-03, with @playwright/test 1.65.2, chromium-1255, webkit-2388, presets Pixel 7 and iPhone 13
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```
+node probe.mjs   # page served via page.route; 7 variants of viewport meta and touch-action
+                 # double tap (touchscreen.tap x2, 60 ms apart), CDP Input.synthesizePinchGesture,
+                 # CDP Emulation.setPageScaleFactor 2; read visualViewport.scale
+```
+
+Observed: double tap and synthesized pinch leave `visualViewport.scale` at
+1 in every variant, even without any protection, in both engines. Only
+`Emulation.setPageScaleFactor` (Chromium only) changes it: scale 2 with the
+plain meta, 1 with `maximum-scale=1, user-scalable=no` (touch-action has no
+effect on it).
+
+Consequence: UI-05 in e2e is a layout test (no scroll, board inside the
+viewport, scale 1); that zoom gestures are blocked needs a manual check on a
+real iPhone and Android phone. Protection to build: `touch-action: none` and
+`overscroll-behavior: none` on html, body and canvas, no absolutely
+positioned canvas (WebKit bug 218015), meta `maximum-scale=1,
+user-scalable=no` (honoured by Chrome Android, ignored for pinch by iOS
+Safari since iOS 10).
+
+## E5 A `100dvh` layout fills the phone screen without scrolling and Playwright can measure it
+
+- Result: confirmed (emulation only; changing browser bars and safe areas unclear)
+- Checked on: 2026-12-03, same setup as E4
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```
+node probe.mjs   # body height 100dvh, flex column, 80 px HUD, square canvas
+                 # read scrollWidth/Height vs clientWidth/Height, innerWidth/Height, canvas rect
+```
+
+Observed: Pixel 7 viewport 412 x 839, iPhone 13 390 x 664; `100dvh` equals
+innerHeight; scroll size equals client size; canvas 412 / 390 px square fully
+inside the viewport. A page with 1500 px extra content gave scrollHeight 1800
+against clientHeight 839, so the check detects overflow. Bars never change and
+`env(safe-area-inset-*)` is always 0 in emulation. Measuring `100dvh` inside
+a flex column gives a shrunk value (759); measure with an absolute probe or
+`flex: none`.
+
+Consequence: root `height: 100dvh` with safe-area padding, `html, body {
+height: 100%; overflow: hidden }`, board size from a `ResizeObserver` on the
+board container rather than `innerHeight`; e2e asserts `scrollWidth <=
+clientWidth`, `scrollHeight <= clientHeight`, `visualViewport.scale === 1`
+and the canvas rect inside `innerWidth`/`innerHeight`. Bars and notch are part
+of the manual check.
