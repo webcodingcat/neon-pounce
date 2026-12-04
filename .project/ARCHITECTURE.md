@@ -203,7 +203,10 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     `ctx.filter`); `render/palettes.ts` holds the three palettes of
     UI-SPEC.md as `PALETTES: Record<PaletteId, readonly string[]>` with
     `type PaletteId = "arcade" | "candy" | "signal"` and
-    `DEFAULT_PALETTE = "arcade"`; choosing a palette rebuilds the sprites;
+    `DEFAULT_PALETTE = "arcade"`, plus `PALETTE_IDS`, `PALETTE_NAMES` and
+    `isPaletteId`; `buildSprites(layout, dpr, palette)` takes the palette and
+    `board.ts` `setPalette(id)` selects it, its sprite cache keyed on size,
+    pixel ratio and palette;
     `render/animations.ts` `createAnimations` offers
     `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
   - `screens/`: DOM views from UI-SPEC.md (start, colours, HUD, pause, how
@@ -227,7 +230,9 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     never drives game logic. The music has two modes, menu and game
     (SPEC.md "Sound"); `Sound` gains `startMenuMusic()` and
     `setUrgent(boolean)` (less than a third of the timer left), and the pure
-    `layersFor(level)` names the game layers playing at a level.
+    `layersFor(level): MusicLayer[]` (`"hihat" | "arp2" | "pulseBass"`)
+    names the game layers playing at a level; `Music` gains `startMenu()` and
+    `setUrgent(urgent)`.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
     validates and drops what it cannot use (SAVE-04). Settings:
     `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`, `loadPalette()`,
