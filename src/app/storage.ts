@@ -75,7 +75,7 @@ export type Settings = {
 type StoredSettings = Record<string, unknown> & { format: number; muted: boolean };
 
 function isValidSettings(value: unknown): value is StoredSettings {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return record.format === SETTINGS_FORMAT && typeof record.muted === "boolean";
 }
@@ -138,7 +138,6 @@ export function saveSettings(patch: Partial<Settings>): void {
     ...stored,
     ...patch,
   };
-  settings.format = SETTINGS_FORMAT;
   if (settings.reducedEffects === null) delete settings.reducedEffects;
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
