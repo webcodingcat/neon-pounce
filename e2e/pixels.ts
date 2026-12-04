@@ -155,10 +155,10 @@ export async function boardSnapshot(
   }, rect);
 }
 
-/** A full-width row of `#board-canvas`, one device pixel high, at CSS `y` (E16 shake sample). */
+/** The left half of a row of `#board-canvas`, one device pixel high, at CSS `y` (E16 shake sample). */
 export function boardRow(page: Page, layout: Layout, y: number): Promise<Snapshot> {
   // A height below one device pixel reads exactly one row.
-  return boardSnapshot(page, { x: 0, y, width: 2 * layout.cx, height: 0.1 });
+  return boardSnapshot(page, { x: 0, y, width: layout.cx, height: 0.1 });
 }
 
 /** Pixels of two snapshots of the same rectangle whose channels differ by more than 8. */
