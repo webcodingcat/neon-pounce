@@ -27,20 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 No playback audio session
+
+- Type: change
+- Phase: feedback
+- What: Music and effects are generated with Web Audio at runtime, without audio files; the game sets no `navigator.audioSession.type`, so the iPhone silent switch mutes it like other web pages and iOS stops its audio in the background.
+- Why: With `"playback"` Safari kept the music running, slowed down, in the background on the user's iPhone even after the visibility fix; the user chose to drop the mode.
+- Cost of change: low
+- Replaces: 2026-12-03 Sound is synthesised at runtime
+
+## 2026-12-04 Bass octave jumps instead of the hi-hat
+
+- Type: change
+- Phase: feedback
+- What: Game music layers are `MusicLayer = "bassOctaves" | "arp2" | "fastArp"` (bass in octave sixteenths from level 4, second arpeggio from 7, main arpeggio in sixteenths from 10) over Am-G-F-E with E major, and the README names no bpm figures; with `Music.startMenu()` and `Music.setUrgent()`; palettes also export `PALETTE_IDS` and `PALETTE_NAMES`.
+- Why: The user disliked the ticking hi-hat from level 4 and chose bass octave jumps.
+- Cost of change: low
+- Replaces: 2026-12-04 F1 music layer names; 2026-12-04 F1 chiptune details
+
 ## 2026-12-04 F1 cleaner earns clear points only
 
 - Type: decision
 - Phase: phase F1
 - What: A cleaner on a non-empty ring scores the clear points only, without the placement points, using the multiplier before any level-up it causes.
 - Why: SPEC says an empty ring scores nothing, and a placement uses the multiplier before its level-up.
-- Cost of change: low
-
-## 2026-12-04 F1 chiptune details
-
-- Type: decision
-- Phase: phase F1
-- What: The music runs over Am-G-F-E with E major, the layer name `pulseBass` stays for the level-10 sixteenths of arpeggio and bass, and the README names no bpm figures.
-- Why: SPEC gives only chord names, a run may not rename an interface, and DOC-02 allows only tuning numbers in the README rules.
 - Cost of change: low
 
 ## 2026-12-04 F1 iPhone background music fix
@@ -99,14 +109,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase F1
 - What: The wider ring gaps, menu music, music tension, colour distinction and the How-to-play pages are checked by the user (AV-01, AV-07, AV-09, AV-11, UI-08), the rest by tests.
 - Why: No test can judge a look or a feel.
-- Cost of change: low
-
-## 2026-12-04 F1 music layer names
-
-- Type: decision
-- Phase: phase F1
-- What: Game music layers are `MusicLayer = "hihat" | "arp2" | "pulseBass"`, with `Music.startMenu()` and `Music.setUrgent()`; palettes also export `PALETTE_IDS` and `PALETTE_NAMES`.
-- Why: They name the layers of SPEC.md "Sound" and the order and names of the palettes.
 - Cost of change: low
 
 ## 2026-12-04 Three selectable colour palettes, Arcade by default
@@ -676,14 +678,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: spec
 - What: Bots as in SPEC.md "Simulation" (thinking times 600+500 ms and 900+1200 ms, error rates 2 % and 8 %, beginner takes the fullest fitting ring with probability 0.55 and ignores colour, skilled dial 0/0.25/0.5/0.75/1 with discard threshold `Math.round(5 × (1 − d))`), seeds 1–200; limits: first ring median ≤ 15 placements with 5–25 % later than 20 or never, skilled beats beginner in ≥ 90 % of seeds.
 - Why: Example values of decisions/soft-goals.md, changed where the feasibility check refuted them: a beginner spreading over all rings clears its first ring only at about placement 26 whatever the numbers, and "median ≤ 12" with "≥ 5 % later than 20" left no room; the changed bot and limit passed on four seed ranges (E1). Bots are not calibrated (IDEA.md).
-- Cost of change: low
-
-## 2026-12-03 Sound is synthesised at runtime
-
-- Type: decision
-- Phase: spec
-- What: Music and effects are generated with Web Audio at runtime, without audio files; where available `navigator.audioSession.type = "playback"` keeps the iPhone silent switch from muting the game, so the in-game mute switch is the control.
-- Why: No licence questions, nothing to precache for offline play; the silent-switch behaviour on current iOS is unverified and is checked in the phase 04 play session.
 - Cost of change: low
 
 ## 2026-12-03 Play sessions in the local network, install at release

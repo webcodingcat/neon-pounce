@@ -66,6 +66,13 @@ the wider ring gaps (a look, no test row).
 - change (2026-12-04, /wcc:report): Menu loop also on pause and game over (AV-07).
   - The user wants the menu music on the pause and game-over screens too, including "How to play" opened from pause; "Resume" and "Again" bring the game music back.
   - Changed: REQUIREMENTS.md AV-07; SPEC.md "Sound"; ARCHITECTURE.md "Browser app" ("Menu" switches to the menu loop).
+- bug (2026-12-04, /wcc:report, second check): Music still plays on in the background on the iPhone (AV-07).
+  - After F1-10 the user sent Safari to the background on the start screen and during a game; the music kept playing, much slower, until the browser was closed completely. The menu loop on all screens fits.
+  - Cause found: on iOS 17.5 and later WebKit keeps Web Audio running in the background when `navigator.audioSession.type = "playback"` (WebKit bug 261554), and the visibility-based stop does not take effect there; the slowdown comes from throttled timers.
+  - Chosen by the user: drop the playback session; the game sets no audio session type, so iOS stops the audio in the background and the silent switch mutes the game. Changed: SPEC.md "Sound"; DECISIONS "No playback audio session". Keep the visibility handling of F1-10. The user re-checks AV-07 on the iPhone.
+- change (2026-12-04, /wcc:report, second check): Bass octave jumps instead of the hi-hat from level 4 (AV-08, AV-09).
+  - The user dislikes the ticking noise hi-hat on the off-sixteenths from level 4; chosen: from level 4 the triangle bass jumps between root and octave in sixteenths, no hi-hat; from level 10 only the main arpeggio doubles.
+  - Changed: SPEC.md "Sound"; ARCHITECTURE.md `MusicLayer = "bassOctaves" | "arp2" | "fastArp"`; DECISIONS "Bass octave jumps instead of the hi-hat". The AV_08 test follows the new layer names. The user re-checks AV-09.
 
 ## Interfaces
 

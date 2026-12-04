@@ -177,9 +177,9 @@ records the result in the manual check.
   - Game loop: kick on every beat, noise snare on 2 and 4, triangle bass in
     eighths, a square arpeggio over the chord in eighths. Tension rises with
     the level: tempo from 120 bpm at level 1 to 140 bpm at level 12, and
-    layers added (from level 4 a noise hi-hat on the off-sixteenths, from
-    level 7 a second, higher square arpeggio, from level 10 the main
-    arpeggio and the bass in sixteenths). While less than a third of the
+    layers added (from level 4 the triangle bass jumps between root and
+    octave in sixteenths, from level 7 a second, higher square arpeggio,
+    from level 10 the main arpeggio in sixteenths); no hi-hat. While less than a third of the
     timer is left, a short high square tick on every sixteenth plays on top.
   - While the page is hidden no music plays and nothing is scheduled; the
     wanted loop starts again from its first bar when the page is visible
@@ -188,9 +188,10 @@ records the result in the manual check.
   single-colour ring, life lost, game over).
 - The audio context is created and resumed on the first tap, and resumed on
   every tap after the page was hidden (iOS sets it to `interrupted`).
-- Where available, `navigator.audioSession.type = "playback"`, so the
-  iPhone's silent switch does not mute the game; the in-game mute switch is
-  the control.
+- The game sets no audio session type: on the iPhone the silent switch
+  mutes the game like other web pages, and iOS stops the audio when Safari
+  goes to the background. (`"playback"` kept Web Audio running in the
+  background on iOS 17.5 and later, see WebKit bug 261554.)
 
 ## References
 

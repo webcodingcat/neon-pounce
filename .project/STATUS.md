@@ -10,7 +10,7 @@ STATUS: MANUAL_CHECK
 - Phase: all phases of milestone 1 merged, F1 included; tagged wcc-milestone-1
 - Base branch: wcc/milestone-1
 - Last done: findings from manual testing of F1 built and merged into wcc/milestone-1 (cleaner scoring, chiptune music, menu loop on pause and game over, silence in the background); all 30 end-to-end tests green.
-- Next: /wcc:report asks AV-07 and AV-09 again, then /wcc:phase sets DONE.
+- Next: /wcc:phase builds the second findings of F1 (no playback audio session, bass octave jumps instead of the hi-hat), then asks AV-07 and AV-09 again; the local tag wcc-milestone-1 moves to the end of that work.
 
 ## Open manual checks
 

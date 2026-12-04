@@ -4,6 +4,30 @@ Entries from DECISIONS.md that a later entry revoked or changed, moved here
 unchanged; the later entry names them under `Replaces:`. Newest first. No
 skill reads this file; it keeps the history for looking things up.
 
+## 2026-12-04 F1 chiptune details
+
+- Type: decision
+- Phase: phase F1
+- What: The music runs over Am-G-F-E with E major, the layer name `pulseBass` stays for the level-10 sixteenths of arpeggio and bass, and the README names no bpm figures.
+- Why: SPEC gives only chord names, a run may not rename an interface, and DOC-02 allows only tuning numbers in the README rules.
+- Cost of change: low
+
+## 2026-12-04 F1 music layer names
+
+- Type: decision
+- Phase: phase F1
+- What: Game music layers are `MusicLayer = "hihat" | "arp2" | "pulseBass"`, with `Music.startMenu()` and `Music.setUrgent()`; palettes also export `PALETTE_IDS` and `PALETTE_NAMES`.
+- Why: They name the layers of SPEC.md "Sound" and the order and names of the palettes.
+- Cost of change: low
+
+## 2026-12-03 Sound is synthesised at runtime
+
+- Type: decision
+- Phase: spec
+- What: Music and effects are generated with Web Audio at runtime, without audio files; where available `navigator.audioSession.type = "playback"` keeps the iPhone silent switch from muting the game, so the in-game mute switch is the control.
+- Why: No licence questions, nothing to precache for offline play; the silent-switch behaviour on current iOS is unverified and is checked in the phase 04 play session.
+- Cost of change: low
+
 ## 2026-12-04 Menu music and more intense game music
 
 - Type: change

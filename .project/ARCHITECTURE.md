@@ -231,7 +231,7 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     never drives game logic. The music has two modes, menu and game
     (SPEC.md "Sound"); `Sound` gains `startMenuMusic()` and
     `setUrgent(boolean)` (less than a third of the timer left), and the pure
-    `layersFor(level): MusicLayer[]` (`"hihat" | "arp2" | "pulseBass"`)
+    `layersFor(level): MusicLayer[]` (`"bassOctaves" | "arp2" | "fastArp"`)
     names the game layers playing at a level; `Music` gains `startMenu()` and
     `setUrgent(urgent)`.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
