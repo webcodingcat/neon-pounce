@@ -221,7 +221,8 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     `setLevel(level)`, `setVisible(boolean)`; it unlocks the audio context
     on the first user gesture. Hidden (`setVisible(false)`, also read live
     from `document.visibilityState`) stops the sequencer and closes the
-    context; visible (and the next tap if it does not run) creates a fresh
+    context; visible (and the next tap if it does not run and is interrupted
+    or older than about 1 s) creates a fresh
     one with the current mute setting, and the wanted loop restarts from
     bar 1. Missing or failing Web Audio (no `AudioContext`, a
     throwing constructor, a rejected `resume()`) means "no sound" and never
@@ -342,8 +343,9 @@ not expose.
 - Frame: `requestAnimationFrame` -> `step(tick, delta)` (only while
   `playing`) -> possible `timeout` events -> draw.
 - Background: `visibilitychange` hidden -> `step(pause)` -> save; visible ->
-  stays paused until the player taps "Resume"; the audio context is resumed
-  on that tap.
+  stays paused until the player taps "Resume"; the audio context closed on
+  hide is replaced by a fresh one when visible, and again on that tap if it
+  does not run.
 - Start: saved game present -> pause screen ("Resume" / "New game");
   otherwise start screen.
 

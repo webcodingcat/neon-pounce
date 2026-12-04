@@ -188,7 +188,8 @@ records the result in the manual check.
   single-colour ring, life lost, game over).
 - The audio context is created and resumed on the first tap. When the page
   is hidden the context is closed; a fresh one is created when the page is
-  visible again and on the next tap if it does not run, keeping the mute
+  visible again and on the next tap if it does not run and is interrupted
+  or older than about a second, keeping the mute
   setting (iOS leaves an interrupted context silent for good).
 - The game sets no audio session type: on the iPhone the silent switch
   mutes the game like other web pages, and iOS stops the audio when Safari

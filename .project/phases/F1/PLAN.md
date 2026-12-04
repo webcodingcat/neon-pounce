@@ -315,3 +315,4 @@ Plans for the finding of the third check:
 - Manual checks in CHECKS.md: AV-11, AV-01 (re-check), AV-07, AV-09, UI-08.
 - Findings from manual testing (F1-08 to F1-11): `npm run e2e` (all, milestone close) at 3b98a97: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
 - Second findings (F1-12 to F1-14): `npm run e2e` (all, milestone close) at 01fd912: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
+- Third finding (F1-15): `npm run e2e` (all, milestone close) at 93ac19a: 30 passed; unit 227 passed, lint and typecheck green; verifier: one documentation blocker (README "Architecture" still said the context is suspended) fixed, ARCHITECTURE "Flows / Background" and the young-context exception written into ARCHITECTURE, SPEC and DECISIONS. AV-07 and AV-09 are asked again.

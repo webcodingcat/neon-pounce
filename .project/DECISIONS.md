@@ -31,7 +31,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: feedback
-- What: When the page is hidden the game closes its audio context, and on return (and on the next tap if needed) it creates a fresh one with the current mute setting instead of resuming the old one.
+- What: When the page is hidden the game closes its audio context, and on return (and on the next tap if needed) it creates a fresh one with the current mute setting instead of resuming the old one; a suspended context younger than about 1 s only gets `resume()` again, so the two `unlock()` calls of one tap keep it.
 - Why: On the user's iPhone the interrupted context never resumed after Safari came back from the background, so the game stayed silent until a reload.
 - Cost of change: low
 
