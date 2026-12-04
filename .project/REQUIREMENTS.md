@@ -70,7 +70,7 @@ from there, so tuning never breaks a test.
 
 - SIM-01 `npm run sim` plays the bots against the headless rules on fixed seeds and writes the report to `sim/report.md`. (scope) [unit]
 - SIM-02 Check goal 1: the median number of placements of the skilled bot at the middle dial setting lies between 150 and 300. (1) [unit]
-- SIM-03 Check goal 2: the beginner bot reaches at least level 4 in the median. (2) [unit]
+- SIM-03 Check goal 2: the beginner bot reaches at least level 7 in the median. (2) [unit]
 - SIM-04 Check goal 3: the beginner bot clears its first ring within 15 placements in the median, and 5 to 25 % of its games clear the first ring later than placement 20 or never. (3) [unit]
 - SIM-05 Check goal 4a: of the five dial settings 0, 0.25, 0.5, 0.75 and 1, the best median score lies at 0.25, 0.5 or 0.75. (4) [unit]
 - SIM-06 Check goal 5: on the same seed the skilled bot scores more than the beginner bot in at least 90 % of seeds. (5) [unit]
@@ -202,7 +202,7 @@ until a milestone takes it in.
 | GEN-04 | 01 | yes |
 | SIM-01 | 01 | yes |
 | SIM-02 | 03 | yes |
-| SIM-03 | 03 | yes |
+| SIM-03 | 03, 06 | |
 | SIM-04 | 03 | yes |
 | SIM-05 | 03 | yes |
 | SIM-06 | 03 | yes |

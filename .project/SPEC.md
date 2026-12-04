@@ -118,7 +118,7 @@ calibrated against real players.
   means dial 0.5.
 - Thinking time per piece, drawn from the bot's own sfc32 (seeded with
   `seed ^ 0x9e3779b9`): skilled 600 ms + exponential with mean 500 ms;
-  beginner 900 ms + exponential with mean 1200 ms. A thinking time at or
+  beginner 900 ms + exponential with mean 700 ms (E14). A thinking time at or
   above the remaining timer is a timeout. After a mis-tap the bot draws a new
   thinking time and halves it. The first piece (no timer) is thought about
   the same way. This one bot RNG supplies thinking times, decisions and

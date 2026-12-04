@@ -22,7 +22,7 @@ reflexes, and that runs without account, server or tracking.
 
 1. Skilled players reach a median of 150 to 300 moves per game (only
    placements count).
-2. Beginners reach at least level 4 in the median of their games.
+2. Beginners reach at least level 7 in the median of their games.
 3. The first ring succeeds early without being guaranteed.
 4. No play style dominates: single-colour pays off neither never nor always;
    the discard stock is neither always empty nor always full.
@@ -178,7 +178,7 @@ The first version is done when all of these hold:
    parameters (thinking time, error rate) fixed in the spec; they are not
    calibrated against real games.
    - Goal 1: a median of 150 to 300 placements per game for the skilled bot.
-   - Goal 2: at least level 4 in the median for the beginner bot.
+   - Goal 2: at least level 7 in the median for the beginner bot.
    - Goal 3: the beginner bot clears its first ring early in most games, but
      not in every game.
    - Goal 4: the skilled bot has one dial, the sorting inclination, from

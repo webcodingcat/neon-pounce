@@ -339,3 +339,45 @@ Sources:
 - https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate
 - https://caniuse.com/vibration
 - https://caniuse.com/prefers-reduced-motion
+
+## E13 Balance with the phase 06 level table and the old beginner bot (phase 06)
+
+- Result: refuted. With L1 0/4.5 s, L2 8/4.3 s, L3 18/4.1 s, L4 40/4.0 s (rows 5-12 unchanged) and the beginner bot of milestone 1 (900 ms + exponential mean 1200 ms), SIM-03 fails on seeds 1-200, 201-400, 401-600 and 601-800: median beginner level 3, 79-99 of 200 reach level 4; the beginner's median game drops from 53 to 34 placements. The skilled bots barely change (SIM-02 224 at dial 0.5).
+- Checked on: 2026-12-04, Node 26.13.0, a scratch copy of `sim/` with the level rows overridden.
+- By: experiment
+- Status: valid
+
+Moving level 4 to placement 30 would pass (131-136 of 200 reach level 4), but the user raised goal 2 to level 7 and made the beginner bot faster instead (E14). The SIM-04 first-clear median sits at 15 on seeds 1-200 with L1 4.5 s / L2 4.3 s; L2 at 4.4 s would give 14.5.
+
+## E14 Beginner bot reaching level 7 (phase 06)
+
+- Result: confirmed. With the phase 06 level table (L7 from placement 95) only the exponential mean of the beginner's thinking time changes: 900 ms + exponential mean 700 ms; error rate 0.08 and fill probability 0.55 stay. SIM-03 with limit "median level at least 7" and SIM-02, SIM-04, SIM-05, SIM-06 pass on all four seed ranges.
+- Checked on: 2026-12-04, Node 26.13.0, the repo's `sim/play.ts` `playGame`, `sim/bots.ts` `skilledBot`, `sim/checks.ts` `evaluateChecks`, a parametrised copy of the beginner bot.
+- By: experiment
+- Status: valid
+
+Numbers (seeds 1-200 / 201-400 / 401-600 / 601-800):
+- 900+1200 ms: median 35 placements, level 3, 0/200 reach level 7.
+- 900+800: median level 7, 107-112/200 reach level 7 (too thin).
+- 900+700 (chosen): median 120-124.5 placements, score 6163-6580, level 8 (7.5 on 601-800), 155-169/200 reach level 7, first clear median 13-14 with 7-12.5 % late, SIM-06 199-200/200.
+- 900+600: level 9, 187-196/200, SIM-06 197-199/200.
+- Means of 1.1 s and below fail SIM-06 (137-157/200).
+
+Expected `npm run sim` output with the chosen bot:
+
+```text
+beginner: 200 games, placements median 121 (min 44, max 184)
+skilled: 200 games, placements median 230 (min 106, max 337)
+skilled: 200 games, placements median 223.5 (min 120, max 322)
+skilled: 200 games, placements median 224 (min 120, max 327)
+skilled: 200 games, placements median 214.5 (min 67, max 308)
+skilled: 200 games, placements median 186 (min 81, max 325)
+SIM-02: pass (median placements 224 (skilled, dial 0.5), limit 150 to 300)
+SIM-03: pass (median level 8 (beginner), limit at least 7)
+SIM-04: pass (median first clear 14, 12.5 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
+SIM-05: pass (best median score 17855.5 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
+SIM-06: pass (skilled (dial 0.5) wins 200 of 200 seeds (100.0 %), limit at least 90.0 %)
+Report written to sim/report.md
+```
+
+Pitfalls: the exponential tail decides, not the base or the error rate (700+exp(900) reaches only median level 6 at the same mean of 1.6 s; at L7's 3.3 s timer mean 1200 times out 13.5 % of pieces, mean 700 only 3.2 %). Error rate and fill probability alone cannot reach level 7; fill >= 0.85 breaks SIM-04. The beginner constants and the SIM-03 limit are module constants in `sim/bots.ts` and `sim/checks.ts`.
