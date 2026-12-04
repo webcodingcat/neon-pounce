@@ -156,14 +156,14 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
   - [x] Add `src/app/render/pictures.ts`: the eight still pictures drawn synchronously with the board's sprites in the chosen palette (the flight as a faint trail); styles in `src/app/style.css`.
   - [x] Adjust DOC_04 and UI_03 as listed under Adjusts.
 
-- [ ] F1-06 App wiring: palette, Colours, Menu on pause, music modes
+- [x] F1-06 App wiring: palette, Colours, Menu on pause, music modes
   - Wave: 4 | Depends on: F1-02, F1-03, F1-04, F1-05 | Review: alone
   - Requirements: UI-06, AV-07, AV-08, AV-10 | Tests: e2e/pause.spec.ts, e2e/colours.spec.ts, e2e/howtoplay.spec.ts
   - Reads: UI-SPEC.md "Views"; SPEC.md "Sound"; ARCHITECTURE.md "Browser app", "Flows", "Save format"; DECISIONS "Menu button on the pause screen discards the game", "One mute button and audio unlock", "Extra save points and paused frame loop"; F1 CONTEXT.md
   - Size: ~130 lines in 2 files
   - Adjusts: -
-  - [ ] Add "Menu" to `src/app/screens/pause.ts` (`onMenu`); in `src/app/main.ts` it stops the music, calls `clearSave()`, leaves the best score alone and shows the start screen.
-  - [ ] In `src/app/main.ts`: load the palette at boot and pass it to board, "How to play" and "Colours"; choosing saves it and calls `setPalette`; menu loop on start, Colours and How to play from the start screen, game loop on play, `setUrgent` from the frame loop when the timer is below a third of the level's full time; one document `pointerup` listener unlocks the audio instead of the click and canvas listeners.
+  - [x] Add "Menu" to `src/app/screens/pause.ts` (`onMenu`); in `src/app/main.ts` it stops the music, calls `clearSave()`, leaves the best score alone and shows the start screen.
+  - [x] In `src/app/main.ts`: load the palette at boot and pass it to board, "How to play" and "Colours"; choosing saves it and calls `setPalette`; menu loop on start, Colours and How to play from the start screen, game loop on play, `setUrgent` from the frame loop when the timer is below a third of the level's full time; one document `pointerup` listener unlocks the audio instead of the click and canvas listeners.
 
 - [ ] F1-07 Documentation
   - Wave: 5 | Depends on: F1-06 | Review: alone
