@@ -88,7 +88,11 @@ export function pauseButton(onPause: () => void): HTMLButtonElement {
 }
 
 /** UI-SPEC "Switch": a 48 px row, label left, `<button role="switch" aria-checked>` named by `label`. */
-export function toggle(text: string, on: boolean, onChange: (on: boolean) => void): HTMLButtonElement {
+export function toggle(
+  text: string,
+  on: boolean,
+  onChange: (on: boolean) => void,
+): HTMLButtonElement {
   const node = el("button", "switch");
   node.type = "button";
   node.setAttribute("role", "switch");
