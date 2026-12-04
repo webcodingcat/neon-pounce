@@ -19,9 +19,7 @@ Done: phases 01–05, F1; tag wcc-milestone-1; version v1.0.0
 
 ## Milestone 2: polish and balance (v1.1.0)
 
-- [x] 06 Faster start (LVL-02, LVL-03, SIM-03) → phases/06/
-- [x] 07 Settings view (AV-10, AV-12, AV-13) → phases/07/
-- [x] 08 Effects and vibration (AV-06, AV-14, AV-15) → phases/08/
+Done: phases 06–08; tag wcc-milestone-2; version v1.1.0
 
 ## Later
 

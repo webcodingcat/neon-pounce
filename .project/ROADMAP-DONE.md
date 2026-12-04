@@ -6,6 +6,10 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 2
 
+- [x] 06 Faster start (LVL-02, LVL-03, SIM-03) → wcc-milestone-2
+- [x] 07 Settings view (AV-10, AV-12, AV-13) → wcc-milestone-2
+- [x] 08 Effects and vibration (AV-06, AV-14, AV-15) → wcc-milestone-2
+
 - [ ] 08 Effects and vibration: "Reduced effects" (following the device
       until set), vibration on mis-tap, lost life and cleared ring, and the
       bigger clear burst, score pop-up and board shake.
