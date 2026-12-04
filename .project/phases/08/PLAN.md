@@ -150,7 +150,7 @@ export function showSettings(
     animations and timer arc alike. Run `npm run typecheck`,
     `npx vitest run src/app/render` and `npm run e2e -- -g "UI_01|UI_02|AV_10"`.
 
-- [ ] 08-04 Settings switches and wiring
+- [x] 08-04 Settings switches and wiring
   - Wave: 3 | Depends on: 08-01, 08-02, 08-03 | Review: alone
   - Requirements: AV-06, AV-14 | Tests: e2e/settings.spec.ts, e2e/effects.spec.ts, src/app/screens/settings.test.ts, src/app/storage.test.ts
   - Reads: REQUIREMENTS AV-06, AV-12, AV-14; SPEC "Settings and effects";
@@ -160,12 +160,12 @@ export function showSettings(
     state"; EXPERIMENTS E12, E16; phases/08/CONTEXT.md
   - Size: ~120 lines in 2 files
   - Adjusts: -
-  - [ ] In `src/app/screens/settings.ts` add `switchLabels` and the switches
+  - [x] In `src/app/screens/settings.ts` add `switchLabels` and the switches
     "Reduced effects" and "Vibration" after "Sound effects" (Vibration only
     when `canVibrate`), the two new actions and the appended `canVibrate`;
     the palette previews draw without glow when `settings.reducedEffects`
     is true.
-  - [ ] In `src/app/main.ts`: at boot set the live
+  - [x] In `src/app/main.ts`: at boot set the live
     `settings.reducedEffects` to `stored ?? matchMedia("(prefers-reduced-motion:
     reduce)").matches` without saving; apply it through `setReducedEffects`
     and `anims.setReduced`; create `createHaptics(settings.vibration)` and

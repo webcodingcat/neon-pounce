@@ -412,7 +412,7 @@ Observed:
 
 - Glow: a 1x1 sample at 0.55 x `0.9·centreRadius` and ±32° from the centre wedge's bisector reads deviation 62–72 with glow and 0 without; ±40° is too weak, and outside the wedge's arc the timer arc and outline interfere.
 - Flight: the tap's own redraw shows p = 0; the first frame after it (+50 ms, p = 50/`PLACE_MS` = 0.42) shows the piece at the eased anchor plus 0.55 x `ringRadius` along `slotAngle(P)` in its exact colour; reduced, the settled board (background where the slot points away from the centre, i.e. P = R or R+1 mod 6).
-- Shake: in the frame of the lost life a full-width row through ring 4 differs from the settled row in 100–150 pixels (with offset largest at p = 0), and in 0 reduced.
+- Shake: in the frame of the lost life the left half of a row at `ring4.y − 0.3·ringRadius` (clear of the timer arc) differs from the settled row in 100–150 pixels (with offset largest at p = 0), and in 0 reduced.
 - Pop-up: an 80x30 CSS px box around the rising "+points" text differs from the settled board in 1,188–3,288 of 9,600 pixels between 350 and 600 ms; 0 reduced. Near-white counting fails after 150 ms (fade).
 - Cost: building a text sprite 0.05–0.16 ms; per frame a text sprite 0.01–0.7 ms (slowest in WebKit), layered strokes 0.03–0.10 ms; whole board frame 1.3–2.8 ms.
 
