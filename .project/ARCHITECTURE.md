@@ -265,7 +265,7 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     and `mountHud`, which each take it; `pauseButton(onPause)`, a button
     labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
     onHowToPlay, onSettings)`, `mountHud(root, mute, onPause)`; `toggle(label,
-    on, onChange): { node, set }` is the switch building block.
+    on, onChange): HTMLButtonElement` is the switch building block.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
     sentence) and `showHowToPlay(root, onBack, palette)`, which draws each

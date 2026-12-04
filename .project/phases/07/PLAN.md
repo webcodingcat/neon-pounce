@@ -99,7 +99,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     music bus as the first node connected to the master and the per-voice
     effect envelopes connected straight to the master (E15).
 
-- [ ] 07-03 Settings view and wiring
+- [x] 07-03 Settings view and wiring
   - Wave: 2 | Depends on: 07-01, 07-02 | Review: alone
   - Requirements: AV-10, AV-12, AV-13 | Tests: e2e/settings.spec.ts, e2e/sound.spec.ts
   - Reads: REQUIREMENTS AV-10, AV-12, AV-13; UI-SPEC "Building blocks"
@@ -110,7 +110,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
   - Size: ~260 lines in 7 files
   - Adjusts: e2e/colours.spec.ts (removed; its AV_10 test moves to
     e2e/settings.spec.ts, written by the test writer)
-  - [ ] Add `toggle` to `src/app/screens/dom.ts`. Create
+  - [x] Add `toggle` to `src/app/screens/dom.ts`. Create
     `src/app/screens/settings.ts` from `screens/colours.ts`: title
     "Settings", the small heading "Colours" with the palette buttons and
     their previews, the switches "Music" and "Sound effects", and "Back".
@@ -118,7 +118,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     `screens/colours.ts`. Style the switch and the heading in
     `src/app/style.css`, renaming the `colours-list` class if it no longer
     fits.
-  - [ ] Replace "Colours" with "Settings" in `src/app/screens/start.ts`
+  - [x] Replace "Colours" with "Settings" in `src/app/screens/start.ts`
     (`onSettings`). Add "Settings" to `src/app/screens/pause.ts` between
     "How to play" and "New game". In `src/app/main.ts`, load the settings
     once at boot through `loadSettings` and pass `music` and `effects` to
