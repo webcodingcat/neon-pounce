@@ -47,8 +47,14 @@ sessions feel right. Times in ms in code.
 - Mis-tap penalties on one piece: 500, 1000, 2000, then 4000 ms for every
   further one.
 - Input grace after a spawn: 100 ms.
-- Gesture: movement below 30 CSS px between pointer down and up is a tap,
-  otherwise a swipe in any direction. The centre disc ignores taps.
+- Gesture: a movement between pointer down and up is a swipe, in any
+  direction, only when it is at least 30 CSS px long, does not end on the
+  ring it started on (by the tap rule below), and averages at least
+  0.3 CSS px per ms from down to up; everything else is a tap, decided for
+  the ring under the touch-down point. A tap counts for a ring inside its
+  circle or within 10 CSS px of its edge (the ring with the nearer centre
+  where two overlap); taps anywhere else, the centre disc included, are
+  ignored, with no penalty.
 - Levels rise by placements (taps that landed a piece, cleaner included).
   The level multiplier replaces "level" in the score formulas of IDEA.md.
 
@@ -72,14 +78,18 @@ sessions feel right. Times in ms in code.
   `100 × multiplier × (3 if single-colour else 1) × combo`, combo being the
   count including this clear (1..6). Points are rounded to whole numbers.
   A joker placement scores like a placement.
-- Combo: +1 per placement that clears a ring (max 6); reset to 0 by a
-  placement that clears nothing, a give-up and a timeout; unchanged by
-  discards, mis-taps and cleaner use.
+- Combo: +1 per placement that clears a ring, a cleaner on a non-empty
+  ring included (max 6); reset to 0 by a placement that clears nothing, a
+  give-up and a timeout; unchanged by discards, mis-taps and a cleaner on
+  an empty ring.
 - Single-colour: all non-joker segments of the ring have one colour (a ring
   of jokers only counts as single-colour).
 - Cleaner: empties the tapped ring (also an empty one); counts as a
-  placement; no points, no discard, combo unchanged, not counted as
-  single-colour ring.
+  placement. A ring with at least one segment counts as cleared by that
+  placement: combo +1 and `100 × multiplier × (3 if single-colour) ×
+  combo`, where single-colour (with its returned discard and its count for
+  the game-over view) needs a full ring, as for a placement. An empty ring
+  scores nothing and leaves the combo unchanged.
 - Joker: fills the first free slot of the tapped ring, starting at position 0
   (1 o'clock) and going clockwise.
 - Timeouts, give-ups and timer: a bonus piece has the timer like any piece; a
@@ -158,15 +168,36 @@ records the result in the manual check.
 
 ## Sound
 
-- Music: a looping synthwave pattern (bass, arpeggio, pad, drums) generated
-  by a small Web Audio sequencer; tempo may rise with the level.
+- Music: two loops from a small Web Audio sequencer, both in a
+  chiptune-arcade style (square-wave arpeggios, triangle bass, noise
+  percussion; no pads, no sawtooth chords), in A minor over the
+  progression Am-G-F-E.
+  - Menu loop: calm (about 90 bpm, a slow square arpeggio in eighths and a
+    triangle bass on the beat, no percussion). It plays from the first tap
+    on the start, colours, how-to-play, pause and game-over screens; it
+    gives way to the game loop while a game runs and returns when one of
+    those screens shows.
+  - Game loop: kick on every beat, noise snare on 2 and 4, triangle bass in
+    eighths, a square arpeggio over the chord in eighths. Tension rises with
+    the level: tempo from 120 bpm at level 1 to 140 bpm at level 12, and
+    layers added (from level 4 the triangle bass jumps between root and
+    octave in sixteenths, from level 7 a second, higher square arpeggio,
+    from level 10 the main arpeggio in sixteenths); no hi-hat. While less than a third of the
+    timer is left, a short high square tick on every sixteenth plays on top.
+  - While the page is hidden no music plays and nothing is scheduled; the
+    wanted loop starts again from its first bar when the page is visible
+    and the context runs.
 - Effects: synthesised per event (placement, mis-tap, discard, ring clear,
   single-colour ring, life lost, game over).
-- The audio context is created and resumed on the first tap, and resumed on
-  every tap after the page was hidden (iOS sets it to `interrupted`).
-- Where available, `navigator.audioSession.type = "playback"`, so the
-  iPhone's silent switch does not mute the game; the in-game mute switch is
-  the control.
+- The audio context is created and resumed on the first tap. When the page
+  is hidden the context is closed; a fresh one is created when the page is
+  visible again and on the next tap if it does not run and is interrupted
+  or older than about a second, keeping the mute
+  setting (iOS leaves an interrupted context silent for good).
+- The game sets no audio session type: on the iPhone the silent switch
+  mutes the game like other web pages, and iOS stops the audio when Safari
+  goes to the background. (`"playback"` kept Web Audio running in the
+  background on iOS 17.5 and later, see WebKit bug 261554.)
 
 ## References
 
@@ -185,7 +216,7 @@ touches here instead of relying on memory.
 What the user has to provide before the implementation runs. Values never
 appear here, only names.
 
-- GitHub: login of `gh` (account `SaijSaij`, scopes `repo` and
+- GitHub: login of `gh` (account `SaijSaij`, admin of the organisation `webcodingcat`, scopes `repo` and
   `workflow`), for creating the repository, pushing and the CI; GitHub
   Pages uses the workflow's own `GITHUB_TOKEN`, no secret of ours.
 
@@ -201,7 +232,7 @@ appear here, only names.
 
 ## Repository
 
-- Host: https://github.com/SaijSaij/neon-pounce, public
+- Host: https://github.com/webcodingcat/neon-pounce, public
 - Tool: `gh` logged in with the scopes repo and workflow
 - Licence: MIT
 - CI: `.github/workflows/ci.yml`, on pushes to `main` and
@@ -216,7 +247,7 @@ appear here, only names.
 
 - Version tag: `vX.Y.Z`; next version: `v1.0.0` for milestone 1, then a
   minor per milestone, the user confirms.
-- Remote: `origin`, https://github.com/SaijSaij/neon-pounce
+- Remote: `origin`, https://github.com/webcodingcat/neon-pounce
 - Tools: `gh` logged in with the scopes repo and workflow
 - Before the tag: CI green on the merge commit of `main`:
   `gh run list --branch main --workflow ci.yml --limit 1`
@@ -225,7 +256,7 @@ appear here, only names.
 - Notes: from the message of the annotated tag, `gh release create <tag>
   --notes-from-tag`.
 - Done when: `gh run list --branch main --workflow pages.yml --limit 1`
-  shows success, https://saijsaij.github.io/neon-pounce/version.json shows
+  shows success, https://webcodingcat.github.io/neon-pounce/version.json shows
   the tag's version, and the user has played a complete game with sound on
   their phone through that URL, up to game over and "Again", also offline
   (success criterion 1 of IDEA.md), and the game, added to the home screen,

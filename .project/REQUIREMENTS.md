@@ -26,9 +26,9 @@ from there, so tuning never breaks a test.
 - MOVE-07 The first segment of a game has no timer; every later one starts with the full timer of the current level. (3) [unit]
 - MOVE-08 After a placement, discard or timeout the next segment appears at once, and taps and swipes in its first 100 ms are ignored. (scope) [unit]
 - MOVE-09 A ring whose six slots are full clears in the same move. (scope) [unit]
-- MOVE-10 A point anywhere in a ring's 60° sector outside the centre disc counts as a tap on that ring. (scope) [unit]
+- MOVE-10 A point inside a ring's circle or within 10 CSS px of its edge counts as a tap on that ring (the nearer ring where two overlap); any other point, the centre disc included, is ignored. (scope) [unit]
 - MOVE-11 In the browser a tap on a ring places the segment there and a swipe discards it, with touch on a phone and with mouse click and drag on a desktop. (scope) [e2e]
-- MOVE-12 A pointer movement shorter than 30 px counts as a tap, a longer one as a swipe, in any direction. (scope) [unit]
+- MOVE-12 A pointer movement counts as a swipe, in any direction, only when it is at least 30 px long, does not end on the ring it started on, and averages at least 0.3 px per ms; every other movement counts as a tap. (scope) [unit]
 
 ### Rules (`RULE`)
 
@@ -49,7 +49,7 @@ from there, so tuning never breaks a test.
 
 - SCORE-01 A placement scores 10 × the level multiplier. (scope) [unit]
 - SCORE-02 A cleared ring adds 100 × level multiplier × 3 if single-colour × combo. (4) [unit]
-- SCORE-03 A ring emptied by the cleaner scores nothing, returns no discard and leaves the combo unchanged. (5) [unit]
+- SCORE-03 A ring emptied by the cleaner scores and counts like a ring cleared by a placement (combo +1, points by SCORE-02, single-colour bonus and returned discard only for a full ring); an empty ring scores nothing and leaves the combo unchanged. (5) [unit]
 - SCORE-04 The best score stays on the device across games and reloads. (scope) [e2e]
 
 ### Bonus segments (`BONUS`)
@@ -85,14 +85,22 @@ from there, so tuning never breaks a test.
 - UI-03 "How to play" is reachable from the start screen and from the pause screen, is in English and opens with the position sentence. (6) [e2e]
 - UI-04 A test person who has not seen the game reads the position sentence and plays without reading the position as a direction. (6) [manual]
 - UI-05 The game fills a phone screen in portrait without scrolling or zooming. (scope) [e2e]
+- UI-06 "Menu" on the pause screen ends the game without a game-over view and without changing the best score, removes the saved game and shows the start screen. (scope) [e2e]
+- UI-07 "How to play" is a sequence of pages, each with a picture in the game look, that covers placing, mis-taps, discarding, clearing with single-colour and combo, the joker and the cleaner; "Next" and "Back" move between the pages. (6) [e2e]
+- UI-08 The user finds the "How to play" pages clear, the pictures of joker and cleaner included. (6) [manual]
 
 ### Look and sound (`AV`)
 
 - AV-01 Board, segments, timer arc, flight into the slot and ring clearing have the neon-glow look of UI-SPEC.md. (scope) [manual]
 - AV-02 The game runs smoothly on the user's phone, also in level 12. (scope) [manual]
-- AV-03 Synthwave music plays during a game and continues after the app returns from the background. (scope) [manual]
+- AV-03 Music plays during a game and continues after the app returns from the background. (scope) [manual]
 - AV-04 Placement, mis-tap, discard, ring clear, single-colour ring, life lost and game over each have their own sound effect. (scope) [manual]
 - AV-05 A mute switch silences music and effects at once and is remembered across reloads. (scope) [e2e]
+- AV-07 From the first tap a calm menu loop plays on the start, pause and game-over screens and their views, gives way to the game music while a game runs, and falls silent while the page is in the background. (scope) [manual]
+- AV-08 The game music rises in tempo from 120 bpm at level 1 to 140 bpm at level 12 and adds layers as the level rises. (scope) [unit]
+- AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short. (scope) [manual]
+- AV-10 The "Colours" view on the start screen offers the palettes Arcade, Candy and Signal; the chosen one colours all segments at once and is remembered across reloads; Arcade is the default. (scope) [e2e]
+- AV-11 In each of the three palettes the user tells all six colours apart at a glance on the phone. (scope) [manual]
 
 ### Pause and saving (`SAVE`)
 
@@ -138,7 +146,7 @@ until a milestone takes it in.
 | Points or bonuses for fast placement | Non-goal "Speed is never rewarded" |
 | Landscape or desktop layout, keyboard or gamepad input | Non-goal: portrait, tap and swipe only |
 | Ads, purchases, multiplayer | Non-goal (assumption) |
-| Further languages, colour-blind mode, vibration, daily challenge, achievements, statistics, colour themes | "Possible later" in IDEA.md; the architecture keeps them open |
+| Further languages, colour-blind mode, vibration, daily challenge, achievements, statistics, colour themes beyond the three palettes | "Possible later" in IDEA.md; the architecture keeps them open |
 | Automatic parameter search | Rejected in decisions/simulation-role.md |
 | Bots calibrated against real games | decisions: bots use assumed parameters |
 
@@ -146,66 +154,74 @@ until a milestone takes it in.
 
 | Requirement | Phase | Done |
 |-------------|-------|------|
-| MOVE-01 | 01 | |
-| MOVE-02 | 01 | |
-| MOVE-03 | 02 | |
-| MOVE-04 | 02 | |
-| MOVE-05 | 02 | |
-| MOVE-06 | 02 | |
-| MOVE-07 | 02 | |
-| MOVE-08 | 02 | |
-| MOVE-09 | 01 | |
-| MOVE-10 | 01 | |
-| MOVE-11 | 02 | |
-| MOVE-12 | 02 | |
-| RULE-01 | 02 | |
-| RULE-02 | 02 | |
-| RULE-03 | 02 | |
-| RULE-04 | 02 | |
-| RULE-05 | 02 | |
-| RULE-06 | 02 | |
-| RULE-07 | 02 | |
-| LVL-01 | 02 | |
-| LVL-02 | 02 | |
-| SCORE-01 | 02 | |
-| SCORE-02 | 02 | |
-| SCORE-03 | 03 | |
-| SCORE-04 | 02 | |
-| BONUS-01 | 03 | |
-| BONUS-02 | 03 | |
-| BONUS-03 | 03 | |
-| BONUS-04 | 03 | |
-| GEN-01 | 03 | |
-| GEN-02 | 03 | |
-| GEN-03 | 03 | |
-| GEN-04 | 01 | |
-| SIM-01 | 01 | |
-| SIM-02 | 03 | |
-| SIM-03 | 03 | |
-| SIM-04 | 03 | |
-| SIM-05 | 03 | |
-| SIM-06 | 03 | |
-| SIM-07 | 03 | |
-| SIM-08 | 03 | |
-| SIM-09 | 01 | |
-| UI-01 | 02 | |
-| UI-02 | 02 | |
-| UI-03 | 05 | |
-| UI-04 | 05 | |
-| UI-05 | 01 | |
-| AV-01 | 04 | |
-| AV-02 | 04 | |
-| AV-03 | 04 | |
-| AV-04 | 04 | |
-| AV-05 | 04 | |
-| SAVE-01 | 05 | |
-| SAVE-02 | 05 | |
-| SAVE-03 | 05 | |
-| SAVE-04 | 05 | |
-| PWA-01 | 05 | |
-| PWA-02 | 01 | |
-| PLAY-01 | 01 | |
-| PLAY-02 | 02 | |
+| MOVE-01 | 01 | yes |
+| MOVE-02 | 01 | yes |
+| MOVE-03 | 02 | yes |
+| MOVE-04 | 02 | yes |
+| MOVE-05 | 02 | yes |
+| MOVE-06 | 02 | yes |
+| MOVE-07 | 02 | yes |
+| MOVE-08 | 02 | yes |
+| MOVE-09 | 01 | yes |
+| MOVE-10 | 01 | yes |
+| MOVE-11 | 02 | yes |
+| MOVE-12 | 02, F1 | yes |
+| RULE-01 | 02 | yes |
+| RULE-02 | 02 | yes |
+| RULE-03 | 02 | yes |
+| RULE-04 | 02 | yes |
+| RULE-05 | 02 | yes |
+| RULE-06 | 02 | yes |
+| RULE-07 | 02 | yes |
+| LVL-01 | 02 | yes |
+| LVL-02 | 02 | yes |
+| SCORE-01 | 02 | yes |
+| SCORE-02 | 02 | yes |
+| SCORE-03 | F1 | yes |
+| SCORE-04 | 02 | yes |
+| BONUS-01 | 03 | yes |
+| BONUS-02 | 03 | yes |
+| BONUS-03 | 03 | yes |
+| BONUS-04 | 03 | yes |
+| GEN-01 | 03 | yes |
+| GEN-02 | 03 | yes |
+| GEN-03 | 03 | yes |
+| GEN-04 | 01 | yes |
+| SIM-01 | 01 | yes |
+| SIM-02 | 03 | yes |
+| SIM-03 | 03 | yes |
+| SIM-04 | 03 | yes |
+| SIM-05 | 03 | yes |
+| SIM-06 | 03 | yes |
+| SIM-07 | 03 | yes |
+| SIM-08 | 03 | yes |
+| SIM-09 | 01 | yes |
+| UI-01 | 02 | yes |
+| UI-02 | 02 | yes |
+| UI-03 | 05 | yes |
+| UI-04 | 05 | yes |
+| UI-05 | 01 | yes |
+| UI-06 | F1 | yes |
+| UI-07 | F1 | yes |
+| UI-08 | F1 | yes |
+| AV-01 | 04 | yes |
+| AV-02 | 04 | yes |
+| AV-03 | 04 | yes |
+| AV-04 | 04 | yes |
+| AV-05 | 04 | yes |
+| AV-07 | F1 | yes |
+| AV-08 | F1 | yes |
+| AV-09 | F1 | yes |
+| AV-10 | F1 | yes |
+| AV-11 | F1 | yes |
+| SAVE-01 | 05 | yes |
+| SAVE-02 | 05 | yes |
+| SAVE-03 | 05 | yes |
+| SAVE-04 | 05 | yes |
+| PWA-01 | 05 | yes |
+| PWA-02 | 01 | yes |
+| PLAY-01 | 01 | yes |
+| PLAY-02 | 02 | yes |
 | DOC-01 | all | |
 | DOC-02 | all | |
 | DOC-03 | all | |

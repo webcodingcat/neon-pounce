@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.36.0
+wcc version: 0.37.3
 
 These rules come from the wcc plugin; `/wcc:upgrade` updates them.
 
@@ -28,7 +28,9 @@ These rules come from the wcc plugin; `/wcc:upgrade` updates them.
   technical term the first time; use code names, file paths and commands
   only where the user acts on them.
 - Choices only a developer would weigh (internal structure, interfaces
-  between components, storage layout) follow in a short block of their
+  between components, storage layout) are left out of the list and
+  recorded where the list is recorded. Only if `.project/OPTIONS.md` says
+  `Hide technical choices: no` do they follow in a short block of their
   own, marked as technical and safe to skip.
 
 ## During a phase
@@ -117,4 +119,20 @@ conversation, ask when something is unclear.
 
 ## Build and test commands
 
-<filled in by /wcc:prepare>
+- Install: `npm ci` (first time on a machine also
+  `npx playwright install chromium webkit`).
+- Lint: `npm run lint` (Biome); one directory: `npx biome check src/core`.
+  Fix formatting: `npm run format`.
+- Type check: `npm run typecheck` (whole project only; it is fast).
+- Unit tests and simulation checks (fast): `npm test`; one directory or file:
+  `npx vitest run src/core` or `npx vitest run sim/checks.test.ts`; by name:
+  `npx vitest run -t "<pattern>"`.
+- Build: `npm run build` (writes `dist/`, including `version.json`).
+- End-to-end tests (slow, they build the app and serve it with
+  `vite preview` on port 4173, then drive Chromium and WebKit):
+  `npm run e2e`. The list reporter logs each test as it starts and ends;
+  each test is limited to 30 s, the whole run to 10 min (about twice the
+  expected run). Filter by test name: `npm run e2e -- -g "<regexp>"`;
+  one project: `npm run e2e -- --project mobile-chromium`. Tests tagged
+  `@webkit` also run in "mobile-webkit", tests tagged `@desktop` in
+  "desktop-chromium".

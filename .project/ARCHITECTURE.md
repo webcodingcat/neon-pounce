@@ -59,6 +59,8 @@ interface Tuning {
   jokerChance: number;               // 0.03
   cleanerChance: number;             // 0.02
   swipeMinPx: number;                // 30 (CSS px)
+  swipeMinSpeed: number;             // 0.3 (CSS px per ms, average from pointer down to up)
+  tapTolerancePx: number;            // 10 (CSS px) around a ring's circle that still counts as a tap on it
 }
 ```
 
@@ -104,7 +106,7 @@ interface GameState {
   positionBag: Position[];      // remaining entries of the position bag
   colourBag: Colour[];          // remaining entries of the colour bag
   lastWasBonus: boolean;
-  status: "playing" | "paused" | "over";
+  status: GameStatus;           // type GameStatus = "playing" | "paused" | "over" (exported)
 }
 
 type Input =
@@ -113,6 +115,9 @@ type Input =
   | { type: "tick"; ms: number }    // elapsed time while playing; ignored when paused or over
   | { type: "pause" }
   | { type: "resume" };
+// pause: playing -> paused, emits "paused"; resume: paused -> playing, emits
+// "resumed"; while paused every other input is ignored; in any other status
+// both change nothing; timer, spawn age and mis-tap count stay as they are.
 
 type GameEvent =
   | { type: "spawned"; piece: Piece }
@@ -138,6 +143,8 @@ type RngState = [number, number, number, number];
 interface Rng { next(): number; /* uniform [0, 1) */ int(n: number): number; /* 0..n-1 */ state(): RngState; }
 function createRng(seed: number): Rng;
 function rngFromState(s: RngState): Rng;
+
+// src/core/turn.ts, exported from src/core/index.ts
 function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: number; multiplier: number };
 ```
 
@@ -158,11 +165,14 @@ function levelInfo(level: number, tuning?: Tuning): { timerMs: number; colours: 
 
 ```ts
 interface Point { x: number; y: number; }
-interface Layout { cx: number; cy: number; centreRadius: number; ringRadius: number; ringDistance: number; }
-function computeLayout(width: number, height: number): Layout;          // board area in CSS pixels
+interface Layout { cx: number; cy: number; size: number; centreRadius: number; ringRadius: number; ringDistance: number; }
+const HUD_HEIGHT_PX = 48; const BOARD_MARGIN_PX = 96;
+function computeLayout(width: number, height: number): Layout;          // area below the HUD in CSS pixels; size = min(width, height - BOARD_MARGIN_PX)
 function ringCentre(l: Layout, ring: RingIndex): { x: number; y: number };
-function ringAt(l: Layout, x: number, y: number): RingIndex | null;     // 60° sector around the ring's angle; null inside the centre disc
-function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swipe";
+function slotAngle(position: Position): number;                         // radians, 0 = 12 o'clock, clockwise (1 o'clock = 30°)
+function ringAt(l: Layout, x: number, y: number, tuning?: Tuning): RingIndex | null; // inside the ring's circle or within tapTolerancePx of its edge, nearer ring centre wins; null elsewhere
+interface Gesture { down: Point; up: Point; durationMs: number; sameRing: boolean } // sameRing: down and up on the same ring by ringAt
+function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
 ```
 
 - Depends on: core types, Tuning.
@@ -175,26 +185,89 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     single `GameState` and the frame loop (`requestAnimationFrame`), feeds
     `tick` with the frame delta (capped at 100 ms per frame) and routes
     events to renderer, screens, audio and storage.
+  - `index.html`: root `#app`, the 48 px strip `#hud` and `#board` holding
+    `canvas#board-canvas`, and `#overlay` after `#app` as the root of the
+    full-screen views; the e2e tests find the board canvas there.
   - `input.ts`: Pointer Events on the board canvas; pointer down/up through
     `classifyGesture` and `ringAt` into `tap`/`swipe` inputs. Mouse and touch
-    go through the same code.
+    go through the same code; pointer capture on pointerdown keeps a swipe
+    released outside the canvas. The callback is
+    `onInput(input, swipe?: { dx, dy })`; the swipe vector only sets the
+    direction of the discard animation, the core's `Input` is unchanged.
   - `render/`: draws the board, the current piece, the timer arc and the
     animations on one `<canvas>` (see SPEC.md "Stack"). It reads the state
     and the events of the last step; it never changes the state. Animations
     (flight into the slot, ring clear) are cosmetic and never delay the next
-    piece.
-  - `screens/`: DOM views from UI-SPEC.md (start, HUD, pause, how to play,
-    game over) over the canvas. The HUD values carry `data-testid`
+    piece. `resizeCanvas` caps the pixel ratio at 2;
+    `drawBoard(canvas, layout, state, anims, now)` draws with the animation
+    list and the frame time; `render/sprites.ts` `buildSprites` makes the glow
+    sprites once per layout and palette (shadowBlur on a normal canvas, no
+    `ctx.filter`); `render/palettes.ts` holds the three palettes of
+    UI-SPEC.md as `PALETTES: Record<PaletteId, readonly string[]>` with
+    `type PaletteId = "arcade" | "candy" | "signal"` and
+    `DEFAULT_PALETTE = "arcade"`, plus `PALETTE_IDS`, `PALETTE_NAMES` and
+    `isPaletteId`; `buildSprites(layout, dpr, palette)` takes the palette and
+    `board.ts` `setPalette(id)` selects it, its sprite cache keyed on size,
+    pixel ratio and palette;
+    `render/animations.ts` `createAnimations` offers
+    `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
+  - `screens/`: DOM views from UI-SPEC.md (start, colours, HUD, pause, how
+    to play, game over) over the canvas. The HUD values carry `data-testid`
     attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
     `final-score`, `final-level`, `final-single-colour`, `final-combo`);
-    the e2e tests read them. "How to play" takes its numbers from `TUNING`.
+    the e2e tests read them; each holds the bare number, and only the
+    visible view is in the DOM. "How to play" takes its numbers from `TUNING`.
   - `audio/`: plays music and effects from core events (see SPEC.md
-    "Sound"); `setMuted(boolean)`; unlocks the audio context on the first
-    user gesture and resumes it when the page becomes visible.
+    "Sound"). `audio/index.ts` `createSound(muted): Sound` with `unlock()`,
+    `setMuted(boolean)`, `play(events)`, `startMusic(level)`,
+    `setLevel(level)`, `setVisible(boolean)`; it unlocks the audio context
+    on the first user gesture. Hidden (`setVisible(false)`, also read live
+    from `document.visibilityState`) stops the sequencer and closes the
+    context; visible (and the next tap if it does not run and is interrupted
+    or older than about 1 s) creates a fresh
+    one with the current mute setting, and the wanted loop restarts from
+    bar 1. Missing or failing Web Audio (no `AudioContext`, a
+    throwing constructor, a rejected `resume()`) means "no sound" and never
+    throws; mute and its saved setting still work. All voices go through one
+    master `GainNode`, the last node before `destination`; mute sets
+    `cancelScheduledValues` plus `gain.value` directly.
+    `audio/music.ts` `createMusic(ctx, out): Music` and `tempoFor(level)`
+    schedule the loop up to `ctx.currentTime` plus a lookahead; audio time
+    never drives game logic. The music has two modes, menu and game
+    (SPEC.md "Sound"); `Sound` gains `startMenuMusic()` and
+    `setUrgent(boolean)` (less than a third of the timer left), and the pure
+    `layersFor(level): MusicLayer[]` (`"bassOctaves" | "arp2" | "fastArp"`)
+    names the game layers playing at a level; `Music` gains `startMenu()` and
+    `setUrgent(urgent)`.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
-    validates and drops what it cannot use (SAVE-04).
+    validates and drops what it cannot use (SAVE-04). Settings:
+    `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`, `loadPalette()`,
+    `savePalette(id)`; both keep the other field of the settings object. Running game:
+    `SAVE_KEY`, `loadSave(): GameState | null` (full shape check, removes
+    what fails), `saveGame(state)`, `clearSave()`.
+  - `screens/dom.ts` `muteButton(muted, onToggle): { node, set }`: one mute
+    button (label "Mute", `aria-pressed` for the state) used by `showStart`
+    and `mountHud`, which each take it; `pauseButton(onPause)`, a button
+    labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
+    onHowToPlay, onColours)`, `mountHud(root, mute, onPause)`.
+  - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
+    `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
+    sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
+    page's picture on a small canvas through `render/pictures.ts`
+    `drawHowToPicture(canvas, topic, palette)`, which shares `drawOutlines(ctx,
+    l)` with `render/board.ts`; the sentence
+    carries `data-testid="position-sentence"`, each page
+    `data-testid="howto-page"` with `data-topic`. `screens/colours.ts`
+    `showColours(root, current, onChoose, onBack): () => void`; each palette
+    button is named after its palette, holds an `aria-hidden` preview canvas
+    and carries `aria-pressed`; the view stays open after a choice. `screens/pause.ts`:
+    `showPause(root, { onResume, onHowToPlay, onNewGame, onMenu })`; while it
+    shows, `#board` has `visibility: hidden`. "Menu" switches to the menu
+    loop, calls `clearSave()` and shows the start screen.
   - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
     save; a restored save starts in status `paused` with the board hidden.
+    When the page becomes visible again the game stays paused; "Resume"
+    restarts the music.
 - Depends on: core, layout and gestures, Tuning.
 
 ### PWA shell
@@ -202,9 +275,14 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
 - Purpose: offline play and home-screen install.
 - Interface: a web app manifest (`display: "standalone"`,
   `orientation: "portrait"`, icons 192/512 px and a maskable one) and a
-  service worker that precaches every built file, generated at build time
+  service worker that precaches every built file except `version.json`, generated at build time
   (see SPEC.md "Stack"). The app is served under the base path
   `/neon-pounce/`; every URL in the build is relative to it.
+  `registerType: "prompt"` without a refresh handler and with `clientsClaim`
+  but no `skipWaiting`, so the first visit is controlled and a new version loads
+  only at the next start; `NO_SW=1` sets `injectRegister: false` plus
+  `selfDestroying`. Manifest icons, favicon and apple-touch-icon live in
+  `public/`.
 - Depends on: the built app.
 
 ### Simulation (`sim/`)
@@ -218,14 +296,20 @@ interface Bot { name: string; decide(state: GameState, rng: Rng): BotAction; thi
 type BotAction = { type: "tap"; ring: RingIndex } | { type: "swipe" };
 function beginnerBot(): Bot;
 function skilledBot(dial: number): Bot;                 // dial 0..1, the sorting inclination
+const DIALS: readonly number[];                         // 0, 0.25, 0.5, 0.75, 1 (sim/types.ts)
+const DEFAULT_DIAL: number;                             // 0.5
 function playGame(bot: Bot, seed: number, tuning?: Tuning): GameResult;
 interface GameResult { seed: number; placements: number; level: number; score: number; firstClearAt: number | null;
-                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number; }
+                       singleColourRings: number; longestCombo: number; movesWithEmptyStock: number; movesWithFullStock: number; moves: number;
+                       ringsCleared: number; hitLimit: boolean; }
 interface SuiteResult { configs: { name: string; dial: number | null; games: GameResult[] }[]; tuning: Tuning; }
 interface CheckResult { id: string; passed: boolean; measured: string; limit: string; }  // id "SIM-02".."SIM-06"
 function runSuite(tuning?: Tuning): SuiteResult;      // all bots x all seeds of SPEC.md "Simulation"
-function evaluateChecks(s: SuiteResult): CheckResult[];
+function evaluateChecks(s: SuiteResult): CheckResult[];  // sim/checks.ts
+function median(values: number[]): number;              // sim/report.ts
+function quartiles(values: number[]): { min: number; q1: number; median: number; q3: number; max: number }; // sim/report.ts, linear interpolation
 function renderReport(s: SuiteResult, checks: CheckResult[]): string; // Markdown
+function writeReport(path: string, tuning?: Tuning): { suite: SuiteResult; checks: CheckResult[] }; // runSuite + checks + renderReport to a file
 ```
 
   `playGame` runs the core with virtual time: per piece it draws the bot's
@@ -247,9 +331,9 @@ format must read the old one).
 
 | Key | Value | Written |
 |-----|-------|---------|
-| `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | after every tap and swipe, on pause, `visibilitychange` hidden and `pagehide`; never on `tick` |
+| `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | when a game starts, after every tap and swipe, on pause and resume, `visibilitychange` hidden and `pagehide`, and after a restore; never on `tick` |
 | `neon-pounce:best` | `{ "format": 1, "score": number }` | at game over when beaten |
-| `neon-pounce:settings` | `{ "format": 1, "muted": boolean }` | on toggling mute |
+| `neon-pounce:settings` | `{ "format": 1, "muted": boolean, "palette"?: "arcade" \| "candy" \| "signal" }`; a missing or unknown `palette` reads as `"arcade"` | on toggling mute and on choosing a palette |
 
 The e2e tests read these keys to observe the board, which the canvas does
 not expose.
@@ -261,8 +345,9 @@ not expose.
 - Frame: `requestAnimationFrame` -> `step(tick, delta)` (only while
   `playing`) -> possible `timeout` events -> draw.
 - Background: `visibilitychange` hidden -> `step(pause)` -> save; visible ->
-  stays paused until the player taps "Resume"; the audio context is resumed
-  on that tap.
+  stays paused until the player taps "Resume"; the audio context closed on
+  hide is replaced by a fresh one when visible, and again on that tap if it
+  does not run.
 - Start: saved game present -> pause screen ("Resume" / "New game");
   otherwise start screen.
 
@@ -278,7 +363,7 @@ not expose.
   origin root, which a GitHub Pages project path does not have.
 - Possible later items stay open: a daily challenge is `newGame(seed)` with a
   date-derived seed; further modes are `Tuning` variants or new inputs;
-  achievements and statistics read core events; colour themes and a
+  achievements and statistics read core events; further colour themes and a
   colour-blind mode swap palette and symbols in `render/` (colours are
   indices); further languages replace the text module of `screens/`;
   vibration hangs on core events like audio; an online leaderboard would

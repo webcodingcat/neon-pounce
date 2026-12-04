@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: DONE
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -6,11 +6,11 @@ STATUS: READY
 
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
-- Milestone: -
-- Phase: -
-- Base branch: -
-- Last done: spec approved by the user
-- Next: /wcc:prepare, then /wcc:phase
+- Milestone: 1
+- Phase: all phases of milestone 1 done, F1 included, all manual checks fit; tagged wcc-milestone-1
+- Base branch: wcc/milestone-1
+- Last done: fourth findings of F1 built (swipe tolerance); AV-07 and AV-09 fit on the iPhone; all 30 end-to-end tests and the simulation green.
+- Next: /wcc:release brings milestone 1 into main.
 
 ## Open manual checks
 
@@ -18,7 +18,6 @@ STATUS: READY
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- none
 
 ## Open decisions
 

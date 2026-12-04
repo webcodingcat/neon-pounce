@@ -95,7 +95,12 @@ make single-colour rarer, the stock shrinks and blockades get more dangerous.
 
 **Around the game**
 
-- Neon-glow look, synthwave music and sound effects, with a mute switch.
+- Neon-glow look, synthwave music and sound effects, with a mute switch. A
+  calm music loop in the menu; the game music gets more intense with the
+  level.
+- Three colour palettes to choose from on the start screen, Arcade by
+  default, so every player finds one whose six colours they tell apart.
+- The pause menu can end a game and return to the main menu.
 - Pause: when the player presses pause, the board is hidden and the timer
   stops, so a pause gives no time to think. Assumption: the game pauses the
   same way when the app goes to the background.
@@ -104,7 +109,8 @@ make single-colour rarer, the stock shrinks and blockades get more dangerous.
 - The bot simulation is a permanent part of the repository: a command plays
   bots against the rules and reports the numbers, and the checks named in
   the success criterion run automatically. The numbers are tuned by hand.
-- A short "How to play" inside the game, in English, like all game texts.
+- A short "How to play" inside the game, in English, like all game texts:
+  short pages with pictures in the game look, jokers and cleaners included.
 - Works offline once loaded and can be added to the home screen.
 
 ## Target vision (final scope)
@@ -126,7 +132,7 @@ is built for now.
 ## Possible later (neither goal nor ruled out)
 
 - More offline content: further modes, daily challenge with a fixed seed,
-  achievements, statistics, further colour themes.
+  achievements, statistics, colour themes beyond the three palettes.
 - Online leaderboard or score sharing (would need a server).
 - German or further languages for the game texts.
 - Assumption: colour-blind mode (symbols in addition to colours), vibration
