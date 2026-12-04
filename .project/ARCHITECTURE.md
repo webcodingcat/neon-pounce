@@ -114,6 +114,9 @@ type Input =
   | { type: "tick"; ms: number }    // elapsed time while playing; ignored when paused or over
   | { type: "pause" }
   | { type: "resume" };
+// pause: playing -> paused, emits "paused"; resume: paused -> playing, emits
+// "resumed"; while paused every other input is ignored; in any other status
+// both change nothing; timer, spawn age and mis-tap count stay as they are.
 
 type GameEvent =
   | { type: "spawned"; piece: Piece }
@@ -220,12 +223,24 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     never drives game logic.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
     validates and drops what it cannot use (SAVE-04). Settings:
-    `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`.
+    `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`. Running game:
+    `SAVE_KEY`, `loadSave(): GameState | null` (full shape check, removes
+    what fails), `saveGame(state)`, `clearSave()`.
   - `screens/dom.ts` `muteButton(muted, onToggle): { node, set }`: one mute
     button (label "Mute", `aria-pressed` for the state) used by `showStart`
-    and `mountHud`, which each take it.
+    and `mountHud`, which each take it; `pauseButton(onPause)`, a button
+    labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
+    onHowToPlay)`, `mountHud(root, mute, onPause)`.
+  - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
+    `howToPlayText(tuning?): { sentence, lines }` and
+    `showHowToPlay(root, onBack)`; the sentence carries
+    `data-testid="position-sentence"`. `screens/pause.ts`:
+    `showPause(root, { onResume, onHowToPlay, onNewGame })`; while it shows,
+    `#board` has `visibility: hidden`.
   - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
     save; a restored save starts in status `paused` with the board hidden.
+    When the page becomes visible again the game stays paused; "Resume"
+    restarts the music.
 - Depends on: core, layout and gestures, Tuning.
 
 ### PWA shell
@@ -236,6 +251,10 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
   service worker that precaches every built file, generated at build time
   (see SPEC.md "Stack"). The app is served under the base path
   `/neon-pounce/`; every URL in the build is relative to it.
+  `registerType: "prompt"` without a refresh handler, so a new version loads
+  only at the next start; `NO_SW=1` sets `injectRegister: false` plus
+  `selfDestroying`. Manifest icons, favicon and apple-touch-icon live in
+  `public/`.
 - Depends on: the built app.
 
 ### Simulation (`sim/`)

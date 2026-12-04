@@ -27,6 +27,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Board hidden by visibility during pause
+
+- Type: decision
+- Phase: phase 05
+- What: While the pause view shows, `#board` gets `visibility: hidden`, and the tests treat a hidden `#board-canvas` as "board hidden".
+- Why: The 96 % overlay alone does not hide the board completely.
+- Cost of change: low
+
+## 2026-12-04 Extra unit rows for pause and save
+
+- Type: decision
+- Phase: phase 05
+- What: SAVE-01 and SAVE-03 each get a unit row (core pause logic, save round trip) beside their e2e rows, SAVE-03 has separate e2e rows for reload and discarded tab, and SAVE_04_StorageUnavailable covers blocked or full storage.
+- Why: Fast feedback for implementers; reload and discard work differently (E10); blocked storage happens in normal use.
+- Cost of change: low
+
+## 2026-12-04 Icons from one SVG
+
+- Type: decision
+- Phase: phase 05
+- What: `public/favicon.svg` is tab icon and source; the four PNGs are rendered once from it by a throwaway Playwright script that is not committed.
+- Why: No icon generator package has to be downloaded or added as a dependency.
+- Cost of change: low
+
+## 2026-12-04 New screen callbacks appended
+
+- Type: decision
+- Phase: phase 05
+- What: `showStart` and `mountHud` get `onHowToPlay` and `onPause` as new last parameters, passed as empty callbacks until the app wiring plan connects them; DOC_04 reuses the `tuningNumbers` helper of `src/docs.test.ts`.
+- Why: Screens and wiring can be built in separate plans without copying helpers.
+- Cost of change: low
+
 ## 2026-12-04 Phase 04 closed before its manual check
 
 - Type: decision
