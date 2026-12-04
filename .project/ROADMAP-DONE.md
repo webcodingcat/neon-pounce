@@ -89,3 +89,5 @@ this file; it keeps the details for looking things up.
       4. The CI runs lint, type check, unit tests, build and the e2e tests
          in both browsers and is green.
       Stops for: manual check.
+
+- [x] F1 Feedback fixes (UI-06, UI-07, UI-08, AV-07, AV-08, AV-09, AV-10, AV-11) → phases/F1/

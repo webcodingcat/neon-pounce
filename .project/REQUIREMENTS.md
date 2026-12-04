@@ -201,19 +201,19 @@ until a milestone takes it in.
 | UI-03 | 05 | yes |
 | UI-04 | 05 | yes |
 | UI-05 | 01 | yes |
-| UI-06 | F1 | |
-| UI-07 | F1 | |
-| UI-08 | F1 | |
+| UI-06 | F1 | yes |
+| UI-07 | F1 | yes |
+| UI-08 | F1 | manual check open |
 | AV-01 | 04 | yes |
 | AV-02 | 04 | yes |
 | AV-03 | 04 | yes |
 | AV-04 | 04 | yes |
 | AV-05 | 04 | yes |
-| AV-07 | F1 | |
-| AV-08 | F1 | |
-| AV-09 | F1 | |
-| AV-10 | F1 | |
-| AV-11 | F1 | |
+| AV-07 | F1 | manual check open |
+| AV-08 | F1 | yes |
+| AV-09 | F1 | manual check open |
+| AV-10 | F1 | yes |
+| AV-11 | F1 | manual check open |
 | SAVE-01 | 05 | yes |
 | SAVE-02 | 05 | yes |
 | SAVE-03 | 05 | yes |

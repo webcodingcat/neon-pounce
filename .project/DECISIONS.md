@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Milestone tag moved to the end of F1
+
+- Type: decision
+- Phase: phase F1
+- What: The local, never pushed tag `wcc-milestone-1` is recreated on the merge of F1, because F1 belongs to milestone 1.
+- Why: The tag must keep the finished milestone with all its phase folders, which /wcc:release removes.
+- Cost of change: low
+
 ## 2026-12-04 F1 How-to-play pictures in render/pictures.ts
 
 - Type: decision
