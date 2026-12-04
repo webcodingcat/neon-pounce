@@ -285,13 +285,13 @@ Plans for the findings of the second check:
   - Adjusts: - (AV_08 in src/app/audio/music.test.ts uses the old layer names and is rewritten by the test writer from TESTS.md before this plan)
   - [x] In `src/app/audio/music.ts`: `MusicLayer = "bassOctaves" | "arp2" | "fastArp"` from levels 4, 7, 10; without `bassOctaves` the triangle bass plays in eighths as now, with it in sixteenths alternating root and octave on every sixteenth; `fastArp` doubles only the main square arpeggio (ARP16); the noise hi-hat goes; kick, snare, `arp2`, urgent tick, menu loop, tempo and scheduler unchanged; update the header and layer comments.
 
-- [ ] F1-14 Documentation
+- [x] F1-14 Documentation
   - Wave: 2 | Depends on: F1-12, F1-13 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts (stays green)
   - Reads: SPEC.md "Documentation", "Sound"; README.md "How to play" (Sound), "Architecture" (audio sentence)
   - Size: ~5 lines in 1 file
   - Adjusts: -
-  - [ ] Update README.md "Sound": on an iPhone the silent switch mutes the game like other web pages, and the sound stops when Safari goes to the background; the music sentences stay general (no layer names, no bpm figures); check the "Architecture" audio sentence still fits.
+  - [x] Update README.md "Sound": on an iPhone the silent switch mutes the game like other web pages, and the sound stops when Safari goes to the background; the music sentences stay general (no layer names, no bpm figures); check the "Architecture" audio sentence still fits.
 
 ## Close
 

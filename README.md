@@ -146,6 +146,8 @@ reloaded.
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.
+- On an iPhone the ring/silent switch mutes the game like any other web
+  page.
 
 ## Prerequisites and setup
 
