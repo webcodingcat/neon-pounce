@@ -177,3 +177,10 @@ or delays input.
   - Size: ~50 lines in 1 file
   - Adjusts: -
   - [x] README.md "How to play" / "Start and game over": music, sound effects and the mute button that is remembered on the device; "Tests": AV-05 checks the sound only in mobile-chromium because Playwright's WebKit on Windows has no Web Audio; "Architecture": `render/` (glow sprites, animations), `audio/` (music, effects, mute) and the `neon-pounce:settings` key
+
+## Close
+
+- Unit suite and lint in full: green (182 tests).
+- End-to-end: the phase changed renderer, input and main.ts, which every end-to-end test uses, so all ran. `npm run e2e -- --project mobile-chromium` (8 passed), `--project mobile-webkit` (3 passed) and `npx playwright test e2e/sound.spec.ts` ran green on 723d6ad; since then only README.md and planning documents changed, so they count. `npm run e2e -- --project desktop-chromium` ran green at the close (1 passed).
+- Verifier: no blockers, no architecture differences.
+- Manual checks AV-01 to AV-04 wait in CHECKS.md; the phase was closed before them (Chain phases: yes, Manual checks: at the end).
