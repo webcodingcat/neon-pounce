@@ -129,7 +129,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     `npm run typecheck`, `npx vitest run src/app` and
     `npm run e2e -- -g "AV_10|AV_12|AV_13|AV_05|UI_03|UI_06"`.
 
-- [ ] 07-04 Documentation
+- [x] 07-04 Documentation
   - Wave: 3 | Depends on: 07-03 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
   - Reads: REQUIREMENTS DOC; SPEC "Documentation", "Sound", "Settings and
@@ -137,7 +137,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     on the start screen, "Colours", sound, and the e2e list
   - Size: ~40 lines in 1 file
   - Adjusts: -
-  - [ ] In `README.md`:
+  - [x] In `README.md`:
     - Rename "Colours" to "Settings" and say it opens from the start and pause screens.
     - Describe the palettes there and the switches "Music" and "Sound effects": on by default, kept on the device, the speaker button still silencing everything.
     - Replace `e2e/colours.spec.ts` with `e2e/settings.spec.ts` in the developer section and name the new AV-13 checks in `e2e/sound.spec.ts`.

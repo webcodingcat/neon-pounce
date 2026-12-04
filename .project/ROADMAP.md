@@ -20,19 +20,7 @@ Done: phases 01–05, F1; tag wcc-milestone-1; version v1.0.0
 ## Milestone 2: polish and balance (v1.1.0)
 
 - [x] 06 Faster start (LVL-02, LVL-03, SIM-03) → phases/06/
-- [ ] 07 Settings view: "Settings" replaces "Colours" on the start screen
-      and is also reachable from the pause screen, with the palettes and the
-      switches "Music" and "Sound effects" (the switches "Reduced effects"
-      and "Vibration" follow in phase 08); all remembered across reloads.
-      Requirements: AV-10, AV-12, AV-13.
-      Depends on: -.
-      Success criteria:
-      1. "Settings" opens from start and pause screen and returns to where it
-         was opened.
-      2. Music and effects can be switched off separately; the speaker
-         button still silences everything.
-      3. Palette and switches survive a reload.
-      Stops for: -.
+- [x] 07 Settings view (AV-10, AV-12, AV-13) → phases/07/
 - [ ] 08 Effects and vibration: "Reduced effects" (following the device
       until set), vibration on mis-tap, lost life and cleared ring, and the
       bigger clear burst, score pop-up and board shake.
