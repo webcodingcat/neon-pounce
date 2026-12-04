@@ -83,14 +83,14 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
 
 ## Plans
 
-- [ ] 05-01 Core: pause and resume
+- [x] 05-01 Core: pause and resume
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: SAVE-01 | Tests: src/core/game.test.ts (Core/SAVE_01)
   - Reads: ARCHITECTURE "Rules core"; CONTEXT.md "Technical choices" (core); this plan's Interfaces; TESTS.md
   - Size: ~40 lines in 1 file
   - Adjusts: -
-  - [ ] `src/core/game.ts`: `step` handles `pause` (playing -> paused, event `paused`) and `resume` (paused -> playing, event `resumed`), ignores every other input while paused, and leaves timer, spawn age and mis-tap count untouched; drop the "phase 05" placeholder
-  - [ ] Run `npx vitest run src/core`
+  - [x] `src/core/game.ts`: `step` handles `pause` (playing -> paused, event `paused`) and `resume` (paused -> playing, event `resumed`), ignores every other input while paused, and leaves timer, spawn age and mis-tap count untouched; drop the "phase 05" placeholder
+  - [x] Run `npx vitest run src/core`
 
 - [ ] 05-02 Storage: the running game's save
   - Wave: 1 | Depends on: - | Review: alone
