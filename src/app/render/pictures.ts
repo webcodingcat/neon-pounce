@@ -188,11 +188,12 @@ function paint(scene: Scene, topic: HowToTopic): void {
   }
 }
 
-/** Draws the still picture of `topic` on `canvas` in `palette`, synchronously. */
+/** Draws the still picture of `topic` on `canvas` in `palette`, synchronously; `reduced` without glow. */
 export function drawHowToPicture(
   canvas: HTMLCanvasElement,
   topic: HowToTopic,
   palette: PaletteId,
+  reduced = false,
 ): void {
   const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
   canvas.width = Math.round(PICTURE_PX * dpr);
@@ -202,7 +203,7 @@ export function drawHowToPicture(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const l = { ...computeLayout(PICTURE_PX, PICTURE_PX + BOARD_MARGIN_PX), cy: PICTURE_PX / 2 };
-  const scene: Scene = { ctx, l, s: buildSprites(l, dpr, palette), dpr };
+  const scene: Scene = { ctx, l, s: buildSprites(l, dpr, palette, !reduced), dpr };
   ctx.globalCompositeOperation = "source-over";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = BACKGROUND;
