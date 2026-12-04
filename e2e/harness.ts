@@ -351,6 +351,12 @@ export class Game {
     await this.page.clock.fastForward(FRAME_MS);
   }
 
+  /** The layout measured from the board canvas at the start or resume of a game (canvas CSS px). */
+  boardLayout(): Layout {
+    if (!this.layout) throw new Error("no game started");
+    return this.layout;
+  }
+
   private async measure(): Promise<void> {
     const board = this.page.locator("#board-canvas");
     await expect(board).toBeVisible({ timeout: 5_000 });
