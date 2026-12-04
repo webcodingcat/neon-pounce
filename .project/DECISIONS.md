@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Service worker claims the first visit
+
+- Type: decision
+- Phase: phase 05
+- What: The service worker sets `clientsClaim: true` without `skipWaiting`, the maskable 512 icon uses the same pixels as the normal one (content inside the safe zone), and favicon.svg carries a `<title>`.
+- Why: Without clientsClaim no worker controls the first visit and offline play fails; updates still load only at the next start; Biome requires the title.
+- Cost of change: low
+
 ## 2026-12-04 How to play has no heading
 
 - Type: decision

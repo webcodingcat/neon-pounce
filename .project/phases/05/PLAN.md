@@ -111,15 +111,15 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - [x] `src/app/style.css`: the large position sentence and the line list inside the 420 px overlay, fitting a phone screen without scrolling
   - [x] Run `npx vitest run src/docs.test.ts`
 
-- [ ] 05-04 PWA shell: manifest, service worker and icons
+- [x] 05-04 PWA shell: manifest, service worker and icons
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: PWA-01 | Tests: e2e/offline.spec.ts, e2e/harness.ts (service worker wait)
   - Reads: SPEC "Stack" (vite-plugin-pwa, BASE_PATH, NO_SW); ARCHITECTURE "PWA shell", "Extension to the target vision"; UI-SPEC "Colours"; RESEARCH.md "PWA shell"; E3, E10 (offline); CONTEXT.md (icon look, update behaviour, icons by Playwright screenshot); this plan's Interfaces; TESTS.md
   - Size: ~120 lines in 4 files plus 5 icon files
   - Adjusts: -
-  - [ ] `public/favicon.svg`: the icon (glowing cyan ring with one magenta wedge on `#0b0618`, content inside the maskable safe zone); render `pwa-192x192.png`, `pwa-512x512.png`, `maskable-icon-512x512.png` and `apple-touch-icon-180x180.png` into `public/` once with a throwaway script in the scratchpad that screenshots the SVG through the project's Playwright (script not committed, no new dependency)
-  - [ ] `vite.config.ts`: `VitePWA` as in the Interfaces; `index.html`: `<link rel="icon">` for the SVG and `<link rel="apple-touch-icon">` with paths starting with `/` so Vite applies the base
-  - [ ] Check `npm run build` (manifest fields, icons and `index.html` in the precache, `version.json` not precached) and `NO_SW=1 npm run build` (manifest present, no registration script); run `npx playwright test e2e/offline.spec.ts`, then `npx playwright test e2e/game.spec.ts e2e/sound.spec.ts e2e/layout.spec.ts` (every test now runs under the service worker; save.spec and howtoplay.spec wait for 05-06)
+  - [x] `public/favicon.svg`: the icon (glowing cyan ring with one magenta wedge on `#0b0618`, content inside the maskable safe zone); render `pwa-192x192.png`, `pwa-512x512.png`, `maskable-icon-512x512.png` and `apple-touch-icon-180x180.png` into `public/` once with a throwaway script in the scratchpad that screenshots the SVG through the project's Playwright (script not committed, no new dependency)
+  - [x] `vite.config.ts`: `VitePWA` as in the Interfaces; `index.html`: `<link rel="icon">` for the SVG and `<link rel="apple-touch-icon">` with paths starting with `/` so Vite applies the base
+  - [x] Check `npm run build` (manifest fields, icons and `index.html` in the precache, `version.json` not precached) and `NO_SW=1 npm run build` (manifest present, no registration script); run `npx playwright test e2e/offline.spec.ts`, then `npx playwright test e2e/game.spec.ts e2e/sound.spec.ts e2e/layout.spec.ts` (every test now runs under the service worker; save.spec and howtoplay.spec wait for 05-06)
 
 - [ ] 05-05 Screens: pause view, pause button, how-to-play entry
   - Wave: 2 | Depends on: 05-03 | Review: alone

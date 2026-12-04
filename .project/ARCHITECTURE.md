@@ -251,7 +251,8 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
   service worker that precaches every built file, generated at build time
   (see SPEC.md "Stack"). The app is served under the base path
   `/neon-pounce/`; every URL in the build is relative to it.
-  `registerType: "prompt"` without a refresh handler, so a new version loads
+  `registerType: "prompt"` without a refresh handler and with `clientsClaim`
+  but no `skipWaiting`, so the first visit is controlled and a new version loads
   only at the next start; `NO_SW=1` sets `injectRegister: false` plus
   `selfDestroying`. Manifest icons, favicon and apple-touch-icon live in
   `public/`.
