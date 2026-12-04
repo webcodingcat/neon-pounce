@@ -229,15 +229,15 @@ Plans for the findings from manual testing:
   - [x] In `src/app/audio/music.ts`: `tempoFor` from 120 at level 1 to 140 at level 12; progression Am-G-F-E (E major); game loop of SPEC.md "Sound": short pitch-dropping kick on every beat, noise snare on 2 and 4, triangle bass in eighths, square arpeggio in eighths; layers `hihat` (noise on the off-sixteenths, from 4), `arp2` (higher square arpeggio, from 7), `pulseBass` (main arpeggio and bass in sixteenths, from 10); the urgent tick a short high square blip on every sixteenth; no sawtooth and no pads anywhere.
   - [x] Menu loop in the same file: about 90 bpm, slow square arpeggio in eighths and triangle bass on the beat, no percussion; scheduler, lookahead, bus gain and `Music` interface unchanged; update the header comment.
 
-- [ ] F1-10 Menu loop on pause and game over, silence in the background
+- [x] F1-10 Menu loop on pause and game over, silence in the background
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-07 | Tests: - (manual; existing e2e/sound.spec.ts, e2e/pause.spec.ts, e2e/save.spec.ts must stay green)
   - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`, Lifecycle), "Flows"; DECISIONS "Chiptune music, menu loop on pause and game over, silence in the background", "Sound plays only on a running context", "One mute button and audio unlock"; EXPERIMENTS.md E9, E10; this PLAN.md "Interfaces"
   - Size: ~70 lines in 2 files
   - Adjusts: -
-  - [ ] In `src/app/audio/index.ts`: `syncMusic` treats the page as hidden when the flag says so or `document.visibilityState` is "hidden" (guarded for a missing `document`); `setVisible(false)` stops the sequencer and calls `ctx.suspend()` (guarded, never throws), so notes already scheduled fall silent too; `setVisible(true)` resumes and the wanted loop restarts from bar 1 once the context runs; a state change while hidden never starts music.
-  - [ ] In `src/app/main.ts`: `visibilitychange` calls `sound.setVisible` before `pauseGame`, `pagehide` calls `sound.setVisible(false)` before `pauseGame`; `toPause` (pause button, background, restored save, "Back" from "How to play") and `finishGame` ask for the menu loop (`startMenuMusic`) and `pauseGame`, `finishGame` and `abandonGame` no longer call `stopMusic`, so "Menu" keeps the menu loop running; "Resume", "New game" and "Again" keep starting the game loop from bar 1.
-  - [ ] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts e2e/pause.spec.ts e2e/save.spec.ts`.
+  - [x] In `src/app/audio/index.ts`: `syncMusic` treats the page as hidden when the flag says so or `document.visibilityState` is "hidden" (guarded for a missing `document`); `setVisible(false)` stops the sequencer and calls `ctx.suspend()` (guarded, never throws), so notes already scheduled fall silent too; `setVisible(true)` resumes and the wanted loop restarts from bar 1 once the context runs; a state change while hidden never starts music.
+  - [x] In `src/app/main.ts`: `visibilitychange` calls `sound.setVisible` before `pauseGame`, `pagehide` calls `sound.setVisible(false)` before `pauseGame`; `toPause` (pause button, background, restored save, "Back" from "How to play") and `finishGame` ask for the menu loop (`startMenuMusic`) and `pauseGame`, `finishGame` and `abandonGame` no longer call `stopMusic`, so "Menu" keeps the menu loop running; "Resume", "New game" and "Again" keep starting the game loop from bar 1.
+  - [x] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts e2e/pause.spec.ts e2e/save.spec.ts`.
 
 - [ ] F1-11 Documentation
   - Wave: 2 | Depends on: F1-08, F1-09, F1-10 | Review: alone

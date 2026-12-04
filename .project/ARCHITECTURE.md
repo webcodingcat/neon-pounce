@@ -218,9 +218,10 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
   - `audio/`: plays music and effects from core events (see SPEC.md
     "Sound"). `audio/index.ts` `createSound(muted): Sound` with `unlock()`,
     `setMuted(boolean)`, `play(events)`, `startMusic(level)`,
-    `setLevel(level)`, `stopMusic()`, `setVisible(boolean)`; it unlocks the
-    audio context on the first user gesture and resumes it when the page
-    becomes visible. Missing or failing Web Audio (no `AudioContext`, a
+    `setLevel(level)`, `setVisible(boolean)`; it unlocks the audio context
+    on the first user gesture. Hidden (`setVisible(false)`, also read live
+    from `document.visibilityState`) stops the sequencer and suspends the
+    context; visible resumes it and the wanted loop restarts from bar 1. Missing or failing Web Audio (no `AudioContext`, a
     throwing constructor, a rejected `resume()`) means "no sound" and never
     throws; mute and its saved setting still work. All voices go through one
     master `GainNode`, the last node before `destination`; mute sets
