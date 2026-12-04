@@ -9,10 +9,12 @@ import { createMusic, type Music } from "./music.ts";
 export interface Sound {
   /**
    * Call synchronously inside a user gesture handler (canvas pointerup, button click).
-   * First call: creates the context and the master gain and calls resume(); the game
-   * sets no navigator.audioSession type, so the iPhone silent switch mutes it like
-   * other web pages. Later calls: resume() when the state is not "running"; a context
-   * left "interrupted" gets suspend() then resume().
+   * Without an engine: creates a fresh context, master gain (at the current mute
+   * setting), effects and music and calls resume(); the game sets no
+   * navigator.audioSession type, so the iPhone silent switch mutes it like other web
+   * pages. A "suspended" context younger than about 1 s gets resume() again; an
+   * "interrupted" or older one is closed and replaced by a fresh one, since iOS may
+   * never resume it.
    */
   unlock(): void;
   /** Master gain to 0 or 1 at once (E9); muting stops the music, unmuting restarts it. */
@@ -27,9 +29,10 @@ export interface Sound {
   /** Driving tick of the game loop while less than a third of the timer is left. */
   setUrgent(urgent: boolean): void;
   /**
-   * Hidden: stop the music scheduler and suspend the context, so notes already scheduled
-   * fall silent too. Visible: try resume(); the wanted loop restarts from bar 1 once the
-   * context runs.
+   * Hidden: stop the music scheduler, close the context (notes already scheduled fall
+   * silent too) and drop the engine. Visible: if sound had been started, create a fresh
+   * engine (or keep a running or young one, as unlock() does) and resume it; the wanted
+   * loop restarts from bar 1 once the context runs.
    */
   setVisible(visible: boolean): void;
 }
@@ -39,7 +42,12 @@ interface Engine {
   master: GainNode;
   effects: Effects;
   music: Music;
+  /** performance.now() at creation. */
+  createdAt: number;
 }
+
+/** A "suspended" context younger than this may still be resuming and is kept. */
+const FRESH_MS = 1000;
 
 /** The page counts as hidden when the document says so (read at each call, E10). */
 function documentHidden(): boolean {
@@ -61,6 +69,8 @@ export function createSound(muted: boolean): Sound {
   let engine: Engine | null = null;
   /** Web Audio is missing or failed to start; stays silent for good. */
   let unavailable = false;
+  /** An engine had been created, so becoming visible again creates a fresh one. */
+  let started = false;
 
   /** Runs the wanted music exactly when it is wanted and can be heard. */
   function syncMusic(): void {
@@ -101,10 +111,66 @@ export function createSound(muted: boolean): Sound {
       master.gain.value = isMuted ? 0 : 1;
       master.connect(ctx.destination);
       ctx.onstatechange = syncMusic;
-      return { ctx, master, effects: createEffects(ctx, master), music: createMusic(ctx, master) };
+      return {
+        ctx,
+        master,
+        effects: createEffects(ctx, master),
+        music: createMusic(ctx, master),
+        createdAt: performance.now(),
+      };
     } catch {
       return null;
     }
+  }
+
+  /** Stops the music and closes the context of the current engine; errors are ignored. */
+  function dropEngine(): void {
+    if (!engine) return;
+    const { ctx, music } = engine;
+    engine = null;
+    playingMode = null;
+    try {
+      if (music.playing) music.stop();
+    } catch {
+      // The context is closed below anyway.
+    }
+    try {
+      ctx.onstatechange = null;
+      ctx.close().catch(() => {});
+    } catch {
+      // A context that cannot close is dropped all the same.
+    }
+  }
+
+  /** Creates a fresh engine and resumes it; a failure leaves the game silent for good. */
+  function startEngine(): void {
+    engine = create();
+    if (!engine) {
+      unavailable = true;
+      return;
+    }
+    started = true;
+    resume(engine.ctx);
+  }
+
+  /**
+   * Makes sure a running or resuming engine exists: keeps a running one, resumes a young
+   * "suspended" one again, and replaces an "interrupted", older or missing one.
+   */
+  function ensureEngine(): void {
+    if (engine) {
+      const state = engine.ctx.state as string;
+      if (state === "running") {
+        syncMusic();
+        return;
+      }
+      if (state === "suspended" && performance.now() - engine.createdAt < FRESH_MS) {
+        resume(engine.ctx);
+        return;
+      }
+    }
+    dropEngine();
+    startEngine();
   }
 
   function fire(effects: Effects, event: GameEvent, events: readonly GameEvent[]): void {
@@ -144,29 +210,7 @@ export function createSound(muted: boolean): Sound {
   return {
     unlock(): void {
       if (unavailable) return;
-      if (!engine) {
-        engine = create();
-        if (!engine) {
-          unavailable = true;
-          return;
-        }
-        resume(engine.ctx);
-        return;
-      }
-      const { ctx } = engine;
-      if (ctx.state === "running") return;
-      if ((ctx.state as string) === "interrupted") {
-        try {
-          ctx.suspend().then(
-            () => resume(ctx),
-            () => resume(ctx),
-          );
-        } catch {
-          resume(ctx);
-        }
-        return;
-      }
-      resume(ctx);
+      ensureEngine();
     },
     setMuted(muted: boolean): void {
       isMuted = muted;
@@ -209,24 +253,12 @@ export function createSound(muted: boolean): Sound {
     },
     setVisible(isVisible: boolean): void {
       visible = isVisible;
-      syncMusic();
-      if (!engine) return;
-      const { ctx } = engine;
       if (!visible) {
-        try {
-          // Visible again before the suspend settled: resume at once.
-          ctx.suspend().then(
-            () => {
-              if (visible) resume(ctx);
-            },
-            () => {},
-          );
-        } catch {
-          // A context that cannot suspend is silent through the stopped sequencer.
-        }
+        dropEngine();
         return;
       }
-      if (ctx.state !== "running") resume(ctx);
+      if (unavailable || !started) return;
+      ensureEngine();
     },
   };
 }
