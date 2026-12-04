@@ -73,8 +73,8 @@ export function showSettings(
 
   const switches = el("div", "switch-list");
   switches.append(
-    toggle("Music", settings.music, (on) => actions.onMusic(on)).node,
-    toggle("Sound effects", settings.effects, (on) => actions.onEffects(on)).node,
+    toggle("Music", settings.music, (on) => actions.onMusic(on)),
+    toggle("Sound effects", settings.effects, (on) => actions.onEffects(on)),
   );
 
   const buttonsRow = el("div", "screen-buttons");
