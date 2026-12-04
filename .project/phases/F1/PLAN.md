@@ -165,10 +165,10 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
   - [x] Add "Menu" to `src/app/screens/pause.ts` (`onMenu`); in `src/app/main.ts` it stops the music, calls `clearSave()`, leaves the best score alone and shows the start screen.
   - [x] In `src/app/main.ts`: load the palette at boot and pass it to board, "How to play" and "Colours"; choosing saves it and calls `setPalette`; menu loop on start, Colours and How to play from the start screen, game loop on play, `setUrgent` from the frame loop when the timer is below a third of the level's full time; one document `pointerup` listener unlocks the audio instead of the click and canvas listeners.
 
-- [ ] F1-07 Documentation
+- [x] F1-07 Documentation
   - Wave: 5 | Depends on: F1-06 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
   - Reads: SPEC.md "Documentation"; README.md; this PLAN.md "Interfaces"
   - Size: ~60 lines in 1 file
   - Adjusts: -
-  - [ ] Update README.md: "How to play" (Pause "Menu", "Colours" and the three palettes, the paged "How to play", menu and game music) and "Architecture" (`render/palettes.ts`, `render/pictures.ts`, `screens/colours.ts`, the optional `palette` in the settings key); numbers only from the tuning file.
+  - [x] Update README.md: "How to play" (Pause "Menu", "Colours" and the three palettes, the paged "How to play", menu and game music) and "Architecture" (`render/palettes.ts`, `render/pictures.ts`, `screens/colours.ts`, the optional `palette` in the settings key); numbers only from the tuning file.
