@@ -400,3 +400,27 @@ Consequences:
 - "Music plays" is a condition polled while stepping frames, deadline about 3 s; "no music" is 0 music starts while the audio clock advances 0.5 s and at least 10 frames pass, paired with the same window giving starts when music is on; cheapest on the start screen. Count deltas, not totals.
 
 Pitfalls: `currentTime` stays 0 for about 0.3 s after "running"; classify at `start()` time, since `onended` disconnects the graph.
+
+## E16 A Playwright test tells glow from no glow and sees the flight, shake and score pop-up after an input, and none of them with reduced effects (phase 08, AV-06, AV-15)
+
+- Result: confirmed in mobile-chromium and mobile-webkit, each check with a wide margin.
+- Checked on: 2026-12-04, @playwright/test 1.65.2, Node 26.13.0, Vite 8.4.1; `devices["Pixel 7"]` + `hasTouch` (board 412 CSS px) and `devices["iPhone 13"]` (board 390), DPR capped at 2, clock as in `e2e/harness.ts` (`FRAME_MS` 50).
+- By: experiment (a throwaway page running the real `drawBoard`, `buildSprites`, `createAnimations` and `attachInput`, with prototypes of shake and pop-up; reduced effects emulated by a no-op `shadowBlur` and no animations)
+- Status: valid
+
+Observed:
+
+- Glow: a 1x1 sample at 0.55 x `0.9·centreRadius` and ±32° from the centre wedge's bisector reads deviation 62–72 with glow and 0 without; ±40° is too weak, and outside the wedge's arc the timer arc and outline interfere.
+- Flight: the tap's own redraw shows p = 0; the first frame after it (+50 ms, p = 50/`PLACE_MS` = 0.42) shows the piece at the eased anchor plus 0.55 x `ringRadius` along `slotAngle(P)` in its exact colour; reduced, the settled board (background where the slot points away from the centre, i.e. P = R or R+1 mod 6).
+- Shake: in the frame of the lost life a full-width row through ring 4 differs from the settled row in 100–150 pixels (with offset largest at p = 0), and in 0 reduced.
+- Pop-up: an 80x30 CSS px box around the rising "+points" text differs from the settled board in 1,188–3,288 of 9,600 pixels between 350 and 600 ms; 0 reduced. Near-white counting fails after 150 ms (fade).
+- Cost: building a text sprite 0.05–0.16 ms; per frame a text sprite 0.01–0.7 ms (slowest in WebKit), layered strokes 0.03–0.10 ms; whole board frame 1.3–2.8 ms.
+
+Consequences:
+
+- AV-06 glow e2e samples the centre wedge side gap as above after at least 300 ms without animation: glow means deviation ≥ 30, none means ≤ 8.
+- Animation e2e reads the frame right after the input (one `game.frame()`), computing the flight point from `PLACE_MS` and `FRAME_MS`; the shake is the most reliable sample and needs its offset largest at p = 0 (cosine or (1 − p) amplitude, not a sine starting at 0).
+- The pop-up check compares its box with the settled board between 400 and 650 ms: more than 500 changed pixels with effects, 0 reduced.
+- The shake is a translate inside the canvas transform (background filled without it); a CSS transform is invisible to `getImageData`.
+- The pop-up is drawn with layered strokes plus `fillText`, or a sprite without scaling; both are far below the frame budget.
+- Not checked: real phones, Candy and Signal palettes, the final phase-08 code.
