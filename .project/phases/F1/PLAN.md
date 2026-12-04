@@ -239,13 +239,13 @@ Plans for the findings from manual testing:
   - [x] In `src/app/main.ts`: `visibilitychange` calls `sound.setVisible` before `pauseGame`, `pagehide` calls `sound.setVisible(false)` before `pauseGame`; `toPause` (pause button, background, restored save, "Back" from "How to play") and `finishGame` ask for the menu loop (`startMenuMusic`) and `pauseGame`, `finishGame` and `abandonGame` no longer call `stopMusic`, so "Menu" keeps the menu loop running; "Resume", "New game" and "Again" keep starting the game loop from bar 1.
   - [x] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts e2e/pause.spec.ts e2e/save.spec.ts`.
 
-- [ ] F1-11 Documentation
+- [x] F1-11 Documentation
   - Wave: 2 | Depends on: F1-08, F1-09, F1-10 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
   - Reads: SPEC.md "Documentation", "Sound", "Game rules in numbers" (Cleaner, Combo); README.md "How to play" (Rings, score and combo; Joker and cleaner; Sound), "Simulation", "Architecture"; sim/report.md
   - Size: ~40 lines in 1 file
   - Adjusts: -
-  - [ ] Update README.md: the cleaner scores like a cleared ring and raises the combo (an empty ring scores nothing, keeps the combo); combo text; "Sound": chiptune-arcade menu and game music, menu loop also on pause and game over, no music while the page is in the background, game music back on "Resume" and "Again"; no bpm figures in "How to play" (DOC-02 allows only tuning numbers); the sample output under "Simulation" and the "Architecture" music sentence follow `sim/report.md` and the new loops.
+  - [x] Update README.md: the cleaner scores like a cleared ring and raises the combo (an empty ring scores nothing, keeps the combo); combo text; "Sound": chiptune-arcade menu and game music, menu loop also on pause and game over, no music while the page is in the background, game music back on "Resume" and "Again"; no bpm figures in "How to play" (DOC-02 allows only tuning numbers); the sample output under "Simulation" and the "Architecture" music sentence follow `sim/report.md` and the new loops.
 
 ## Close
 
