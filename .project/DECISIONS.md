@@ -27,6 +27,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Effect timings and live previews
+
+- Type: decision
+- Phase: phase 08
+- What: Every clear flashes white for the first 30 % of its 400 ms (a single-colour clear adds a wider flash in its colour), the pop-up fades as 1 − p², the shake is (1 − p)·6·cos(8πp) in x and half as a sine in y, sprites without glow get no padding, and the Settings palette previews redraw at once when "Reduced effects" changes.
+- Why: These fit SPEC "Settings and effects" and keep the E16 checks reliable.
+- Cost of change: low
+
+## 2026-12-04 Phase 08 test levels
+
+- Type: decision
+- Phase: phase 08
+- What: The hidden Vibration switch (AV-14) is tested through a pure `switchLabels(canVibrate)` in settings.ts, AV-14 defaults get a Storage/AV_14 unit row, the frame-by-frame animation check runs in mobile-chromium only, and the how-to-play pictures without glow get no row.
+- Why: Vitest runs without a DOM, and AV-06 promises the reduced look only for the board.
+- Cost of change: low
+
+## 2026-12-04 Reduced effects resolved at boot
+
+- Type: decision
+- Phase: phase 08
+- What: `main.ts` writes the resolved reduced-effects value into its live Settings object without saving it, so views read a plain boolean and storage keeps null until the player sets the switch.
+- Why: The views need no knowledge of the device setting.
+- Cost of change: low
+
+## 2026-12-04 Board shake inside the canvas
+
+- Type: decision
+- Phase: phase 08
+- What: `drawBoard` applies the shake by drawing everything after the background fill with a layout whose centre is moved by `offset(now)` of the animation list, which also gains `setReduced`.
+- Why: A CSS transform is invisible to the pixel checks (E16) and a translate would be lost to the absolute `setTransform` calls of sprites and animations.
+- Cost of change: low
+
 ## 2026-12-04 Settings view layout and state
 
 - Type: decision

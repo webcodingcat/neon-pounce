@@ -3,20 +3,36 @@
 import type { GameEvent, GameState, Piece, Position, RingIndex, Slot } from "../../core/index.ts";
 import type { Swipe } from "../input.ts";
 import { type Layout, ringCentre, slotAngle } from "../layout.ts";
+import { PALETTES } from "./palettes.ts";
 import { drawSprite, JOKER, type Sprite, type Sprites } from "./sprites.ts";
 
 const DANGER = "#ff3d6e";
 const PLACE_MS = 120;
 const MISTAP_MS = 150;
-const CLEAR_MS = 300;
-/** Share of a single-colour clear spent on the white flash before the burst fades. */
-const FLASH_SHARE = 0.35;
+const CLEAR_MS = 400;
+/** Share of a clear spent on the white flash before the burst flies out. */
+const FLASH_SHARE = 0.3;
 const FLY_OFF_MS = 150;
 const CENTRE_FLASH_MS = 150;
+const POPUP_MS = 700;
+/** Rise of the score pop-up in CSS px. */
+const POPUP_RISE = 40;
+const POPUP_FONT = 'bold 20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+/** Glow of the pop-up text: translucent strokes, widest first, under the fill. */
+const POPUP_GLOW = [
+  { width: 10, alpha: 0.12 },
+  { width: 6, alpha: 0.2 },
+  { width: 3, alpha: 0.35 },
+] as const;
+const SHAKE_MS = 250;
+/** Largest board shake in CSS px, at the start of the shake. */
+const SHAKE_PX = 6;
 
 interface Animation {
   start: number;
   duration: number;
+  /** Board shake: draws nothing, moves the board through `offset`. */
+  shake?: boolean;
   /** Draws the animation at progress p in 0..1. */
   draw(ctx: CanvasRenderingContext2D, l: Layout, s: Sprites, p: number): void;
 }
@@ -28,6 +44,14 @@ export interface Animations {
   active(now: number): boolean;
   draw(ctx: CanvasRenderingContext2D, l: Layout, sprites: Sprites, now: number): void;
   clear(): void;
+  /**
+   * On: push keeps only the mis-tap red flash (without the ring shaking) and the red
+   * centre flash of a lost piece; flight, burst, discard flight, score pop-up and board
+   * shake are not added. setReduced(true) also clears the running list.
+   */
+  setReduced(on: boolean): void;
+  /** Board shake at `now` in CSS px; { dx: 0, dy: 0 } when no shake runs. */
+  offset(now: number): { dx: number; dy: number };
 }
 
 function slotSprite(s: Sprites, slot: Slot): Sprite | null {
@@ -77,10 +101,11 @@ function placement(before: GameState, ring: RingIndex, position: Position): Anim
   };
 }
 
-function mistap(ring: RingIndex): Animation["draw"] {
+/** Red flash of a mis-tapped ring; `jiggle` shakes it sideways. */
+function mistap(ring: RingIndex, jiggle: boolean): Animation["draw"] {
   return (ctx, l, s, p) => {
     const c = ringCentre(l, ring);
-    const dx = Math.sin(p * 6 * Math.PI) * (1 - p) * l.ringRadius * 0.12;
+    const dx = jiggle ? Math.sin(p * 6 * Math.PI) * (1 - p) * l.ringRadius * 0.12 : 0;
     flashCircle(ctx, s, c.x + dx, c.y, l.ringRadius, DANGER, 0.45 * (1 - p));
     ctx.globalAlpha = 1 - p;
     ctx.strokeStyle = DANGER;
@@ -92,18 +117,28 @@ function mistap(ring: RingIndex): Animation["draw"] {
   };
 }
 
-/** The ring's slots fly outwards and fade; a single-colour ring flashes white first. */
-function burst(slots: readonly Slot[], ring: RingIndex, flash: boolean): Animation["draw"] {
+/** Colour of a single-colour ring: its first segment's palette colour, white for jokers only. */
+function ringColour(s: Sprites, slots: readonly Slot[]): string {
+  for (const slot of slots) {
+    if (slot?.kind === "segment") return PALETTES[s.palette][slot.colour] ?? JOKER;
+  }
+  return JOKER;
+}
+
+/**
+ * The ring flashes white (a single-colour ring also in its colour), then its slots fly
+ * outwards and fade.
+ */
+function burst(slots: readonly Slot[], ring: RingIndex, single: boolean): Animation["draw"] {
   return (ctx, l, s, p) => {
     const c = ringCentre(l, ring);
-    let q = p;
-    if (flash) {
-      if (p < FLASH_SHARE) {
-        flashCircle(ctx, s, c.x, c.y, l.ringRadius, JOKER, 0.8 * (1 - p / FLASH_SHARE));
-      }
-      q = Math.max(0, (p - FLASH_SHARE) / (1 - FLASH_SHARE));
+    if (p < FLASH_SHARE) {
+      const a = 1 - p / FLASH_SHARE;
+      if (single) flashCircle(ctx, s, c.x, c.y, l.ringRadius * 1.25, ringColour(s, slots), 0.6 * a);
+      flashCircle(ctx, s, c.x, c.y, l.ringRadius * 1.05, JOKER, 0.9 * a);
     }
-    const distance = q * l.ringRadius * 0.9;
+    const q = Math.max(0, (p - FLASH_SHARE) / (1 - FLASH_SHARE));
+    const distance = (1 - (1 - q) * (1 - q)) * l.ringRadius * 1.3;
     ctx.globalAlpha = 1 - q;
     slots.forEach((slot, position) => {
       const sprite = slotSprite(s, slot);
@@ -121,6 +156,32 @@ function burst(slots: readonly Slot[], ring: RingIndex, flash: boolean): Animati
     ctx.globalAlpha = 1;
   };
 }
+
+/** "+<points>" rising from the ring centre and fading; white with a stroked glow. */
+function popUp(text: string, ring: RingIndex): Animation["draw"] {
+  return (ctx, l, s, p) => {
+    const c = ringCentre(l, ring);
+    const y = c.y - POPUP_RISE * (1 - (1 - p) * (1 - p));
+    const fade = 1 - p * p;
+    ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    ctx.font = POPUP_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = JOKER;
+    ctx.fillStyle = JOKER;
+    for (const layer of POPUP_GLOW) {
+      ctx.globalAlpha = layer.alpha * fade;
+      ctx.lineWidth = layer.width;
+      ctx.strokeText(text, c.x, y);
+    }
+    ctx.globalAlpha = fade;
+    ctx.fillText(text, c.x, y);
+    ctx.globalAlpha = 1;
+  };
+}
+
+function noDraw(): void {}
 
 function flyOff(piece: Piece, swipe: Swipe | undefined): Animation["draw"] {
   const length = swipe ? Math.hypot(swipe.dx, swipe.dy) : 0;
@@ -143,6 +204,7 @@ function centreFlash(): Animation["draw"] {
 
 export function createAnimations(): Animations {
   let list: Animation[] = [];
+  let reduced = false;
   const add = (now: number, duration: number, draw: Animation["draw"]): void => {
     list.push({ start: now, duration, draw });
   };
@@ -153,26 +215,34 @@ export function createAnimations(): Animations {
       for (const e of events) {
         switch (e.type) {
           case "placed":
-            add(now, PLACE_MS, placement(before, e.ring, e.position));
+            if (!reduced) add(now, PLACE_MS, placement(before, e.ring, e.position));
             break;
           case "mistap":
-            add(now, MISTAP_MS, mistap(e.ring));
+            add(now, MISTAP_MS, mistap(e.ring, !reduced));
             break;
           case "ringCleared": {
+            if (reduced) break;
             // The ring before the step plus the piece that completed it.
             const slots = [...(before.rings[e.ring] ?? [])];
             if (placed?.type === "placed" && placed.ring === e.ring) {
               slots[placed.position] = placedSlot(before.current);
             }
             add(now, CLEAR_MS, burst(slots, e.ring, e.singleColour));
+            if (e.points > 0) {
+              const text = e.singleColour ? `+${e.points} \u00d73` : `+${e.points}`;
+              add(now, POPUP_MS, popUp(text, e.ring));
+            }
             break;
           }
           case "discarded":
-            add(now, FLY_OFF_MS, flyOff(before.current, swipe));
+            if (!reduced) add(now, FLY_OFF_MS, flyOff(before.current, swipe));
             break;
           case "gaveUp":
-            add(now, FLY_OFF_MS, flyOff(before.current, swipe));
+            if (!reduced) add(now, FLY_OFF_MS, flyOff(before.current, swipe));
             add(now, CENTRE_FLASH_MS, centreFlash());
+            break;
+          case "lifeLost":
+            if (!reduced) list.push({ start: now, duration: SHAKE_MS, draw: noDraw, shake: true });
             break;
           case "timeout":
             add(now, CENTRE_FLASH_MS, centreFlash());
@@ -194,6 +264,21 @@ export function createAnimations(): Animations {
     },
     clear() {
       list = [];
+    },
+    setReduced(on) {
+      reduced = on;
+      if (on) list = [];
+    },
+    offset(now) {
+      const shake = list.find((a) => a.shake && now >= a.start && now < a.start + a.duration);
+      if (!shake) return { dx: 0, dy: 0 };
+      const p = (now - shake.start) / shake.duration;
+      const amplitude = (1 - p) * SHAKE_PX;
+      // Cosine: the largest offset is at p = 0, in the frame of the lost life.
+      return {
+        dx: amplitude * Math.cos(p * 8 * Math.PI),
+        dy: amplitude * 0.5 * Math.sin(p * 6 * Math.PI),
+      };
     },
   };
 }

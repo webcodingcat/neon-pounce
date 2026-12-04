@@ -21,20 +21,7 @@ Done: phases 01–05, F1; tag wcc-milestone-1; version v1.0.0
 
 - [x] 06 Faster start (LVL-02, LVL-03, SIM-03) → phases/06/
 - [x] 07 Settings view (AV-10, AV-12, AV-13) → phases/07/
-- [ ] 08 Effects and vibration: "Reduced effects" (following the device
-      until set), vibration on mis-tap, lost life and cleared ring, and the
-      bigger clear burst, score pop-up and board shake.
-      Requirements: AV-06, AV-14, AV-15 (adding the switches "Reduced
-      effects" and "Vibration" to the "Settings" view of phase 07).
-      Depends on: 07.
-      Success criteria:
-      1. With reduced effects on, the board has no glow and no animations;
-         with the device set to reduce motion it starts on.
-      2. On an Android phone mis-tap, lost life and cleared ring vibrate
-         while "Vibration" is on; on the iPhone the switch is hidden.
-      3. A cleared ring bursts with its points rising, a lost life shakes
-         the board, and the game stays smooth in level 12.
-      Stops for: manual check.
+- [x] 08 Effects and vibration (AV-06, AV-14, AV-15) → phases/08/
 
 ## Later
 

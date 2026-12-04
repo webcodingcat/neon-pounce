@@ -238,9 +238,9 @@ until a milestone takes it in.
 | LVL-03 | 06 | manual check open |
 | AV-12 | 07 | yes |
 | AV-13 | 07 | yes |
-| AV-06 | 08 | |
-| AV-14 | 08 | |
-| AV-15 | 08 | |
+| AV-06 | 08 | yes |
+| AV-14 | 08 | yes |
+| AV-15 | 08 | yes |
 | DOC-01 | all | |
 | DOC-02 | all | |
 | DOC-03 | all | |
