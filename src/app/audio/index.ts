@@ -25,8 +25,11 @@ export interface Sound {
   setLevel(level: number): void;
   /** Driving tick of the game loop while less than a third of the timer is left. */
   setUrgent(urgent: boolean): void;
-  stopMusic(): void;
-  /** Hidden: stop the music scheduler. Visible: try resume(), restart music if requested. */
+  /**
+   * Hidden: stop the music scheduler and suspend the context, so notes already scheduled
+   * fall silent too. Visible: try resume(); the wanted loop restarts from bar 1 once the
+   * context runs.
+   */
   setVisible(visible: boolean): void;
 }
 
@@ -46,6 +49,15 @@ function setPlaybackSession(): void {
   }
 }
 
+/** The page counts as hidden when the document says so (read at each call, E10). */
+function documentHidden(): boolean {
+  try {
+    return typeof document !== "undefined" && document.visibilityState === "hidden";
+  } catch {
+    return false;
+  }
+}
+
 export function createSound(muted: boolean): Sound {
   let isMuted = muted;
   let visible = true;
@@ -62,7 +74,7 @@ export function createSound(muted: boolean): Sound {
   function syncMusic(): void {
     if (!engine) return;
     const { ctx, music } = engine;
-    const audible = !isMuted && visible && ctx.state === "running";
+    const audible = !isMuted && visible && !documentHidden() && ctx.state === "running";
     try {
       if (wantedMusic && audible) {
         if (music.playing && playingMode === wantedMusic.mode) return;
@@ -204,15 +216,26 @@ export function createSound(muted: boolean): Sound {
       urgent = isUrgent;
       if (wantedMusic?.mode === "game") engine?.music.setUrgent(isUrgent);
     },
-    stopMusic(): void {
-      wantedMusic = null;
-      urgent = false;
-      syncMusic();
-    },
     setVisible(isVisible: boolean): void {
       visible = isVisible;
-      if (visible && engine && engine.ctx.state !== "running") resume(engine.ctx);
       syncMusic();
+      if (!engine) return;
+      const { ctx } = engine;
+      if (!visible) {
+        try {
+          // Visible again before the suspend settled: resume at once.
+          ctx.suspend().then(
+            () => {
+              if (visible) resume(ctx);
+            },
+            () => {},
+          );
+        } catch {
+          // A context that cannot suspend is silent through the stopped sequencer.
+        }
+        return;
+      }
+      if (ctx.state !== "running") resume(ctx);
     },
   };
 }
