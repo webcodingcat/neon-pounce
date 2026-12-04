@@ -2,13 +2,15 @@
 // synthesised with square and triangle oscillators and filtered noise; no pads and no
 // sawtooth anywhere. The game loop has a short pitch-dropping kick on every beat, a noise
 // snare on 2 and 4, a triangle bass and a square arpeggio in eighths; tempo and layers
-// rise with the level, plus a short high square tick on every sixteenth while time runs
+// rise with the level (from level 4 the bass jumps between root and octave in
+// sixteenths, from 7 a second, higher arpeggio, from 10 the main arpeggio in sixteenths;
+// no hi-hat), plus a short high square tick on every sixteenth while time runs
 // short. The menu loop is calm: a slow square arpeggio in eighths and a triangle bass on
 // the beat, no percussion. A lookahead scheduler on the audio clock (RESEARCH "Web Audio
 // on phones" 4, E9) places every note that starts within the next LOOKAHEAD seconds;
 // audio time never drives game logic.
 
-export type MusicLayer = "hihat" | "arp2" | "pulseBass";
+export type MusicLayer = "bassOctaves" | "arp2" | "fastArp";
 
 export interface Music {
   /** Starts the game loop at the tempo and layers of `level` from bar 1. */
@@ -37,12 +39,12 @@ export function tempoFor(level: number): number {
 
 /** The level from which each layer plays, in the order of `MusicLayer`. */
 const LAYER_FROM: readonly (readonly [MusicLayer, number])[] = [
-  ["hihat", 4],
+  ["bassOctaves", 4],
   ["arp2", 7],
-  ["pulseBass", 10],
+  ["fastArp", 10],
 ];
 
-/** The game layers playing at `level`: hi-hat from 4, second arpeggio from 7, sixteenth arpeggio and bass from 10. */
+/** The game layers playing at `level`: bass octave sixteenths from 4, second arpeggio from 7, sixteenth arpeggio from 10. */
 export function layersFor(level: number): readonly MusicLayer[] {
   return LAYER_FROM.filter(([, from]) => level >= from).map(([layer]) => layer);
 }
@@ -67,7 +69,7 @@ const CHORDS: readonly Chord[] = [
 ];
 /** Main arpeggio on eighth notes over the triad; 3 is the root an octave up. */
 const ARP8 = [0, 1, 2, 3, 2, 1, 2, 1];
-/** Main arpeggio on sixteenth notes (layer "pulseBass"). */
+/** Main arpeggio on sixteenth notes (layer "fastArp"). */
 const ARP16 = [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 3, 2, 1, 2, 1];
 /** Second, higher arpeggio on eighth notes (layer "arp2"): a falling counter-line. */
 const ARP2 = [3, 2, 1, 2, 3, 2, 1, 0];
@@ -149,7 +151,7 @@ export function createMusic(ctx: BaseAudioContext, out: AudioNode): Music {
     track(osc, [osc, filter, g]);
   }
 
-  /** A burst of filtered noise: snare and hi-hat. */
+  /** A burst of filtered noise: the snare. */
   function hit(t: number, type: BiquadFilterType, cutoff: number, peak: number, length: number) {
     const src = ctx.createBufferSource();
     src.buffer = noise;
@@ -181,21 +183,28 @@ export function createMusic(ctx: BaseAudioContext, out: AudioNode): Music {
     const s = index % STEPS_PER_BAR;
     const chord = CHORDS[bar] ?? CHORDS[0];
     if (!chord) return;
-    const sixteenths = layers.includes("pulseBass");
+    const bassOctaves = layers.includes("bassOctaves");
+    const fastArp = layers.includes("fastArp");
     const eighth = s % 2 === 0;
 
-    if (sixteenths || eighth) {
+    // Triangle bass: eighths alternating root and octave per eighth, or with "bassOctaves"
+    // sixteenths alternating root and octave on every sixteenth.
+    if (bassOctaves) {
+      tone("triangle", chord.root + (s % 2 === 1 ? 12 : 0), t, stepLength * 0.9, 0.5, 3000);
+    } else if (eighth) {
       const octave = Math.floor(s / 2) % 2 === 1 ? 12 : 0;
-      tone("triangle", chord.root + octave, t, stepLength * (sixteenths ? 0.9 : 1.8), 0.5, 3000);
-      const arp = sixteenths ? ARP16[s] : ARP8[s / 2];
-      const length = stepLength * (sixteenths ? 0.8 : 1.6);
+      tone("triangle", chord.root + octave, t, stepLength * 1.8, 0.5, 3000);
+    }
+    // Main square arpeggio: eighths, or sixteenths with "fastArp".
+    if (fastArp || eighth) {
+      const arp = fastArp ? ARP16[s] : ARP8[s / 2];
+      const length = stepLength * (fastArp ? 0.8 : 1.6);
       tone("square", arpNote(chord, arp ?? 0) + 24, t, length, 0.07, 3500);
     }
 
     if (s % 4 === 0) kick(t);
     if (s === 4 || s === 12) hit(t, "bandpass", 2000, 0.45, 0.12);
 
-    if (layers.includes("hihat") && !eighth) hit(t, "highpass", 8000, 0.1, 0.03);
     if (layers.includes("arp2") && eighth) {
       tone("square", arpNote(chord, ARP2[s / 2] ?? 0) + 36, t, stepLength * 1.2, 0.04, 5000);
     }

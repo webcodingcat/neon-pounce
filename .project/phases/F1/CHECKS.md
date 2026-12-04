@@ -22,17 +22,17 @@ All five checks run in one session on the phone; start once and go through them 
 
 - Start: as AV-11; phone sound on, speaker button not crossed out; on the iPhone use Safari.
 - Setup: reload the page so the sound has not started yet.
-- Steps: 1. Tap anywhere on the start screen. 2. Open "Colours" and "How to play" and go back. 3. Tap "Play", then pause; open "How to play" from the pause screen and go back; tap "Resume". 4. Play to game over, then tap "Again". 5. On the start screen with the menu loop playing, send the browser to the background (home gesture) for a few seconds, then return; do the same during a game.
-- Expected: the calm chiptune loop starts with the first tap and plays on the start, colours, how-to-play, pause and game-over screens; the game music plays during the game and starts again after "Resume" and "Again"; in the background there is no sound at all, and on return the loop of the current screen starts again (on the iPhone possibly only at the next tap).
-- Result: does not fit, see plan (2026-12-04, second check: menu loop on all screens fits, but on the iPhone the music still plays on, much slower, with Safari in the background until the browser is closed completely)
+- Steps: 1. Tap anywhere on the start screen. 2. Open "Colours" and "How to play" and go back. 3. Tap "Play", then pause; open "How to play" from the pause screen and go back; tap "Resume". 4. Play to game over, then tap "Again". 5. On the start screen with the menu loop playing, send Safari to the background (home gesture) for about ten seconds, then return; do the same during a game. 6. Flip the ring/silent switch to silent while music plays, then back.
+- Expected: the calm chiptune loop starts with the first tap and plays on the start, colours, how-to-play, pause and game-over screens; the game music plays during the game and starts again after "Resume" and "Again"; in the background there is no sound at all, not even slowed down, without closing the browser, and on return the loop of the current screen starts again (on the iPhone possibly only at the next tap); the silent switch mutes the game like any web page.
+- Result: open
 
 ## AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short.
 
 - Start: as AV-11.
 - Setup: none.
-- Steps: 1. Play a long game and listen as the level rises (a hi-hat from level 4, a second higher arpeggio from level 7, arpeggio and bass twice as fast from level 10, tempo rising slightly). 2. Let the timer run low on a piece and listen for the high ticking.
+- Steps: 1. Play a long game and listen as the level rises (from level 4 the bass jumps between low and high note in quick steps, a second higher arpeggio from level 7, the main arpeggio twice as fast from level 10, tempo rising slightly; no ticking hi-hat any more). 2. Let the timer run low on a piece and listen for the high ticking.
 - Expected: chiptune-arcade music whose harmony and beat pull the same way; it gets fuller and more driving with the level without sounding hectic, and the tick when time runs short adds pressure.
-- Result: does not fit, see plan (2026-12-04, second check: the user dislikes the ticking hi-hat from level 4; bass octave jumps chosen instead)
+- Result: open
 
 ## UI-08 The user finds the "How to play" pages clear, the pictures of joker and cleaner included.
 

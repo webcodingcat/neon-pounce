@@ -56,3 +56,17 @@ Technical choices:
 - `setVisible(false)` stops the sequencer and calls `ctx.suspend()`; `setVisible(true)` resumes and the loop restarts once the context runs.
 - `visibilitychange` and `pagehide` call `sound.setVisible(false)` before `pauseGame`.
 - `toPause` and `finishGame` call `startMenuMusic`; the `stopMusic` calls in `pauseGame`, `finishGame` and `abandonGame` go.
+
+## Second findings from manual testing (F1-12 to F1-14)
+
+Assumptions accepted without a reply (OPTIONS: Accept assumptions: yes), 2026-12-04.
+
+- From level 4 the triangle bass jumps between root and octave on every sixteenth; below it plays eighths as before.
+- From level 10 only the main arpeggio plays sixteenths; the bass stays with the level-4 octave jumps.
+- Kick, snare, second arpeggio, urgent tick, menu loop and tempo stay; the off-sixteenth noise (the old hi-hat) goes.
+- README "Sound" gains one sentence: on the iPhone the silent switch mutes the game like other web pages, and the sound stops when Safari goes to the background; no layer names or bpm figures.
+
+Technical choices:
+
+- `src/app/audio/index.ts`: `setPlaybackSession` and its call in the first `unlock()` go; the visibility handling of F1-10 stays.
+- `src/app/audio/music.ts`: `MusicLayer = "bassOctaves" | "arp2" | "fastArp"`; the `layersFor` signature stays.

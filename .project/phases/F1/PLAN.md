@@ -97,7 +97,7 @@ export function savePalette(id: PaletteId): void;           // writes { format: 
 // saveMuted(muted) keeps a stored valid "palette" and adds no field otherwise
 
 // src/app/audio/music.ts (changed)
-export type MusicLayer = "hihat" | "arp2" | "pulseBass";   // from level 4, 7, 10 (SPEC.md "Sound")
+export type MusicLayer = "bassOctaves" | "arp2" | "fastArp";   // from level 4, 7, 10 (SPEC.md "Sound"; renamed by F1-13)
 export function tempoFor(level: number): number;            // 110 at level <= 1, linear to 150 at level >= 12
 export function layersFor(level: number): readonly MusicLayer[]; // layers playing at a level, in the order above
 export interface Music {
@@ -143,12 +143,24 @@ changes, only meanings:
 
 // src/app/audio/music.ts
 export function tempoFor(level: number): number;  // 120 at level <= 1, linear to 140 at level >= 12
-// MusicLayer keeps "hihat" | "arp2" | "pulseBass" (DECISIONS "F1 music layer names");
-// "pulseBass" now names the level-10 layer: main arpeggio and bass in sixteenths (SPEC.md "Sound").
+// MusicLayer is "bassOctaves" | "arp2" | "fastArp" since F1-13 (DECISIONS "Bass octave jumps instead of the hi-hat").
 
 // src/app/audio/index.ts (Sound, same methods)
 setVisible(visible: boolean): void; // hidden: stop the sequencer and suspend the context; visible: resume, the wanted loop restarts from bar 1 once the context runs
 // syncMusic also reads document.visibilityState itself (E10: never cached), so no loop starts while the page is hidden
+```
+
+Changed by the second check (F1-12 to F1-14):
+
+```ts
+// src/app/audio/music.ts (replaces the layer names above; DECISIONS "Bass octave jumps instead of the hi-hat")
+export type MusicLayer = "bassOctaves" | "arp2" | "fastArp";
+// "bassOctaves" from level 4: triangle bass in sixteenths, alternating root and octave; no hi-hat anywhere
+// "arp2" from level 7: unchanged second, higher square arpeggio in eighths
+// "fastArp" from level 10: the main square arpeggio in sixteenths (the bass stays as bassOctaves)
+export function layersFor(level: number): readonly MusicLayer[]; // same signature, the names above in this order
+
+// src/app/audio/index.ts: Sound.unlock() no longer touches navigator.audioSession (DECISIONS "No playback audio session")
 ```
 
 ## Plans
@@ -254,9 +266,37 @@ Plans for the findings from manual testing:
   - Adjusts: -
   - [x] Update README.md: the cleaner scores like a cleared ring and raises the combo (an empty ring scores nothing, keeps the combo); combo text; "Sound": chiptune-arcade menu and game music, menu loop also on pause and game over, no music while the page is in the background, game music back on "Resume" and "Again"; no bpm figures in "How to play" (DOC-02 allows only tuning numbers); the sample output under "Simulation" and the "Architecture" music sentence follow `sim/report.md` and the new loops.
 
+Plans for the findings of the second check:
+
+- [x] F1-12 No playback audio session
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-07 | Tests: - (manual on the iPhone; existing e2e/sound.spec.ts must stay green)
+  - Reads: SPEC.md "Sound"; DECISIONS "No playback audio session", "F1 iPhone background music fix"; this PLAN.md "Interfaces"
+  - Size: ~15 lines in 1 file
+  - Adjusts: -
+  - [x] In `src/app/audio/index.ts`: remove `setPlaybackSession` and its call in the first `unlock()`, so the game sets no `navigator.audioSession.type`; update the `unlock` comment; the visibility handling of F1-10 stays as it is.
+  - [x] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts`.
+
+- [x] F1-13 Bass octave jumps instead of the hi-hat
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-08, AV-09 | Tests: src/app/audio/music.test.ts (AV_08)
+  - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Bass octave jumps instead of the hi-hat"; this PLAN.md "Interfaces"
+  - Size: ~40 lines in 1 file
+  - Adjusts: - (AV_08 in src/app/audio/music.test.ts uses the old layer names and is rewritten by the test writer from TESTS.md before this plan)
+  - [x] In `src/app/audio/music.ts`: `MusicLayer = "bassOctaves" | "arp2" | "fastArp"` from levels 4, 7, 10; without `bassOctaves` the triangle bass plays in eighths as now, with it in sixteenths alternating root and octave on every sixteenth; `fastArp` doubles only the main square arpeggio (ARP16); the noise hi-hat goes; kick, snare, `arp2`, urgent tick, menu loop, tempo and scheduler unchanged; update the header and layer comments.
+
+- [x] F1-14 Documentation
+  - Wave: 2 | Depends on: F1-12, F1-13 | Review: alone
+  - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts (stays green)
+  - Reads: SPEC.md "Documentation", "Sound"; README.md "How to play" (Sound), "Architecture" (audio sentence)
+  - Size: ~5 lines in 1 file
+  - Adjusts: -
+  - [x] Update README.md "Sound": on an iPhone the silent switch mutes the game like other web pages, and the sound stops when Safari goes to the background; the music sentences stay general (no layer names, no bpm figures); check the "Architecture" audio sentence still fits.
+
 ## Close
 
 - End-to-end: all tests (last phase of milestone 1), `npm run e2e` at 22a5898: 30 passed. Unit 224 passed, lint and typecheck green.
 - Verifier: no blockers, no architecture differences.
 - Manual checks in CHECKS.md: AV-11, AV-01 (re-check), AV-07, AV-09, UI-08.
 - Findings from manual testing (F1-08 to F1-11): `npm run e2e` (all, milestone close) at 3b98a97: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
+- Second findings (F1-12 to F1-14): `npm run e2e` (all, milestone close) at 01fd912: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.

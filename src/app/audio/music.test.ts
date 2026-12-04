@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { layersFor, type MusicLayer, tempoFor } from "./music.ts";
 
-// Layers by level (SPEC.md "Sound"): hi-hat from 4, second arpeggio from 7, main arpeggio and bass in sixteenths
-// ("pulseBass") from 10;
+// Layers by level (SPEC.md "Sound"): bass jumping between root and octave in sixteenths ("bassOctaves") from 4,
+// second, higher arpeggio from 7, main arpeggio in sixteenths ("fastArp") from 10;
 // a layer once added stays at every higher level.
 function expectedLayers(level: number): MusicLayer[] {
   const layers: MusicLayer[] = [];
-  if (level >= 4) layers.push("hihat");
+  if (level >= 4) layers.push("bassOctaves");
   if (level >= 7) layers.push("arp2");
-  if (level >= 10) layers.push("pulseBass");
+  if (level >= 10) layers.push("fastArp");
   return layers;
 }
 

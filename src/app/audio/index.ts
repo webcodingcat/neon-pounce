@@ -9,9 +9,10 @@ import { createMusic, type Music } from "./music.ts";
 export interface Sound {
   /**
    * Call synchronously inside a user gesture handler (canvas pointerup, button click).
-   * First call: sets navigator.audioSession.type = "playback" if present, creates the
-   * context and the master gain and calls resume(). Later calls: resume() when the state
-   * is not "running"; a context left "interrupted" gets suspend() then resume().
+   * First call: creates the context and the master gain and calls resume(); the game
+   * sets no navigator.audioSession type, so the iPhone silent switch mutes it like
+   * other web pages. Later calls: resume() when the state is not "running"; a context
+   * left "interrupted" gets suspend() then resume().
    */
   unlock(): void;
   /** Master gain to 0 or 1 at once (E9); muting stops the music, unmuting restarts it. */
@@ -38,15 +39,6 @@ interface Engine {
   master: GainNode;
   effects: Effects;
   music: Music;
-}
-
-function setPlaybackSession(): void {
-  try {
-    const nav = navigator as Navigator & { audioSession?: { type: string } };
-    if (nav.audioSession) nav.audioSession.type = "playback";
-  } catch {
-    // Optional feature; the game sounds as the browser decides.
-  }
 }
 
 /** The page counts as hidden when the document says so (read at each call, E10). */
@@ -102,7 +94,6 @@ export function createSound(muted: boolean): Sound {
   }
 
   function create(): Engine | null {
-    setPlaybackSession();
     try {
       if (typeof AudioContext !== "function") return null;
       const ctx = new AudioContext();
