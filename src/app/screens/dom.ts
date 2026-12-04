@@ -75,3 +75,14 @@ export function muteButton(muted: boolean, onToggle: () => void): MuteButton {
   set(muted);
   return { node, set };
 }
+
+/** `<button aria-label="Pause">`: two vertical bars as a line icon. */
+export function pauseButton(onPause: () => void): HTMLButtonElement {
+  const node = el("button", "icon-btn");
+  node.type = "button";
+  node.setAttribute("aria-label", "Pause");
+  node.innerHTML =
+    '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>';
+  node.addEventListener("click", onPause);
+  return node;
+}

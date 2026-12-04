@@ -31,7 +31,7 @@ test.describe("HowToPlay", () => {
 
     await expectHowToPlay(page);
     await page.getByRole("button", { name: "Back" }).click();
-    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
     await expect(page.getByTestId("position-sentence")).toHaveCount(0);
 
     await game.play();

@@ -36,6 +36,7 @@ body {
   padding: 2px 12px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  column-gap: 8px;
   align-items: center;
   overflow: hidden;
 }
@@ -82,7 +83,7 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 4px;
 }
 
 .hud-counters {
@@ -303,4 +304,9 @@ canvas {
 
 .howto-lines li + li {
   margin-top: 4px;
+}
+
+/* While the pause view shows, the board is hidden completely (UI-SPEC.md "Views"). */
+#board.board-hidden {
+  visibility: hidden;
 }
