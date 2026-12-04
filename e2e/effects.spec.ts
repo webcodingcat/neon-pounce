@@ -116,7 +116,7 @@ async function flightPoints(game: Game): Promise<number> {
   }).length;
 }
 
-/** Board shake: changed pixels of the row through ring 4 in the frame of a lost life (E16). */
+/** Board shake: changed pixels of the left half of a row just above ring 4's centre in the frame of a lost life (E16; the timer arc stays out of it). */
 async function shakePixels(game: Game): Promise<number> {
   while (game.state.discards > 0) await game.swipe();
   await settle(game);
@@ -125,7 +125,7 @@ async function shakePixels(game: Game): Promise<number> {
   expect(game.state.status).toBe("playing");
 
   const l = game.boardLayout();
-  const y = ringCentre(l, 4).y;
+  const y = ringCentre(l, 4).y - 0.3 * l.ringRadius;
   const shaken = await boardRow(game.page, l, y);
   await settle(game);
   const settled = await boardRow(game.page, l, y);
