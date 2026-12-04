@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Save check limits from the tuning file
+
+- Type: decision
+- Phase: phase 05
+- What: The save shape check takes the highest allowed level from `TUNING.levels.length` and the highest combo from `TUNING.comboMax`.
+- Why: The check follows the tuning file instead of fixed numbers.
+- Cost of change: low
+
 ## 2026-12-04 Board hidden by visibility during pause
 
 - Type: decision

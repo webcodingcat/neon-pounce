@@ -92,14 +92,14 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - [x] `src/core/game.ts`: `step` handles `pause` (playing -> paused, event `paused`) and `resume` (paused -> playing, event `resumed`), ignores every other input while paused, and leaves timer, spawn age and mis-tap count untouched; drop the "phase 05" placeholder
   - [x] Run `npx vitest run src/core`
 
-- [ ] 05-02 Storage: the running game's save
+- [x] 05-02 Storage: the running game's save
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: SAVE-03, SAVE-04 | Tests: src/app/storage.test.ts
   - Reads: ARCHITECTURE "Rules core" (GameState), "Save format"; DECISIONS "Save format in localStorage"; CONTEXT.md; this plan's Interfaces; TESTS.md
   - Size: ~150 lines in 1 file
   - Adjusts: -
-  - [ ] `src/app/storage.ts`: `SAVE_KEY`, `loadSave` with the full shape check of the Interfaces (removing what fails), `saveGame`, `clearSave`, all tolerant of throwing storage, in the style of `loadBest`
-  - [ ] Run `npx vitest run src/app`
+  - [x] `src/app/storage.ts`: `SAVE_KEY`, `loadSave` with the full shape check of the Interfaces (removing what fails), `saveGame`, `clearSave`, all tolerant of throwing storage, in the style of `loadBest`
+  - [x] Run `npx vitest run src/app`
 
 - [ ] 05-03 How to play: text and screen
   - Wave: 1 | Depends on: - | Review: alone
