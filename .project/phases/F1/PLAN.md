@@ -73,6 +73,10 @@ the wider ring gaps (a look, no test row).
 - change (2026-12-04, /wcc:report, second check): Bass octave jumps instead of the hi-hat from level 4 (AV-08, AV-09).
   - The user dislikes the ticking noise hi-hat on the off-sixteenths from level 4; chosen: from level 4 the triangle bass jumps between root and octave in sixteenths, no hi-hat; from level 10 only the main arpeggio doubles.
   - Changed: SPEC.md "Sound"; ARCHITECTURE.md `MusicLayer = "bassOctaves" | "arp2" | "fastArp"`; DECISIONS "Bass octave jumps instead of the hi-hat". The AV_08 test follows the new layer names. The user re-checks AV-09.
+- bug (2026-12-04, /wcc:report, third check): No sound after returning from the background on the iPhone (AV-07).
+  - After F1-12 the music stopped when Safari went to the background, as wanted, but after returning it never came back, and after "Play" no sound at all was heard (effects included) until the page was reloaded.
+  - Probable cause: without the playback session iOS interrupts the audio context in the background; the context stays `interrupted` and its `suspend()`/`resume()` promises never settle, so the game resumes nothing. Not reproducible in the test browsers.
+  - Fix confirmed by the user: after the page was hidden the game closes the old audio context and creates a fresh one (on return, and again on the next tap if it does not run), keeping the mute setting; music starts at the latest with the first tap after returning. Changed: SPEC.md "Sound"; DECISIONS "Fresh audio context after the background". The user re-checks AV-07 and AV-09.
 
 ## Interfaces
 
@@ -293,6 +297,17 @@ Plans for the findings of the second check:
   - Adjusts: -
   - [x] Update README.md "Sound": on an iPhone the silent switch mutes the game like other web pages, and the sound stops when Safari goes to the background; the music sentences stay general (no layer names, no bpm figures); check the "Architecture" audio sentence still fits.
 
+Plans for the finding of the third check:
+
+- [x] F1-15 Fresh audio context after the background
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-07 | Tests: - (manual on the iPhone; existing e2e/sound.spec.ts and e2e/save.spec.ts must stay green)
+  - Reads: SPEC.md "Sound"; DECISIONS "Fresh audio context after the background", "No playback audio session"; ARCHITECTURE.md "Browser app" (`audio/`)
+  - Size: ~40 lines in 2 files
+  - Adjusts: -
+  - [x] In `src/app/audio/index.ts`: `setVisible(false)` stops the music, then closes the context (`close()`, errors ignored) and drops the engine, remembering that sound had been started; `setVisible(true)` and every `unlock()` with no engine after that create a fresh engine (context, master gain at the current mute setting, effects, music) and resume it, so the wanted loop restarts once it runs; `unlock()` with an engine whose context is not `running` (`interrupted` included) also replaces it with a fresh one instead of waiting on `suspend()`; Web Audio that fails stays silent as now; update the interface comments.
+  - [x] In `src/app/main.ts`: on `pageshow` call `sound.setVisible(document.visibilityState === "visible")`, so a page restored without `visibilitychange` does not stay silent; run `npx vitest run src/app`, `npm run e2e -- e2e/sound.spec.ts e2e/save.spec.ts e2e/pause.spec.ts`.
+
 ## Close
 
 - End-to-end: all tests (last phase of milestone 1), `npm run e2e` at 22a5898: 30 passed. Unit 224 passed, lint and typecheck green.
@@ -300,3 +315,4 @@ Plans for the findings of the second check:
 - Manual checks in CHECKS.md: AV-11, AV-01 (re-check), AV-07, AV-09, UI-08.
 - Findings from manual testing (F1-08 to F1-11): `npm run e2e` (all, milestone close) at 3b98a97: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
 - Second findings (F1-12 to F1-14): `npm run e2e` (all, milestone close) at 01fd912: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
+- Third finding (F1-15): `npm run e2e` (all, milestone close) at 93ac19a: 30 passed; unit 227 passed, lint and typecheck green; verifier: one documentation blocker (README "Architecture" still said the context is suspended) fixed, ARCHITECTURE "Flows / Background" and the young-context exception written into ARCHITECTURE, SPEC and DECISIONS. AV-07 and AV-09 are asked again.

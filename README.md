@@ -142,7 +142,8 @@ reloaded.
 - Browsers only allow sound after you touch the page, so the sound starts
   with your first tap anywhere on the page. While the game is in the
   background no music plays; a running game pauses. When you come back, the
-  menu tune starts again on the pause screen.
+  menu tune starts again on the pause screen, on an iPhone at the latest
+  with your next tap.
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.
@@ -411,7 +412,8 @@ The code has three parts:
   (`audio/music.ts`, a scheduler on the audio clock with two chiptune loops
   of square and triangle oscillators and noise: a calm menu loop and a game
   loop whose tempo and layers follow the level, plus an urgent tick), stops
-  the music and suspends the audio context while the page is hidden, and
+  the music and closes the audio context while the page is hidden (a fresh
+  one is built when it is visible again), and
   mutes through one master volume before the speakers. Without
   Web Audio the game stays silent and never fails. The screens in
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`

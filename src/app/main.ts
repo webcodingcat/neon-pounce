@@ -253,6 +253,11 @@ window.addEventListener("pagehide", () => {
   sound.setVisible(false);
   pauseGame();
 });
+// A page restored from the back-forward cache may get no visibilitychange; without this
+// it would stay silent.
+window.addEventListener("pageshow", () => {
+  sound.setVisible(document.visibilityState === "visible");
+});
 
 attachInput(
   boardCanvas,

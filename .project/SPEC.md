@@ -186,8 +186,11 @@ records the result in the manual check.
     and the context runs.
 - Effects: synthesised per event (placement, mis-tap, discard, ring clear,
   single-colour ring, life lost, game over).
-- The audio context is created and resumed on the first tap, and resumed on
-  every tap after the page was hidden (iOS sets it to `interrupted`).
+- The audio context is created and resumed on the first tap. When the page
+  is hidden the context is closed; a fresh one is created when the page is
+  visible again and on the next tap if it does not run and is interrupted
+  or older than about a second, keeping the mute
+  setting (iOS leaves an interrupted context silent for good).
 - The game sets no audio session type: on the iPhone the silent switch
   mutes the game like other web pages, and iOS stops the audio when Safari
   goes to the background. (`"playback"` kept Web Audio running in the

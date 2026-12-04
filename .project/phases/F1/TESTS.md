@@ -89,3 +89,5 @@ Earlier F1 plans: one writer (seven rows), in this order:
 2. E2e: e2e/pixels.ts and `Game.boardLayout()` in e2e/harness.ts first, then
    e2e/pause.spec.ts, e2e/howtoplay.spec.ts (UI_07 added, UI_03 left to
    F1-05), e2e/colours.spec.ts, ~280 lines.
+
+Finding of the third check (F1-15, fresh audio context after the background) has no row: AV-07 is manual, Chromium resumes the old context after the visibility override (E10), so the iPhone bug cannot be reproduced here; e2e/sound.spec.ts (mute across the session) stays green, and the user re-checks AV-07 and AV-09 on the phone at the close.
