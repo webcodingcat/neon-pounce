@@ -210,15 +210,15 @@ setVisible(visible: boolean): void; // hidden: stop the sequencer and suspend th
 
 Plans for the findings from manual testing:
 
-- [ ] F1-08 Cleaner scores like a cleared ring
+- [x] F1-08 Cleaner scores like a cleared ring
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: SCORE-03, UI-07, DOC-04 | Tests: src/core/game.test.ts (SCORE_03), src/app/screens/howtoplay.test.ts, src/docs.test.ts, sim/checks.test.ts
   - Reads: REQUIREMENTS.md SCORE-02, SCORE-03; SPEC.md "Game rules in numbers" (Score, Combo, Cleaner), "Simulation"; UI-SPEC.md "Views" (How to play page 7); DECISIONS "Cleaner scores like a cleared ring", "Sound event mapping"; this PLAN.md "Interfaces"
   - Size: ~40 lines in 2 files, plus the regenerated sim/report.md
   - Adjusts: - (SCORE_03 in src/core/game.test.ts contradicts the changed SCORE-03 and is rewritten by the test writer from TESTS.md before this plan)
-  - [ ] In `src/core/game.ts` `clean()`: a ring with at least one segment counts as cleared: combo by `nextCombo` (+1, capped), `longestCombo`, points by `clearPoints` with the multiplier of the level before any level-up, single-colour (with `singleColourRings` and the returned discard up to the maximum) only for a full ring; no placement points; an empty ring keeps score and combo; update the function comment.
-  - [ ] Page 7 of `howToPlayPages` in `src/app/screens/howtoplay.ts`: replace "It scores no points." by a line saying the cleaner scores the ring like a cleared ring and raises the combo (at most three lines, no number outside the tuning file).
-  - [ ] Run `npm test` (simulation checks included) and `npm run sim` to regenerate `sim/report.md`; if a check SIM-02 to SIM-06 fails, stop and report the measured values (no tuning change in this plan).
+  - [x] In `src/core/game.ts` `clean()`: a ring with at least one segment counts as cleared: combo by `nextCombo` (+1, capped), `longestCombo`, points by `clearPoints` with the multiplier of the level before any level-up, single-colour (with `singleColourRings` and the returned discard up to the maximum) only for a full ring; no placement points; an empty ring keeps score and combo; update the function comment.
+  - [x] Page 7 of `howToPlayPages` in `src/app/screens/howtoplay.ts`: replace "It scores no points." by a line saying the cleaner scores the ring like a cleared ring and raises the combo (at most three lines, no number outside the tuning file).
+  - [x] Run `npm test` (simulation checks included) and `npm run sim` to regenerate `sim/report.md`; if a check SIM-02 to SIM-06 fails, stop and report the measured values (no tuning change in this plan).
 
 - [ ] F1-09 Chiptune-arcade music loops
   - Wave: 1 | Depends on: - | Review: alone
