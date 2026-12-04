@@ -13,7 +13,7 @@ Play it at https://webcodingcat.github.io/neon-pounce/.
   <img src="docs/screenshots/start.png" alt="Start screen" width="200">
   <img src="docs/screenshots/game.png" alt="A game in level 2" width="200">
   <img src="docs/screenshots/howtoplay.png" alt="A page of How to play" width="200">
-  <img src="docs/screenshots/settings.png" alt="The settings: colour palettes, music and sound effects" width="200">
+  <img src="docs/screenshots/settings.png" alt="The settings: colour palettes and the switches Music, Sound effects, Reduced effects and Vibration" width="200">
 </p>
 
 ## How to play
@@ -39,7 +39,7 @@ Each piece keeps its spot — you only choose the ring.
 
 - Every piece after the first has a timer, shown as an arc around the centre
   disc that turns red in the last second. When it runs out, the piece is
-  lost and so is a life.
+  lost and so is a life. A lost life briefly shakes the board.
 - Tapping a ring whose slot is already taken is a mis-tap: the piece stays,
   and the timer loses 0.5 s, then 1 s, then 2 s, then 4 s for every further
   mis-tap on the same piece. Mis-taps on the first piece cost nothing.
@@ -49,6 +49,8 @@ Each piece keeps its spot — you only choose the ring.
 ### Rings, score and combo
 
 - When all six slots of a ring are filled, the ring clears and is empty again.
+  It flashes white, its pieces burst outwards, and its points rise from its
+  centre as "+<points>".
 - A ring of one colour is a single-colour ring: it scores triple and returns
   one discard (up to 5).
 - A placement scores 10 points, a cleared ring 100 points times the combo,
@@ -99,7 +101,7 @@ Points use the multiplier of the level before a level-up the placement causes.
 
 The start screen shows your best score; "Play" starts a game, "How to play"
 shows the rules in short and "Settings" lets you pick the colours of the
-pieces and turn music and sound effects on or off. At game over you see your score, your best score
+pieces and turn music, sound effects, reduced effects and vibration on or off. At game over you see your score, your best score
 (with "New best!" when you beat it), the level reached, your single-colour
 rings and your longest combo. "Again" starts a new game, "Menu" goes back to
 the start screen. The best score is kept in the browser on your device.
@@ -119,6 +121,17 @@ resume. Your choices are kept in the browser on your device.
   "Music" off no tune plays; with "Sound effects" off no effect sounds. The
   speaker button stays the master switch: muted, nothing plays, whatever the
   two switches say, and muting does not change them.
+- **Reduced effects** draws the game without glow and without moving effects:
+  no flight of a placed piece, no ring shaking at a mis-tap, no burst of a
+  cleared ring, no flight of a thrown-away piece, no rising points and no
+  board shake; the board shows the new state at once. The timer arc and the
+  red flash of a mis-tap stay. The pictures in "How to play" and the colour
+  previews lose their glow too. Until you touch the switch, it follows your
+  device's "reduce motion" setting; once you set it, your choice is kept.
+- **Vibration**, on by default, lets the phone vibrate at a mis-tap, a
+  cleared ring, a single-colour ring and a lost life. It shows only where the
+  browser can vibrate (not on an iPhone) and follows only this switch, not
+  the speaker button.
 
 ### Pause and saving
 
@@ -267,12 +280,23 @@ the restore after a reload and after a discarded tab; `e2e/howtoplay.spec.ts`
 opens "How to play" from the start and the pause screen and turns its pages;
 `e2e/pause.spec.ts` leaves a game through "Menu"; `e2e/settings.spec.ts`
 opens "Settings" from the start and the pause screen, chooses a palette and
-checks the board's colours, and checks that the palette and the two sound
-switches are kept across a reload;
+checks the board's colours, and checks that the palette, the two sound
+switches and "Reduced effects" are kept across a reload;
+`e2e/effects.spec.ts` checks "Reduced effects": the glow beside the centre
+disc is read from the canvas pixels (`e2e/pixels.ts`), with the switch on and
+off and with the browser asking for reduced motion before the switch was
+set, and the piece flight, the board shake and the score pop-up disappear
+with the switch on;
 `e2e/offline.spec.ts` waits for the service worker, switches the browser
 offline, reloads and plays a move.
 
-They use the harness in `e2e/harness.ts`. It fixes the game seed by replacing
+Two unit tests cover the effects without a browser:
+`src/app/render/animations.test.ts` checks which animations an event starts
+with and without reduced effects, and `src/app/haptics.test.ts` checks the
+vibration patterns, which one wins when a move has several events, and that
+nothing vibrates when the switch is off or the browser cannot vibrate.
+
+The end-to-end tests use the harness in `e2e/harness.ts`. It fixes the game seed by replacing
 `crypto.getRandomValues`, pauses the page clock and advances it frame by frame
 in 50 ms steps, and plays the same seed with the rules core in Node as a
 mirror. The mirror tells a test where to tap and what the HUD must show; a
@@ -431,11 +455,17 @@ The code has three parts:
   each frame, in the chosen colour set: `render/palettes.ts` holds the three
   palettes (six colours each, indexed by the core's colour number), and
   `setPalette` in `render/board.ts` switches them, rebuilding the sprites.
+  `setReducedEffects` there switches to sprites built without blur and drops
+  the glow of the timer arc.
   `render/pictures.ts` draws the still pictures of "How to play" with the
   same sprites. `render/animations.ts` turns the events of a step into short
-  animations (piece flight, mis-tap shake, ring burst, fly-off, centre
-  flash); they never change the state or delay input, and the frame loop
-  keeps drawing while one runs. `audio/index.ts` is the only audio entry
+  animations (piece flight, mis-tap shake, a white flash and burst of a
+  cleared ring, a rising score pop-up, fly-off, centre flash, and a board
+  shake that `drawBoard` applies as an offset); they never change the state
+  or delay input, and the frame loop keeps drawing while one runs. With
+  reduced effects only the red flashes of a mis-tap and of a lost piece are
+  kept. `haptics.ts` vibrates through `navigator.vibrate` where the browser
+  has it, one pattern per move, chosen from the move's events. `audio/index.ts` is the only audio entry
   point: it creates the Web Audio context on the first tap anywhere on the
   page, plays one sound effect per event (`audio/effects.ts`), runs the music
   (`audio/music.ts`, a scheduler on the audio clock with two chiptune loops
@@ -449,16 +479,19 @@ The code has three parts:
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
   (score, combo, level, lives, discards, pause and mute buttons), `pause.ts`,
   `settings.ts` (the palette choice with its previews and the switches
-  "Music" and "Sound effects"), `howtoplay.ts` (the
+  "Music", "Sound effects", "Reduced effects" and, where the browser can
+  vibrate, "Vibration"), `howtoplay.ts` (the
   pages of "How to play"; their text is built from the tuning file, so it
   follows every tuning change) and `gameover.ts`; `dom.ts` builds the shared
   buttons and switches, the pause and mute buttons included. `storage.ts` keeps the best
   score in `localStorage` under `neon-pounce:best` as
   `{"format":1,"score":...}`, the settings under `neon-pounce:settings` as
-  `{"format":1,"muted":...,"palette":...,"music":...,"effects":...}`
+  `{"format":1,"muted":...,"palette":...,"music":...,"effects":...,"reducedEffects":...,"vibration":...}`
   (everything but `muted` is optional and written only once set; a missing or
-  invalid `palette` reads as `"arcade"`, a missing or invalid `music` or
-  `effects` as on), and the running game
+  invalid `palette` reads as `"arcade"`, a missing or invalid `music`,
+  `effects` or `vibration` as on, and a missing `reducedEffects` follows the
+  device's reduced-motion setting, read at each start and not saved), and the
+  running game
   under `neon-pounce:save` as the core's game state in JSON (it carries its own
   `format` field). It drops a stored value it cannot read, a save after a full
   check of every field; when storage fails, the game plays on without saving.
