@@ -151,6 +151,19 @@ setVisible(visible: boolean): void; // hidden: stop the sequencer and suspend th
 // syncMusic also reads document.visibilityState itself (E10: never cached), so no loop starts while the page is hidden
 ```
 
+Changed by the second check (F1-12 to F1-14):
+
+```ts
+// src/app/audio/music.ts (replaces the layer names above; DECISIONS "Bass octave jumps instead of the hi-hat")
+export type MusicLayer = "bassOctaves" | "arp2" | "fastArp";
+// "bassOctaves" from level 4: triangle bass in sixteenths, alternating root and octave; no hi-hat anywhere
+// "arp2" from level 7: unchanged second, higher square arpeggio in eighths
+// "fastArp" from level 10: the main square arpeggio in sixteenths (the bass stays as bassOctaves)
+export function layersFor(level: number): readonly MusicLayer[]; // same signature, the names above in this order
+
+// src/app/audio/index.ts: Sound.unlock() no longer touches navigator.audioSession (DECISIONS "No playback audio session")
+```
+
 ## Plans
 
 - [x] F1-01 Palettes and ring gaps in the renderer
@@ -253,6 +266,33 @@ Plans for the findings from manual testing:
   - Size: ~40 lines in 1 file
   - Adjusts: -
   - [x] Update README.md: the cleaner scores like a cleared ring and raises the combo (an empty ring scores nothing, keeps the combo); combo text; "Sound": chiptune-arcade menu and game music, menu loop also on pause and game over, no music while the page is in the background, game music back on "Resume" and "Again"; no bpm figures in "How to play" (DOC-02 allows only tuning numbers); the sample output under "Simulation" and the "Architecture" music sentence follow `sim/report.md` and the new loops.
+
+Plans for the findings of the second check:
+
+- [ ] F1-12 No playback audio session
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-07 | Tests: - (manual on the iPhone; existing e2e/sound.spec.ts must stay green)
+  - Reads: SPEC.md "Sound"; DECISIONS "No playback audio session", "F1 iPhone background music fix"; this PLAN.md "Interfaces"
+  - Size: ~15 lines in 1 file
+  - Adjusts: -
+  - [ ] In `src/app/audio/index.ts`: remove `setPlaybackSession` and its call in the first `unlock()`, so the game sets no `navigator.audioSession.type`; update the `unlock` comment; the visibility handling of F1-10 stays as it is.
+  - [ ] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts`.
+
+- [ ] F1-13 Bass octave jumps instead of the hi-hat
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-08, AV-09 | Tests: src/app/audio/music.test.ts (AV_08)
+  - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Bass octave jumps instead of the hi-hat"; this PLAN.md "Interfaces"
+  - Size: ~40 lines in 1 file
+  - Adjusts: - (AV_08 in src/app/audio/music.test.ts uses the old layer names and is rewritten by the test writer from TESTS.md before this plan)
+  - [ ] In `src/app/audio/music.ts`: `MusicLayer = "bassOctaves" | "arp2" | "fastArp"` from levels 4, 7, 10; without `bassOctaves` the triangle bass plays in eighths as now, with it in sixteenths alternating root and octave on every sixteenth; `fastArp` doubles only the main square arpeggio (ARP16); the noise hi-hat goes; kick, snare, `arp2`, urgent tick, menu loop, tempo and scheduler unchanged; update the header and layer comments.
+
+- [ ] F1-14 Documentation
+  - Wave: 2 | Depends on: F1-12, F1-13 | Review: alone
+  - Requirements: DOC-01, DOC-02, DOC-03 | Tests: src/docs.test.ts (stays green)
+  - Reads: SPEC.md "Documentation", "Sound"; README.md "How to play" (Sound), "Architecture" (audio sentence)
+  - Size: ~5 lines in 1 file
+  - Adjusts: -
+  - [ ] Update README.md "Sound": on an iPhone the silent switch mutes the game like other web pages, and the sound stops when Safari goes to the background; the music sentences stay general (no layer names, no bpm figures); check the "Architecture" audio sentence still fits.
 
 ## Close
 

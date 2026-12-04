@@ -26,7 +26,7 @@ pixel samples as E11 says. Helpers, written first by the writer:
 | UI-06 | "Menu" on the pause screen shows the start screen without a game-over view, removes the save and leaves the best score unchanged (a game with points, best "—" before and after); "Play" then starts a new game | e2e | e2e/pause.spec.ts: Pause › UI_06 @webkit | F1-06 |
 | UI-07 | the pages hold the eight topics in order (position, place, mistap, discard, clear, joker, cleaner, levels), page 1 opens with the position sentence, every page has one to three lines | unit | src/app/screens/howtoplay.test.ts: HowToPlay › UI_07 | F1-05 |
 | UI-07 | from the start screen "How to play" opens on page 1; "Next" walks through the eight pages in topic order, each with a drawn picture (lit share above 1 %) and page 8 showing "Done"; "Back" returns one page; "Back" on page 1 and "Done" on the last page close the view to the start screen | e2e | e2e/howtoplay.spec.ts: HowToPlay › UI_07 @webkit | F1-05 |
-| AV-08 | table: tempo 120 at level 1, 140 at level 12 and beyond, rising with every level; layers none at levels 1 to 3, hi-hat from 4, second arpeggio from 7, `pulseBass` (sixteenths) from 10, and a layer once added stays at every higher level | unit | src/app/audio/music.test.ts: Music › AV_08 | F1-03, F1-09 |
+| AV-08 | table: tempo 120 at level 1, 140 at level 12 and beyond, rising with every level; layers none at levels 1 to 3, `bassOctaves` from 4, `arp2` from 7, `fastArp` from 10, and a layer once added stays at every higher level | unit | src/app/audio/music.test.ts: Music › AV_08 | F1-03, F1-09, F1-13 |
 | SCORE-03 | table, cleaner tapped with combo 2 unless stated: a mixed ring of five segments → ringCleared `{byCleaner: true, singleColour: false, combo: 3, points: 100 × multiplier × 3}`, score up by exactly those points (no placement points), combo 3, longest combo raised, no discard back, single-colour count unchanged; a ring of five segments of one colour → the same, not single-colour; combo at the maximum 6 stays 6 and scores × 6; the cleaner placement that causes a level-up scores with the multiplier of the level before; an empty ring → no ringCleared, score and combo (2) unchanged | unit | src/core/game.test.ts: Core › SCORE_03 | F1-08 |
 | AV-10 | table of stored settings: none, `{format 1, muted}` without palette, unknown palette → Arcade with `muted` kept and the key not removed; `savePalette` keeps a stored `muted: true` and writes `muted: false` when none is stored; `saveMuted` keeps a stored palette; a saved palette reads back | unit | src/app/storage.test.ts: Storage › AV_10 | F1-02 |
 | AV-10 | the "Colours" view offers Arcade, Candy and Signal with Arcade pressed by default and the centre segment of a game in Arcade colours; choosing Candy presses it, stores `palette: "candy"` beside `muted`, and the next game's centre segment shows the Candy colour; after a reload Candy is still pressed and the board still Candy | e2e | e2e/colours.spec.ts: Colours › AV_10 @webkit | F1-06 |
@@ -58,7 +58,25 @@ phone at the close. The cleaner text of "How to play" page 7 has no own row:
 UI-07 and DOC-04 keep their tests, UI-08 was confirmed. The simulation
 checks (sim/checks.test.ts) run unchanged with the new scoring.
 
+Findings of the second check (F1-12 to F1-14): the AV-08 layer names
+changed, so AV_08 is rewritten from the AV-08 row above and fails on the code
+before F1-13:
+
+| Requirement | Before | After |
+|-------------|--------|-------|
+| AV-08 | src/app/audio/music.test.ts AV_08: layers `hihat`, `arp2`, `pulseBass` from 4, 7, 10 | same test: layers `bassOctaves`, `arp2`, `fastArp` from 4, 7, 10; tempo as before |
+
+Dropping the playback audio session (F1-12) has no row: AV-07 is manual,
+`navigator.audioSession` exists in neither test browser (E9), and the
+background behaviour on an iPhone cannot be reproduced here; the user
+re-checks AV-07 and AV-09 on the phone at the close. The README sentence
+on the silent switch (F1-14) is covered by DOC-01 to DOC-03 as they stand.
+
 ## Writers
+
+Findings of the second check: one writer, unit only, ~10 lines:
+src/app/audio/music.test.ts (AV_08 layer names in `expectedLayers` and the
+comment).
 
 Findings from manual testing: one writer, unit only, ~70 lines:
 src/core/game.test.ts (SCORE_03 rewritten), src/app/audio/music.test.ts
