@@ -6,6 +6,7 @@ import { attachInput, type Swipe } from "./input.ts";
 import { computeLayout, type Layout } from "./layout.ts";
 import { createAnimations } from "./render/animations.ts";
 import { drawBoard, resizeCanvas } from "./render/board.ts";
+import { DEFAULT_PALETTE } from "./render/palettes.ts";
 import { muteButton } from "./screens/dom.ts";
 import { showGameOver } from "./screens/gameover.ts";
 import { showHowToPlay } from "./screens/howtoplay.ts";
@@ -88,7 +89,7 @@ function toStart(): void {
       startGame,
       mute,
       () => {
-        setScreen(showHowToPlay(overlayRoot, toStart));
+        setScreen(showHowToPlay(overlayRoot, toStart, DEFAULT_PALETTE));
       },
       () => {},
     ),
@@ -114,7 +115,7 @@ function toPause(): void {
   setScreen(
     showPause(overlayRoot, {
       onResume: resumeGame,
-      onHowToPlay: () => setScreen(showHowToPlay(overlayRoot, toPause)),
+      onHowToPlay: () => setScreen(showHowToPlay(overlayRoot, toPause, DEFAULT_PALETTE)),
       // The abandoned game is not offered as best (recorded only at game over).
       onNewGame: startGame,
     }),
