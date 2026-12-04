@@ -6,6 +6,20 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 2
 
+- [ ] 08 Effects and vibration: "Reduced effects" (following the device
+      until set), vibration on mis-tap, lost life and cleared ring, and the
+      bigger clear burst, score pop-up and board shake.
+      Requirements: AV-06, AV-14, AV-15 (adding the switches "Reduced
+      effects" and "Vibration" to the "Settings" view of phase 07).
+      Depends on: 07.
+      Success criteria:
+      1. With reduced effects on, the board has no glow and no animations;
+         with the device set to reduce motion it starts on.
+      2. On an Android phone mis-tap, lost life and cleared ring vibrate
+         while "Vibration" is on; on the iPhone the switch is hidden.
+      3. A cleared ring bursts with its points rising, a lost life shakes
+         the board, and the game stays smooth in level 12.
+      Stops for: manual check.
 - [ ] 07 Settings view: "Settings" replaces "Colours" on the start screen
       and is also reachable from the pause screen, with the palettes and the
       switches "Music" and "Sound effects" (the switches "Reduced effects"
