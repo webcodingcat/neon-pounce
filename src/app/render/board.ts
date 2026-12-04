@@ -9,6 +9,7 @@ import {
 } from "../../core/index.ts";
 import { computeLayout, type Layout, ringCentre, slotAngle } from "../layout.ts";
 import type { Animations } from "./animations.ts";
+import { DEFAULT_PALETTE, type PaletteId } from "./palettes.ts";
 import {
   BACKGROUND,
   buildSprites,
@@ -35,15 +36,24 @@ const TIMER_GLOW = [
 /** Ring indices and slot positions share the range 0..5. */
 const INDICES: (Position & RingIndex)[] = [0, 1, 2, 3, 4, 5];
 
-/** Sprites of the current layout and pixel ratio; rebuilt when either changes. */
+/** Sprites of the current layout, pixel ratio and palette; rebuilt when any changes. */
 let sprites: Sprites | null = null;
+/** Palette of the board's segments. */
+let palette: PaletteId = DEFAULT_PALETTE;
+
+/** Colours the board's segments with `id` from the next frame. */
+export function setPalette(id: PaletteId): void {
+  palette = id;
+}
 
 function pixelRatio(): number {
   return Math.min(window.devicePixelRatio || 1, MAX_DPR);
 }
 
 function spritesFor(l: Layout, dpr: number): Sprites {
-  if (!sprites || sprites.size !== l.size || sprites.dpr !== dpr) sprites = buildSprites(l, dpr);
+  if (!sprites || sprites.size !== l.size || sprites.dpr !== dpr || sprites.palette !== palette) {
+    sprites = buildSprites(l, dpr, palette);
+  }
   return sprites;
 }
 
@@ -54,7 +64,7 @@ export function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: n
   canvas.style.height = `${height}px`;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  sprites = buildSprites(computeLayout(width, height), dpr);
+  sprites = buildSprites(computeLayout(width, height), dpr, palette);
 }
 
 /**
