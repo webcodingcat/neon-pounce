@@ -247,7 +247,9 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
     sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
-    page's picture on a small canvas with the board's sprites; the sentence
+    page's picture on a small canvas through `render/pictures.ts`
+    `drawHowToPicture(canvas, topic, palette)`, which shares `drawOutlines(ctx,
+    l)` with `render/board.ts`; the sentence
     carries `data-testid="position-sentence"`, each page
     `data-testid="howto-page"` with `data-topic`. `screens/colours.ts`
     `showColours(root, current, onChoose, onBack): () => void`; each palette

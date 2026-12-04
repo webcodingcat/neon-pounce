@@ -146,15 +146,15 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
   - [x] Add `src/app/screens/colours.ts`: overlay "Colours", one button per palette with its name and a synchronously drawn preview (six rings, each filled with one colour, with `buildSprites`), white 2 px outline and `aria-pressed` on the chosen one, choosing keeps the view open, button "Back".
   - [x] Add the "Colours" button to `src/app/screens/start.ts` (`onColours` as new last parameter) and the styles to `src/app/style.css`.
 
-- [ ] F1-05 How to play pages with pictures
+- [x] F1-05 How to play pages with pictures
   - Wave: 3 | Depends on: F1-01, F1-04 (style.css) | Review: alone
   - Requirements: UI-07, UI-08, DOC-04 | Tests: src/app/screens/howtoplay.test.ts, e2e/howtoplay.spec.ts, src/docs.test.ts
   - Reads: UI-SPEC.md "Views" (How to play), "Board", "Building blocks"; SPEC.md "Game rules in numbers", "Manual test with a test person"; ARCHITECTURE.md "Browser app" (`screens/howtoplay.ts`); DECISIONS "How to play as short pages with pictures", "How to play has no heading"; EXPERIMENTS.md E11
   - Size: ~380 lines in 5 files
   - Adjusts: src/docs.test.ts DOC_04 and e2e/howtoplay.spec.ts UI_03 use `howToPlayPages` instead of `howToPlayText` (all lines of all pages in order, the sentence first); what they check stays.
-  - [ ] Replace `howToPlayText` with `howToPlayPages` in `src/app/screens/howtoplay.ts`: eight pages of at most three lines, numbers from the tuning file; `showHowToPlay` shows one page at a time with its picture, page dots, "Back"/"Next"/"Done", a horizontal swipe turns the page, always opens on page 1.
-  - [ ] Add `src/app/render/pictures.ts`: the eight still pictures drawn synchronously with the board's sprites in the chosen palette (the flight as a faint trail); styles in `src/app/style.css`.
-  - [ ] Adjust DOC_04 and UI_03 as listed under Adjusts.
+  - [x] Replace `howToPlayText` with `howToPlayPages` in `src/app/screens/howtoplay.ts`: eight pages of at most three lines, numbers from the tuning file; `showHowToPlay` shows one page at a time with its picture, page dots, "Back"/"Next"/"Done", a horizontal swipe turns the page, always opens on page 1.
+  - [x] Add `src/app/render/pictures.ts`: the eight still pictures drawn synchronously with the board's sprites in the chosen palette (the flight as a faint trail); styles in `src/app/style.css`.
+  - [x] Adjust DOC_04 and UI_03 as listed under Adjusts.
 
 - [ ] F1-06 App wiring: palette, Colours, Menu on pause, music modes
   - Wave: 4 | Depends on: F1-02, F1-03, F1-04, F1-05 | Review: alone
