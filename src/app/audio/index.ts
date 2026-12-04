@@ -12,8 +12,9 @@ export interface Sound {
    * Without an engine: creates a fresh context, master gain (at the current mute
    * setting), effects and music and calls resume(); the game sets no
    * navigator.audioSession type, so the iPhone silent switch mutes it like other web
-   * pages. With an engine whose context is not "running" ("interrupted" included): the
-   * old context is closed and replaced by a fresh one, since iOS may never resume it.
+   * pages. A "suspended" context younger than about 1 s gets resume() again; an
+   * "interrupted" or older one is closed and replaced by a fresh one, since iOS may
+   * never resume it.
    */
   unlock(): void;
   /** Master gain to 0 or 1 at once (E9); muting stops the music, unmuting restarts it. */
@@ -30,7 +31,8 @@ export interface Sound {
   /**
    * Hidden: stop the music scheduler, close the context (notes already scheduled fall
    * silent too) and drop the engine. Visible: if sound had been started, create a fresh
-   * engine and resume it; the wanted loop restarts from bar 1 once the context runs.
+   * engine (or keep a running or young one, as unlock() does) and resume it; the wanted
+   * loop restarts from bar 1 once the context runs.
    */
   setVisible(visible: boolean): void;
 }
@@ -40,7 +42,12 @@ interface Engine {
   master: GainNode;
   effects: Effects;
   music: Music;
+  /** performance.now() at creation. */
+  createdAt: number;
 }
+
+/** A "suspended" context younger than this may still be resuming and is kept. */
+const FRESH_MS = 1000;
 
 /** The page counts as hidden when the document says so (read at each call, E10). */
 function documentHidden(): boolean {
@@ -104,7 +111,13 @@ export function createSound(muted: boolean): Sound {
       master.gain.value = isMuted ? 0 : 1;
       master.connect(ctx.destination);
       ctx.onstatechange = syncMusic;
-      return { ctx, master, effects: createEffects(ctx, master), music: createMusic(ctx, master) };
+      return {
+        ctx,
+        master,
+        effects: createEffects(ctx, master),
+        music: createMusic(ctx, master),
+        createdAt: performance.now(),
+      };
     } catch {
       return null;
     }
@@ -138,6 +151,26 @@ export function createSound(muted: boolean): Sound {
     }
     started = true;
     resume(engine.ctx);
+  }
+
+  /**
+   * Makes sure a running or resuming engine exists: keeps a running one, resumes a young
+   * "suspended" one again, and replaces an "interrupted", older or missing one.
+   */
+  function ensureEngine(): void {
+    if (engine) {
+      const state = engine.ctx.state as string;
+      if (state === "running") {
+        syncMusic();
+        return;
+      }
+      if (state === "suspended" && performance.now() - engine.createdAt < FRESH_MS) {
+        resume(engine.ctx);
+        return;
+      }
+    }
+    dropEngine();
+    startEngine();
   }
 
   function fire(effects: Effects, event: GameEvent, events: readonly GameEvent[]): void {
@@ -177,9 +210,7 @@ export function createSound(muted: boolean): Sound {
   return {
     unlock(): void {
       if (unavailable) return;
-      if (engine?.ctx.state === "running") return;
-      dropEngine();
-      startEngine();
+      ensureEngine();
     },
     setMuted(muted: boolean): void {
       isMuted = muted;
@@ -227,12 +258,7 @@ export function createSound(muted: boolean): Sound {
         return;
       }
       if (unavailable || !started) return;
-      if (engine?.ctx.state === "running") {
-        syncMusic();
-        return;
-      }
-      dropEngine();
-      startEngine();
+      ensureEngine();
     },
   };
 }
