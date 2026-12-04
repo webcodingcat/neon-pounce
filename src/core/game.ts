@@ -141,6 +141,15 @@ function clean(state: GameState, ring: RingIndex, target: Slot[], tuning: Tuning
 }
 
 export function step(state: GameState, input: Input, tuning: Tuning = TUNING): StepResult {
+  // Pause and resume only flip the status; timer, spawn age and mis-taps stay.
+  if (input.type === "pause") {
+    if (state.status !== "playing") return { state, events: [] };
+    return { state: { ...state, status: "paused" }, events: [{ type: "paused" }] };
+  }
+  if (input.type === "resume") {
+    if (state.status !== "paused") return { state, events: [] };
+    return { state: { ...state, status: "playing" }, events: [{ type: "resumed" }] };
+  }
   if (state.status !== "playing") return { state, events: [] };
   switch (input.type) {
     case "tick":
@@ -150,8 +159,5 @@ export function step(state: GameState, input: Input, tuning: Tuning = TUNING): S
       // Input grace: taps and swipes right after a spawn are ignored.
       if (state.spawnAgeMs < tuning.graceMs) return { state, events: [] };
       return input.type === "tap" ? tap(state, input.ring, tuning) : swipe(state, tuning);
-    default:
-      // Pause and resume follow in phase 05.
-      return { state, events: [] };
   }
 }
