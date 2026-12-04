@@ -9,8 +9,8 @@ STATUS: DONE
 - Milestone: 2
 - Phase: none (milestone 2 done)
 - Base branch: wcc/milestone-2
-- Last done: milestone 2 done and tagged wcc-milestone-2; manual checks LVL-03, AV-14 and AV-15 fit on the phones.
-- Next: /wcc:release publishes v1.1.0. Still open from the v1.0.0 release: the user plays a complete game through the public URL, also offline and from the home screen.
+- Last done: milestone 2 merged into main and published as v1.1.0 (GitHub release, Pages site shows 1.1.0).
+- Next: /wcc:change plans the next milestone. Still open from the v1.0.0 release: the user plays a complete game through the public URL, also offline and from the home screen.
 
 ## Open manual checks
 
