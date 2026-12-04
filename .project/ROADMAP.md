@@ -19,17 +19,7 @@ Done: phases 01–05, F1; tag wcc-milestone-1; version v1.0.0
 
 ## Milestone 2: polish and balance (v1.1.0)
 
-- [ ] 06 Faster start: level 1 with 4.5 s and earlier level-ups in the
-      first levels, retuned until the simulation checks pass, README rules
-      table and "How to play" numbers following the tuning file.
-      Requirements: LVL-02, LVL-03.
-      Depends on: -.
-      Success criteria:
-      1. A new game gives 4.5 s per piece, level 2 comes at placement 8 and
-         level 3 at placement 18.
-      2. `npm run sim` passes all checks with the new table.
-      3. On the user's phone the first levels pick up pace quickly enough.
-      Stops for: manual check.
+- [x] 06 Faster start (LVL-02, LVL-03, SIM-03) → phases/06/
 - [ ] 07 Settings view: "Settings" replaces "Colours" on the start screen
       and is also reachable from the pause screen, with the palettes and the
       switches "Music" and "Sound effects" (the switches "Reduced effects"

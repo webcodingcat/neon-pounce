@@ -52,3 +52,18 @@ skill reads this file; it keeps the history for looking things up.
 - Why: Large targets under time pressure on a phone; a direction-free swipe is the simplest to learn.
 - Cost of change: low
 
+## 2026-12-03 Bot parameters and check limits
+
+- Type: assumption
+- Phase: spec
+- What: Bots as in SPEC.md "Simulation" (thinking times 600+500 ms and 900+1200 ms, error rates 2 % and 8 %, beginner takes the fullest fitting ring with probability 0.55 and ignores colour, skilled dial 0/0.25/0.5/0.75/1 with discard threshold `Math.round(5 × (1 − d))`), seeds 1–200; limits: first ring median ≤ 15 placements with 5–25 % later than 20 or never, skilled beats beginner in ≥ 90 % of seeds.
+- Why: Example values of decisions/soft-goals.md, changed where the feasibility check refuted them: a beginner spreading over all rings clears its first ring only at about placement 26 whatever the numbers, and "median ≤ 12" with "≥ 5 % later than 20" left no room; the changed bot and limit passed on four seed ranges (E1). Bots are not calibrated (IDEA.md).
+- Cost of change: low
+
+## 2026-12-03 Beginner goal is a median
+
+- Type: decision
+- Phase: idea
+- What: "Beginners reach at least level 4" holds in the median of the beginner bot's games.
+- Why: The user chose it; same measure as the goal for skilled players.
+- Cost of change: low

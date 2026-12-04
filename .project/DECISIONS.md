@@ -27,6 +27,31 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 06 closed before its manual check
+
+- Type: decision
+- Phase: phase 06
+- What: Phase 06 was merged into wcc/milestone-2 with LVL-03 still open; the check waits in STATUS.md for the end of the milestone.
+- Why: OPTIONS.md says "Chain phases: yes" and "Manual checks: at the end".
+- Cost of change: low
+
+## 2026-12-04 Phase 06 changes all balance values in one plan
+
+- Type: decision
+- Phase: phase 06
+- What: One plan sets the level table, the beginner thinking mean and the SIM-03 limit and regenerates sim/report.md; the documentation plan updates the README level table, the quoted `npm run sim` output, the beginner thinking time and the SIM-03 line, and SIM-08 is not asked again.
+- Why: The values only pass the simulation together (E14), and the README passages would otherwise describe the old bot.
+- Cost of change: low
+
+## 2026-12-04 Beginners reach level 7
+
+- Type: change
+- Phase: phase 06
+- What: Goal 2 rises to "beginners reach at least level 7 in the median", checked by SIM-03 on the beginner bot's games, and the beginner bot thinks 900 ms + exponential with mean 700 ms; the other bot values and check limits stay as in SPEC.md "Simulation" (skilled 600+500 ms, error rates 2 % and 8 %, beginner fill probability 0.55, skilled dial and discard threshold, seeds 1-200, first ring median <= 15 with 5-25 % late, skilled beats beginner in >= 90 % of seeds).
+- Why: With the faster start the beginner bot reached only level 3 (E13); the user said a beginner should reach at least level 7 and chose the faster bot, which passes all checks on four seed ranges (E14).
+- Cost of change: low
+- Replaces: 2026-12-03 Bot parameters and check limits; 2026-12-03 Beginner goal is a median
+
 ## 2026-12-04 Milestone 2: polish and balance
 
 - Type: change
@@ -704,14 +729,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The bag limits streaks of luck, the weighting makes blockades mostly the player's doing, the exclusion makes the start forgiving.
 - Cost of change: low
 
-## 2026-12-03 Bot parameters and check limits
-
-- Type: assumption
-- Phase: spec
-- What: Bots as in SPEC.md "Simulation" (thinking times 600+500 ms and 900+1200 ms, error rates 2 % and 8 %, beginner takes the fullest fitting ring with probability 0.55 and ignores colour, skilled dial 0/0.25/0.5/0.75/1 with discard threshold `Math.round(5 × (1 − d))`), seeds 1–200; limits: first ring median ≤ 15 placements with 5–25 % later than 20 or never, skilled beats beginner in ≥ 90 % of seeds.
-- Why: Example values of decisions/soft-goals.md, changed where the feasibility check refuted them: a beginner spreading over all rings clears its first ring only at about placement 26 whatever the numbers, and "median ≤ 12" with "≥ 5 % later than 20" left no room; the changed bot and limit passed on four seed ranges (E1). Bots are not calibrated (IDEA.md).
-- Cost of change: low
-
 ## 2026-12-03 Play sessions in the local network, install at release
 
 - Type: decision
@@ -838,14 +855,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: idea
 - What: Thinking time and error rate of the simulation bots are assumed values fixed in the spec, not calibrated against the user's real games; no local game log is built for it.
 - Why: The user chose it over a local log and export.
-- Cost of change: low
-
-## 2026-12-03 Beginner goal is a median
-
-- Type: decision
-- Phase: idea
-- What: "Beginners reach at least level 4" holds in the median of the beginner bot's games.
-- Why: The user chose it; same measure as the goal for skilled players.
 - Cost of change: low
 
 ## 2026-12-03 No minimum device, mouse counts as touch
