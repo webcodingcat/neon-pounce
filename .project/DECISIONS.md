@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Pause view layout details
+
+- Type: decision
+- Phase: phase 05
+- What: The hidden board is the class `board-hidden` on `#board`, the HUD has an 8 px column gap and a 4 px gap in its right group, and e2e lookups of "Play" use `exact: true`.
+- Why: "How to play" also matched "Play", and at 360 px the pause button pushed "LV" against the discard slots.
+- Cost of change: low
+
 ## 2026-12-04 Service worker claims the first visit
 
 - Type: decision

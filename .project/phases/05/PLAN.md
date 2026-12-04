@@ -121,15 +121,15 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - [x] `vite.config.ts`: `VitePWA` as in the Interfaces; `index.html`: `<link rel="icon">` for the SVG and `<link rel="apple-touch-icon">` with paths starting with `/` so Vite applies the base
   - [x] Check `npm run build` (manifest fields, icons and `index.html` in the precache, `version.json` not precached) and `NO_SW=1 npm run build` (manifest present, no registration script); run `npx playwright test e2e/offline.spec.ts`, then `npx playwright test e2e/game.spec.ts e2e/sound.spec.ts e2e/layout.spec.ts` (every test now runs under the service worker; save.spec and howtoplay.spec wait for 05-06)
 
-- [ ] 05-05 Screens: pause view, pause button, how-to-play entry
+- [x] 05-05 Screens: pause view, pause button, how-to-play entry
   - Wave: 2 | Depends on: 05-03 | Review: alone
   - Requirements: SAVE-01, UI-03 | Tests: - (through 05-06)
   - Reads: UI-SPEC "Building blocks", "Views" (Start, Pause, Resume after reload), "Behaviour" (accessibility); ARCHITECTURE "Browser app" (screens/); DECISIONS "One mute button and audio unlock", "HUD test ids hold bare numbers, one screen in the DOM"; CONTEXT.md; this plan's Interfaces
   - Size: ~140 lines in 6 files
-  - Adjusts: -
-  - [ ] `src/app/screens/dom.ts` `pauseButton`; `src/app/screens/hud.ts` takes `onPause` and shows the pause button before the mute button within the 48 px row
-  - [ ] `src/app/screens/pause.ts` `showPause`; `src/app/screens/start.ts` takes `onHowToPlay` and shows "How to play" after "Play"; `src/app/style.css` for the pause view and the hidden board class
-  - [ ] `src/app/main.ts`: pass no-op callbacks for the new parameters (05-06 wires them), then run `npm run typecheck`, `npm run lint` and `npx playwright test e2e/game.spec.ts e2e/sound.spec.ts e2e/layout.spec.ts --project mobile-chromium` (start screen and HUD changed; the new specs of 05-06 fail until it is done)
+  - Adjusts: e2e/harness.ts, e2e/howtoplay.spec.ts, e2e/offline.spec.ts: "Play" lookups use exact: true (what they check stays)
+  - [x] `src/app/screens/dom.ts` `pauseButton`; `src/app/screens/hud.ts` takes `onPause` and shows the pause button before the mute button within the 48 px row
+  - [x] `src/app/screens/pause.ts` `showPause`; `src/app/screens/start.ts` takes `onHowToPlay` and shows "How to play" after "Play"; `src/app/style.css` for the pause view and the hidden board class
+  - [x] `src/app/main.ts`: pass no-op callbacks for the new parameters (05-06 wires them), then run `npm run typecheck`, `npm run lint` and `npx playwright test e2e/game.spec.ts e2e/sound.spec.ts e2e/layout.spec.ts --project mobile-chromium` (start screen and HUD changed; the new specs of 05-06 fail until it is done)
 
 - [ ] 05-06 App: pause, background, saving and restore
   - Wave: 3 | Depends on: 05-01, 05-02, 05-04, 05-05 | Review: alone
