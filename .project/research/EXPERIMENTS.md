@@ -381,3 +381,22 @@ Report written to sim/report.md
 ```
 
 Pitfalls: the exponential tail decides, not the base or the error rate (700+exp(900) reaches only median level 6 at the same mean of 1.6 s; at L7's 3.3 s timer mean 1200 times out 13.5 % of pieces, mean 700 only 3.2 %). Error rate and fill probability alone cannot reach level 7; fill >= 0.85 breaks SIM-04. The beginner constants and the SIM-03 limit are module constants in `sim/bots.ts` and `sim/checks.ts`.
+
+## E15 A test-side probe tells music voices from effect voices in mobile-chromium under the paused fake clock (phase 07, AV-13)
+
+- Result: confirmed for mobile-chromium; mobile-webkit has no Web Audio (E9) and the probe stays inert there without errors.
+- Checked on: 2026-12-04, @playwright/test 1.65.2 (mobile-chromium `devices["Pixel 7"]` + `hasTouch`, mobile-webkit `devices["iPhone 13"]`), the real app built and served with `vite preview`, `e2e/harness.ts` (`Game.open`, `clock.install` + `pauseAt`, `fastForward` frames).
+- By: experiment (3 tests x 10 repeats in mobile-chromium, all passed; 1 in mobile-webkit)
+- Status: valid
+
+How: an init script returns early when `AudioNode`, `AudioDestinationNode` or `AudioScheduledSourceNode` is missing. Otherwise it wraps `AudioNode.prototype.connect` (records edges to an `AudioNode` only, returns the original result), records the node connected to `AudioDestinationNode` as master and the first node connected to each master as its music bus, and wraps `start` on `AudioScheduledSourceNode.prototype` and on `AudioBufferSourceNode.prototype` (it has its own `start`). On each `start` it walks the graph from the source to the node before the master: the bus means music, anything else an effect. A read returns music, effect and unknown counts, `master.gain.value`, `context.state` and `context.currentTime`.
+
+Observed: the first music starts are there right after `game.play()` with no frame (`resume().then(syncMusic)` ticks at once); right after Play there were 5 (menu loop briefly, then game loop). Later starts need frames and real time: 3 more took 22 to 133 frames (280 to 730 ms real time), so no fixed frame count is reliable. Game loop and menu loop classify as music, placement +2 effects, swipe-discard +1 effect, never unknown. A placement tap's effects are readable right after `game.tap()`. Muted, a window of "audio clock +0.5 s and at least 10 frames" (42 to 86 frames) gave 0 music starts and a tap 0 effects; unmuted the same window gave 6 to 7 music starts. mobile-webkit: read is `null`, no page errors.
+
+Consequences:
+
+- AV-13 is proved in mobile-chromium only, with this probe extending `e2e/audio-probe.ts`; the master reading for AV-05 stays.
+- The music bus stays the first node connected to the master, and effects connect their per-voice envelope to the master only when they play; an effects bus created before the music would need a different probe rule.
+- "Music plays" is a condition polled while stepping frames, deadline about 3 s; "no music" is 0 music starts while the audio clock advances 0.5 s and at least 10 frames pass, paired with the same window giving starts when music is on; cheapest on the start screen. Count deltas, not totals.
+
+Pitfalls: `currentTime` stays 0 for about 0.3 s after "running"; classify at `start()` time, since `onended` disconnects the graph.
