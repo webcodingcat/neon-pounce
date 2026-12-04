@@ -829,45 +829,85 @@ describe("Core", () => {
   describe("SCORE_03", () => {
     const placements = TUNING.bonusFromPlacement;
     const level = levelForPlacements(placements);
+    const nextUp = levelRow(level + 1).fromPlacement;
+    const segments = (colours: number[]): Slot[] => [
+      ...colours.map((c): Slot => ({ kind: "segment", colour: c as Colour })),
+      null,
+    ];
     it.each([
-      { name: "mixed ring", colours: [0, 1, 0, 1, 1] },
-      { name: "single-colour ring", colours: [1, 1, 1, 1, 1] },
-    ])("$name", ({ colours }) => {
-      const slots: Slot[] = [
-        ...colours.map((c): Slot => ({ kind: "segment", colour: c as Colour })),
-        null,
-      ];
-      const before = withRing(
-        ready(23, {
-          current: { kind: "cleaner" },
-          placements,
-          level,
-          timerMs: 3000,
-          score: 500,
-          discards: 2,
-          combo: 2,
-          longestCombo: 3,
-          singleColourRings: 1,
-        }),
-        1,
-        slots,
-      );
-      const { state, events } = step(before, { type: "tap", ring: 1 });
-      expect(state.score).toBe(500);
-      expect(state.discards).toBe(2);
-      expect(state.combo).toBe(2);
-      expect(state.longestCombo).toBe(3);
-      expect(state.singleColourRings).toBe(1);
-      expect(eventOf(events, "ringCleared")).toEqual({
-        type: "ringCleared",
-        ring: 1,
-        singleColour: false,
-        byCleaner: true,
+      { name: "mixed ring", slots: segments([0, 1, 0, 1, 1]), combo: 2, placements, level },
+      {
+        name: "single-colour ring of five",
+        slots: segments([1, 1, 1, 1, 1]),
         combo: 2,
-        points: 0,
-      });
-      expect(types(events)).not.toContain("discardReturned");
-    });
+        placements,
+        level,
+      },
+      {
+        name: "combo at the maximum",
+        slots: segments([0, 1, 0, 1, 1]),
+        combo: TUNING.comboMax,
+        placements,
+        level,
+      },
+      {
+        name: "the placement that causes a level-up",
+        slots: segments([0, 1, 0, 1, 1]),
+        combo: 2,
+        placements: nextUp - 1,
+        level,
+      },
+      {
+        name: "empty ring",
+        slots: [null, null, null, null, null, null] as Slot[],
+        combo: 2,
+        placements,
+        level,
+      },
+    ])(
+      "$name",
+      ({ slots, combo: comboBefore, placements: placementsBefore, level: levelBefore }) => {
+        const before = withRing(
+          ready(23, {
+            current: { kind: "cleaner" },
+            placements: placementsBefore,
+            level: levelBefore,
+            timerMs: 3000,
+            score: 500,
+            discards: 2,
+            combo: comboBefore,
+            longestCombo: comboBefore,
+            singleColourRings: 1,
+          }),
+          1,
+          slots,
+        );
+        const { state, events } = step(before, { type: "tap", ring: 1 });
+        expect(state.discards).toBe(2);
+        expect(state.singleColourRings).toBe(1);
+        expect(types(events)).not.toContain("discardReturned");
+        expect(types(events)).not.toContain("placed");
+        if (slots.every((s) => s === null)) {
+          expect(types(events)).not.toContain("ringCleared");
+          expect(state.score).toBe(500);
+          expect(state.combo).toBe(comboBefore);
+          return;
+        }
+        const combo = Math.min(comboBefore + 1, TUNING.comboMax);
+        const points = Math.round(TUNING.clearPoints * levelRow(levelBefore).multiplier * combo);
+        expect(eventOf(events, "ringCleared")).toEqual({
+          type: "ringCleared",
+          ring: 1,
+          singleColour: false,
+          byCleaner: true,
+          combo,
+          points,
+        });
+        expect(state.score).toBe(500 + points);
+        expect(state.combo).toBe(combo);
+        expect(state.longestCombo).toBe(combo);
+      },
+    );
   });
 
   it("SAVE_01", () => {
