@@ -353,4 +353,51 @@ describe("Storage", () => {
       expect(raw === null ? null : JSON.parse(raw)).toEqual(settings);
     });
   });
+
+  describe("AV_14", () => {
+    const cases: {
+      name: string;
+      stored?: Record<string, unknown>;
+      act?: () => void;
+      vibration: boolean;
+      muted: boolean;
+      palette: PaletteId;
+      settings: Record<string, unknown> | null;
+    }[] = [
+      {
+        name: "nothing stored",
+        vibration: true,
+        muted: false,
+        palette: "arcade",
+        settings: null,
+      },
+      {
+        name: "saving vibration off keeps muted and palette",
+        stored: { format: 1, muted: true, palette: "candy" },
+        act: () => saveSettings({ vibration: false }),
+        vibration: false,
+        muted: true,
+        palette: "candy",
+        settings: { format: 1, muted: true, palette: "candy", vibration: false },
+      },
+      {
+        name: "an invalid vibration value",
+        stored: { format: 1, muted: true, palette: "signal", vibration: "no" },
+        vibration: true,
+        muted: true,
+        palette: "signal",
+        settings: { format: 1, muted: true, palette: "signal", vibration: "no" },
+      },
+    ];
+    it.each(cases)("$name", ({ stored, act, vibration, muted, palette, settings }) => {
+      if (stored) store.setItem(SETTINGS_KEY, JSON.stringify(stored));
+      act?.();
+      const loaded = loadSettings();
+      expect(loaded.vibration).toBe(vibration);
+      expect(loaded.muted).toBe(muted);
+      expect(loaded.palette).toBe(palette);
+      const raw = store.getItem(SETTINGS_KEY);
+      expect(raw === null ? null : JSON.parse(raw)).toEqual(settings);
+    });
+  });
 });

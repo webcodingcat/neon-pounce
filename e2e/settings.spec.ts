@@ -148,4 +148,24 @@ test.describe("Settings", () => {
     await back(page).click();
     await expect(mute).toHaveAttribute("aria-pressed", "false");
   });
+
+  test("AV_06_Switch @webkit", async ({ page }, testInfo) => {
+    const game = await Game.open(page, testInfo);
+    const reduced = page.getByRole("switch", { name: "Reduced effects", exact: true });
+
+    await openSettings(page);
+    await expect(reduced).toBeVisible();
+    await expect(reduced).toHaveAttribute("aria-checked", "false");
+    await reduced.click();
+    await expect(reduced).toHaveAttribute("aria-checked", "true");
+    await expect
+      .poll(() => storedSettings(page), { timeout: 2_000 })
+      .toMatchObject({ reducedEffects: true });
+    await back(page).click();
+
+    await game.reload();
+    await openSettings(page);
+    await expect(reduced).toBeVisible();
+    await expect(reduced).toHaveAttribute("aria-checked", "true");
+  });
 });
