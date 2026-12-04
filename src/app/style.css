@@ -288,7 +288,7 @@ canvas {
 /* How to play (UI-SPEC.md "Views"): the position sentence large, then compact lines. */
 .howto-sentence {
   margin: 0;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: bold;
   line-height: 1.25;
   text-shadow: 0 0 8px #22e6ff;
