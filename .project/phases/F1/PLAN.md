@@ -47,3 +47,128 @@ Requirements: UI-06, UI-07, UI-08, AV-07, AV-08, AV-09, AV-10, AV-11.
   - Chosen: centres at 35 %, radius 14 %, gap 7 %; the outer edge stays.
   - Changed: UI-SPEC.md "Board". Tap mapping (MOVE-10) follows the layout;
     its tests read the layout, not fixed numbers.
+
+Manual at the close (CHECKS.md): AV-07, AV-09, AV-11, UI-08, and AV-01 for
+the wider ring gaps (a look, no test row).
+
+## Interfaces
+
+```ts
+// src/app/render/palettes.ts (new)
+export type PaletteId = "arcade" | "candy" | "signal";
+export const PALETTE_IDS: readonly PaletteId[];            // ["arcade", "candy", "signal"], the order of the "Colours" view
+export const PALETTE_NAMES: Record<PaletteId, string>;     // "Arcade", "Candy", "Signal" (button names)
+export const PALETTES: Record<PaletteId, readonly string[]>; // six "#rrggbb" each, index = core Colour (UI-SPEC.md "Colours")
+export const DEFAULT_PALETTE: PaletteId;                   // "arcade"
+export function isPaletteId(value: unknown): value is PaletteId;
+
+// src/app/render/sprites.ts (changed; PALETTE removed)
+export function buildSprites(l: Layout, dpr: number, palette: PaletteId): Sprites;
+
+// src/app/render/board.ts (added; drawBoard and resizeCanvas keep their signatures)
+export function setPalette(id: PaletteId): void;            // the board's sprite cache keys on size, pixel ratio and palette
+
+// src/app/storage.ts (added)
+export function loadPalette(): PaletteId;                   // missing settings, missing or unknown "palette" -> "arcade"; never removes a key for an unknown palette
+export function savePalette(id: PaletteId): void;           // writes { format: 1, muted, palette }, muted as stored (false if none)
+// saveMuted(muted) keeps a stored valid "palette" and adds no field otherwise
+
+// src/app/audio/music.ts (changed)
+export type MusicLayer = "hihat" | "arp2" | "pulseBass";   // from level 4, 7, 10 (SPEC.md "Sound")
+export function tempoFor(level: number): number;            // 110 at level <= 1, linear to 150 at level >= 12
+export function layersFor(level: number): readonly MusicLayer[]; // layers playing at a level, in the order above
+export interface Music {
+  start(level: number): void;     // game loop
+  startMenu(): void;              // calm menu loop, about 90 bpm, no drums
+  setLevel(level: number): void;  // tempo and layers from the next bar; no-op unless the game loop plays
+  setUrgent(urgent: boolean): void; // driving tick on every sixteenth from the next step; game loop only
+  stop(): void;
+  readonly playing: boolean;
+}
+
+// src/app/audio/index.ts (Sound, added)
+startMenuMusic(): void;           // wanted menu loop; plays when running, unmuted and visible
+setUrgent(urgent: boolean): void;
+
+// src/app/screens/howtoplay.ts (howToPlayText and HowToPlayText removed)
+export type HowToTopic = "position" | "place" | "mistap" | "discard" | "clear" | "joker" | "cleaner" | "levels";
+export interface HowToPage { topic: HowToTopic; lines: string[]; } // at most three lines; page 1: lines[0] === POSITION_SENTENCE
+export function howToPlayPages(tuning?: Tuning): HowToPage[];      // eight pages in the order of the topics above
+export function showHowToPlay(root: HTMLElement, onBack: () => void, palette: PaletteId): () => void;
+// DOM: each page data-testid="howto-page" data-topic=<topic>, holding one <canvas> picture;
+// the sentence data-testid="position-sentence"; buttons "Back" and "Next" ("Done" on the last page).
+
+// src/app/render/pictures.ts (new, used by howtoplay.ts)
+export function drawHowToPicture(canvas: HTMLCanvasElement, topic: HowToTopic, palette: PaletteId): void; // synchronous
+
+// src/app/screens/colours.ts (new)
+export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id: PaletteId) => void, onBack: () => void): () => void;
+// one <button> per palette named by PALETTE_NAMES, holding a preview <canvas>; aria-pressed="true" on the chosen one
+
+// src/app/screens/start.ts: showStart(root, best, onPlay, mute, onHowToPlay, onColours)
+// src/app/screens/pause.ts: PauseActions gains onMenu(): void; button "Menu" after "New game"
+```
+
+## Plans
+
+- [ ] F1-01 Palettes and ring gaps in the renderer
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-10, AV-11 | Tests: - (AV-10 proved in e2e/colours.spec.ts after F1-06)
+  - Reads: UI-SPEC.md "Colours", "Board"; ARCHITECTURE.md "Browser app" (`render/`); EXPERIMENTS.md E11
+  - Size: ~90 lines in 4 files
+  - Adjusts: -
+  - [ ] Add `src/app/render/palettes.ts` with the three palettes of UI-SPEC.md; `buildSprites` in `src/app/render/sprites.ts` takes the palette and `PALETTE` goes; `src/app/render/board.ts` gets `setPalette` and keys its sprite cache on size, pixel ratio and palette.
+  - [ ] Set ring centres to 0.35 and ring radius to 0.14 of the board size in `src/app/layout.ts`.
+
+- [ ] F1-02 Palette setting in storage
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-10 | Tests: src/app/storage.test.ts
+  - Reads: ARCHITECTURE.md "Browser app" (`storage.ts`), "Save format"
+  - Size: ~60 lines in 1 file
+  - Adjusts: -
+  - [ ] Add `loadPalette` and `savePalette` to `src/app/storage.ts`; `saveMuted` keeps a stored palette; the settings shape check accepts an optional `palette` and an unknown one reads as Arcade without dropping `muted`.
+
+- [ ] F1-03 Menu loop and tension in the music
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-07, AV-08, AV-09 | Tests: src/app/audio/music.test.ts
+  - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Music loop and mix", "Sound plays only on a running context"; EXPERIMENTS.md E9
+  - Size: ~240 lines in 2 files
+  - Adjusts: -
+  - [ ] In `src/app/audio/music.ts`: `tempoFor` from 110 to 150 bpm, `layersFor` and the three layers (sixteenth hi-hat, higher second arpeggio, pulsing bass) switched per bar, the urgent tick, and a calm menu loop (about 90 bpm, pad and soft arpeggio, no drums).
+  - [ ] In `src/app/audio/index.ts`: `startMenuMusic` and `setUrgent`; the wanted music is menu, game or none, and the existing rules (running context, unmuted, visible) decide when it plays.
+
+- [ ] F1-04 Colours view
+  - Wave: 2 | Depends on: F1-01 | Review: alone
+  - Requirements: AV-10 | Tests: e2e/colours.spec.ts (green after F1-06)
+  - Reads: UI-SPEC.md "Colours", "Building blocks", "Views" (Start, Colours); ARCHITECTURE.md "Browser app" (`screens/`); EXPERIMENTS.md E11
+  - Size: ~140 lines in 3 files
+  - Adjusts: -
+  - [ ] Add `src/app/screens/colours.ts`: overlay "Colours", one button per palette with its name and a synchronously drawn preview (six rings, each filled with one colour, with `buildSprites`), white 2 px outline and `aria-pressed` on the chosen one, choosing keeps the view open, button "Back".
+  - [ ] Add the "Colours" button to `src/app/screens/start.ts` (`onColours` as new last parameter) and the styles to `src/app/style.css`.
+
+- [ ] F1-05 How to play pages with pictures
+  - Wave: 3 | Depends on: F1-01, F1-04 (style.css) | Review: alone
+  - Requirements: UI-07, UI-08, DOC-04 | Tests: src/app/screens/howtoplay.test.ts, e2e/howtoplay.spec.ts, src/docs.test.ts
+  - Reads: UI-SPEC.md "Views" (How to play), "Board", "Building blocks"; SPEC.md "Game rules in numbers", "Manual test with a test person"; ARCHITECTURE.md "Browser app" (`screens/howtoplay.ts`); DECISIONS "How to play as short pages with pictures", "How to play has no heading"; EXPERIMENTS.md E11
+  - Size: ~380 lines in 5 files
+  - Adjusts: src/docs.test.ts DOC_04 and e2e/howtoplay.spec.ts UI_03 use `howToPlayPages` instead of `howToPlayText` (all lines of all pages in order, the sentence first); what they check stays.
+  - [ ] Replace `howToPlayText` with `howToPlayPages` in `src/app/screens/howtoplay.ts`: eight pages of at most three lines, numbers from the tuning file; `showHowToPlay` shows one page at a time with its picture, page dots, "Back"/"Next"/"Done", a horizontal swipe turns the page, always opens on page 1.
+  - [ ] Add `src/app/render/pictures.ts`: the eight still pictures drawn synchronously with the board's sprites in the chosen palette (the flight as a faint trail); styles in `src/app/style.css`.
+  - [ ] Adjust DOC_04 and UI_03 as listed under Adjusts.
+
+- [ ] F1-06 App wiring: palette, Colours, Menu on pause, music modes
+  - Wave: 4 | Depends on: F1-02, F1-03, F1-04, F1-05 | Review: alone
+  - Requirements: UI-06, AV-07, AV-08, AV-10 | Tests: e2e/pause.spec.ts, e2e/colours.spec.ts, e2e/howtoplay.spec.ts
+  - Reads: UI-SPEC.md "Views"; SPEC.md "Sound"; ARCHITECTURE.md "Browser app", "Flows", "Save format"; DECISIONS "Menu button on the pause screen discards the game", "One mute button and audio unlock", "Extra save points and paused frame loop"; F1 CONTEXT.md
+  - Size: ~130 lines in 2 files
+  - Adjusts: -
+  - [ ] Add "Menu" to `src/app/screens/pause.ts` (`onMenu`); in `src/app/main.ts` it stops the music, calls `clearSave()`, leaves the best score alone and shows the start screen.
+  - [ ] In `src/app/main.ts`: load the palette at boot and pass it to board, "How to play" and "Colours"; choosing saves it and calls `setPalette`; menu loop on start, Colours and How to play from the start screen, game loop on play, `setUrgent` from the frame loop when the timer is below a third of the level's full time; one document `pointerup` listener unlocks the audio instead of the click and canvas listeners.
+
+- [ ] F1-07 Documentation
+  - Wave: 5 | Depends on: F1-06 | Review: alone
+  - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
+  - Reads: SPEC.md "Documentation"; README.md; this PLAN.md "Interfaces"
+  - Size: ~60 lines in 1 file
+  - Adjusts: -
+  - [ ] Update README.md: "How to play" (Pause "Menu", "Colours" and the three palettes, the paged "How to play", menu and game music) and "Architecture" (`render/palettes.ts`, `render/pictures.ts`, `screens/colours.ts`, the optional `palette` in the settings key); numbers only from the tuning file.
