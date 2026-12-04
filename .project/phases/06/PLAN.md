@@ -44,3 +44,7 @@ None new. The phase changes only values: the level rows of `TUNING`
     change the SIM-03 line in "Checks" to "level 7 or higher". Check that
     the in-game "How to play" needs no change, since its timer numbers come
     from the tuning file. Then run `npx vitest run src/docs.test.ts`.
+
+## Close
+
+- `npm run e2e` (all) at ba76afa: 30 passed; unit 275 passed, lint and typecheck green; verifier: no blockers, no architecture differences. Closed before its manual check LVL-03 (Chain phases, manual checks at the end).

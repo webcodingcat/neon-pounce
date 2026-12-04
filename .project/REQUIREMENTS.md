@@ -187,7 +187,7 @@ until a milestone takes it in.
 | RULE-06 | 02 | yes |
 | RULE-07 | 02 | yes |
 | LVL-01 | 02 | yes |
-| LVL-02 | 02, 06 | |
+| LVL-02 | 02, 06 | yes |
 | SCORE-01 | 02 | yes |
 | SCORE-02 | 02 | yes |
 | SCORE-03 | F1 | yes |
@@ -202,7 +202,7 @@ until a milestone takes it in.
 | GEN-04 | 01 | yes |
 | SIM-01 | 01 | yes |
 | SIM-02 | 03 | yes |
-| SIM-03 | 03, 06 | |
+| SIM-03 | 03, 06 | yes |
 | SIM-04 | 03 | yes |
 | SIM-05 | 03 | yes |
 | SIM-06 | 03 | yes |
@@ -235,7 +235,7 @@ until a milestone takes it in.
 | PWA-02 | 01 | yes |
 | PLAY-01 | 01 | yes |
 | PLAY-02 | 02 | yes |
-| LVL-03 | 06 | |
+| LVL-03 | 06 | manual check open |
 | AV-12 | 07 | |
 | AV-13 | 07 | |
 | AV-06 | 08 | |

@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 06 closed before its manual check
+
+- Type: decision
+- Phase: phase 06
+- What: Phase 06 was merged into wcc/milestone-2 with LVL-03 still open; the check waits in STATUS.md for the end of the milestone.
+- Why: OPTIONS.md says "Chain phases: yes" and "Manual checks: at the end".
+- Cost of change: low
+
 ## 2026-12-04 Phase 06 changes all balance values in one plan
 
 - Type: decision
