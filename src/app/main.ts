@@ -122,9 +122,10 @@ function startGame(): void {
   redraw();
 }
 
-/** The pause view over the hidden board; the state is paused already. */
+/** The pause view over the hidden board; the state is paused already. The menu loop plays. */
 function toPause(): void {
   setBoardHidden(true);
+  sound.startMenuMusic();
   setScreen(
     showPause(overlayRoot, {
       onResume: resumeGame,
@@ -138,7 +139,6 @@ function toPause(): void {
 
 /** "Menu" on the pause screen: the game is discarded without a game over; the best score stays. */
 function abandonGame(): void {
-  sound.stopMusic();
   clearSave();
   toStart();
 }
@@ -148,7 +148,6 @@ function pauseGame(): void {
   if (state?.status !== "playing") return;
   state = step(state, { type: "pause" }).state;
   saveGame(state);
-  sound.stopMusic();
   toPause();
 }
 
@@ -179,7 +178,7 @@ function restoreOrStart(): void {
 }
 
 function finishGame(s: GameState): void {
-  sound.stopMusic();
+  sound.startMenuMusic();
   clearSave();
   const stored = loadBest();
   const newBest = s.score > stored;
@@ -245,11 +244,15 @@ document.addEventListener("pointerup", () => sound.unlock());
 // Visibility is read at each event (E10); a page that becomes visible again stays paused.
 document.addEventListener("visibilitychange", () => {
   const visible = document.visibilityState === "visible";
-  if (!visible) pauseGame();
+  // Music stops before the pause view asks for the menu loop, so nothing starts while hidden.
   sound.setVisible(visible);
+  if (!visible) pauseGame();
 });
 // On unload pagehide comes before visibilitychange; both leave the same paused save.
-window.addEventListener("pagehide", pauseGame);
+window.addEventListener("pagehide", () => {
+  sound.setVisible(false);
+  pauseGame();
+});
 
 attachInput(
   boardCanvas,

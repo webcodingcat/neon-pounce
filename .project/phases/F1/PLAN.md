@@ -125,6 +125,25 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
 // src/app/screens/pause.ts: PauseActions gains onMenu(): void; button "Menu" after "New game"
 ```
 
+Changed by the findings from manual testing (F1-08 to F1-11); no signature
+changes, only meanings:
+
+```ts
+// src/core/types.ts (unchanged shape) — a cleaner on a ring with at least one segment emits
+// { type: "ringCleared", ring, byCleaner: true, singleColour: <ring full && isSingleColour>,
+//   combo: <combo after this clear, max comboMax>, points: clearPoints(multiplier before any level-up, singleColour, combo) };
+// no "placed" event and no placement points for a cleaner; on an empty ring only "cleaned", score and combo unchanged.
+
+// src/app/audio/music.ts
+export function tempoFor(level: number): number;  // 120 at level <= 1, linear to 140 at level >= 12
+// MusicLayer keeps "hihat" | "arp2" | "pulseBass" (DECISIONS "F1 music layer names");
+// "pulseBass" now names the level-10 layer: main arpeggio and bass in sixteenths (SPEC.md "Sound").
+
+// src/app/audio/index.ts (Sound, same methods)
+setVisible(visible: boolean): void; // hidden: stop the sequencer and suspend the context; visible: resume, the wanted loop restarts from bar 1 once the context runs
+// syncMusic also reads document.visibilityState itself (E10: never cached), so no loop starts while the page is hidden
+```
+
 ## Plans
 
 - [x] F1-01 Palettes and ring gaps in the renderer
@@ -189,8 +208,48 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
   - Adjusts: -
   - [x] Update README.md: "How to play" (Pause "Menu", "Colours" and the three palettes, the paged "How to play", menu and game music) and "Architecture" (`render/palettes.ts`, `render/pictures.ts`, `screens/colours.ts`, the optional `palette` in the settings key); numbers only from the tuning file.
 
+Plans for the findings from manual testing:
+
+- [x] F1-08 Cleaner scores like a cleared ring
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: SCORE-03, UI-07, DOC-04 | Tests: src/core/game.test.ts (SCORE_03), src/app/screens/howtoplay.test.ts, src/docs.test.ts, sim/checks.test.ts
+  - Reads: REQUIREMENTS.md SCORE-02, SCORE-03; SPEC.md "Game rules in numbers" (Score, Combo, Cleaner), "Simulation"; UI-SPEC.md "Views" (How to play page 7); DECISIONS "Cleaner scores like a cleared ring", "Sound event mapping"; this PLAN.md "Interfaces"
+  - Size: ~40 lines in 2 files, plus the regenerated sim/report.md
+  - Adjusts: - (SCORE_03 in src/core/game.test.ts contradicts the changed SCORE-03 and is rewritten by the test writer from TESTS.md before this plan)
+  - [x] In `src/core/game.ts` `clean()`: a ring with at least one segment counts as cleared: combo by `nextCombo` (+1, capped), `longestCombo`, points by `clearPoints` with the multiplier of the level before any level-up, single-colour (with `singleColourRings` and the returned discard up to the maximum) only for a full ring; no placement points; an empty ring keeps score and combo; update the function comment.
+  - [x] Page 7 of `howToPlayPages` in `src/app/screens/howtoplay.ts`: replace "It scores no points." by a line saying the cleaner scores the ring like a cleared ring and raises the combo (at most three lines, no number outside the tuning file).
+  - [x] Run `npm test` (simulation checks included) and `npm run sim` to regenerate `sim/report.md`; if a check SIM-02 to SIM-06 fails, stop and report the measured values (no tuning change in this plan).
+
+- [x] F1-09 Chiptune-arcade music loops
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-08, AV-09 | Tests: src/app/audio/music.test.ts (AV_08)
+  - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Chiptune music, menu loop on pause and game over, silence in the background", "Music loop and mix", "F1 music layer names"; EXPERIMENTS.md E9; this PLAN.md "Interfaces"
+  - Size: ~220 lines in 1 file
+  - Adjusts: - (AV_08 in src/app/audio/music.test.ts contradicts the changed AV-08 tempo range and is rewritten by the test writer from TESTS.md before this plan)
+  - [x] In `src/app/audio/music.ts`: `tempoFor` from 120 at level 1 to 140 at level 12; progression Am-G-F-E (E major); game loop of SPEC.md "Sound": short pitch-dropping kick on every beat, noise snare on 2 and 4, triangle bass in eighths, square arpeggio in eighths; layers `hihat` (noise on the off-sixteenths, from 4), `arp2` (higher square arpeggio, from 7), `pulseBass` (main arpeggio and bass in sixteenths, from 10); the urgent tick a short high square blip on every sixteenth; no sawtooth and no pads anywhere.
+  - [x] Menu loop in the same file: about 90 bpm, slow square arpeggio in eighths and triangle bass on the beat, no percussion; scheduler, lookahead, bus gain and `Music` interface unchanged; update the header comment.
+
+- [x] F1-10 Menu loop on pause and game over, silence in the background
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: AV-07 | Tests: - (manual; existing e2e/sound.spec.ts, e2e/pause.spec.ts, e2e/save.spec.ts must stay green)
+  - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`, Lifecycle), "Flows"; DECISIONS "Chiptune music, menu loop on pause and game over, silence in the background", "Sound plays only on a running context", "One mute button and audio unlock"; EXPERIMENTS.md E9, E10; this PLAN.md "Interfaces"
+  - Size: ~70 lines in 2 files
+  - Adjusts: -
+  - [x] In `src/app/audio/index.ts`: `syncMusic` treats the page as hidden when the flag says so or `document.visibilityState` is "hidden" (guarded for a missing `document`); `setVisible(false)` stops the sequencer and calls `ctx.suspend()` (guarded, never throws), so notes already scheduled fall silent too; `setVisible(true)` resumes and the wanted loop restarts from bar 1 once the context runs; a state change while hidden never starts music.
+  - [x] In `src/app/main.ts`: `visibilitychange` calls `sound.setVisible` before `pauseGame`, `pagehide` calls `sound.setVisible(false)` before `pauseGame`; `toPause` (pause button, background, restored save, "Back" from "How to play") and `finishGame` ask for the menu loop (`startMenuMusic`) and `pauseGame`, `finishGame` and `abandonGame` no longer call `stopMusic`, so "Menu" keeps the menu loop running; "Resume", "New game" and "Again" keep starting the game loop from bar 1.
+  - [x] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts e2e/pause.spec.ts e2e/save.spec.ts`.
+
+- [x] F1-11 Documentation
+  - Wave: 2 | Depends on: F1-08, F1-09, F1-10 | Review: alone
+  - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
+  - Reads: SPEC.md "Documentation", "Sound", "Game rules in numbers" (Cleaner, Combo); README.md "How to play" (Rings, score and combo; Joker and cleaner; Sound), "Simulation", "Architecture"; sim/report.md
+  - Size: ~40 lines in 1 file
+  - Adjusts: -
+  - [x] Update README.md: the cleaner scores like a cleared ring and raises the combo (an empty ring scores nothing, keeps the combo); combo text; "Sound": chiptune-arcade menu and game music, menu loop also on pause and game over, no music while the page is in the background, game music back on "Resume" and "Again"; no bpm figures in "How to play" (DOC-02 allows only tuning numbers); the sample output under "Simulation" and the "Architecture" music sentence follow `sim/report.md` and the new loops.
+
 ## Close
 
 - End-to-end: all tests (last phase of milestone 1), `npm run e2e` at 22a5898: 30 passed. Unit 224 passed, lint and typecheck green.
 - Verifier: no blockers, no architecture differences.
 - Manual checks in CHECKS.md: AV-11, AV-01 (re-check), AV-07, AV-09, UI-08.
+- Findings from manual testing (F1-08 to F1-11): `npm run e2e` (all, milestone close) at 3b98a97: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.

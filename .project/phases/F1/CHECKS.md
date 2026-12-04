@@ -18,21 +18,21 @@ All five checks run in one session on the phone; start once and go through them 
 - Expected: neighbouring rings have a clear gap between them and the board no longer looks cramped; taps still hit the intended ring.
 - Result: fits (2026-12-04)
 
-## AV-07 From the first tap a calm menu loop plays on the start screen and its views, and stops when a game starts.
+## AV-07 From the first tap a calm menu loop plays on the start, pause and game-over screens and their views, gives way to the game music while a game runs, and falls silent while the page is in the background.
 
-- Start: as AV-11; phone sound on, speaker button not crossed out.
+- Start: as AV-11; phone sound on, speaker button not crossed out; on the iPhone use Safari.
 - Setup: reload the page so the sound has not started yet.
-- Steps: 1. Tap anywhere on the start screen. 2. Open "Colours" and "How to play" and go back. 3. Tap "Play". 4. Pause, tap "Menu".
-- Expected: a calm loop (slower, no drums) starts with the first tap and keeps playing in "Colours" and "How to play"; it stops when the game music starts; after "Menu" the calm loop returns on the start screen.
-- Result: does not fit, see plan (2026-12-04: the menu loop plays, but on the iPhone it kept playing, much slower, with the browser in the background)
+- Steps: 1. Tap anywhere on the start screen. 2. Open "Colours" and "How to play" and go back. 3. Tap "Play", then pause; open "How to play" from the pause screen and go back; tap "Resume". 4. Play to game over, then tap "Again". 5. On the start screen with the menu loop playing, send the browser to the background (home gesture) for a few seconds, then return; do the same during a game.
+- Expected: the calm chiptune loop starts with the first tap and plays on the start, colours, how-to-play, pause and game-over screens; the game music plays during the game and starts again after "Resume" and "Again"; in the background there is no sound at all, and on return the loop of the current screen starts again (on the iPhone possibly only at the next tap).
+- Result: open (re-check after the findings of 2026-12-04; earlier: the menu loop played, but on the iPhone it kept playing, much slower, with the browser in the background)
 
 ## AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short.
 
 - Start: as AV-11.
 - Setup: none.
-- Steps: 1. Play a long game and listen as the level rises (new layers from levels 4, 7 and 10, faster tempo). 2. Let the timer run low on a piece and listen for the driving tick.
-- Expected: the music gets noticeably faster and fuller with the level, and the tick when time runs short adds pressure; pause and game over are silent.
-- Result: does not fit, see plan (2026-12-04: the beat rises but the calm harmony works against it and it soon sounds hectic; the user chose a chiptune-arcade direction)
+- Steps: 1. Play a long game and listen as the level rises (a hi-hat from level 4, a second higher arpeggio from level 7, arpeggio and bass twice as fast from level 10, tempo rising slightly). 2. Let the timer run low on a piece and listen for the high ticking.
+- Expected: chiptune-arcade music whose harmony and beat pull the same way; it gets fuller and more driving with the level without sounding hectic, and the tick when time runs short adds pressure.
+- Result: open (re-check after the findings of 2026-12-04; earlier: the calm synthwave harmony worked against the rising beat)
 
 ## UI-08 The user finds the "How to play" pages clear, the pictures of joker and cleaner included.
 

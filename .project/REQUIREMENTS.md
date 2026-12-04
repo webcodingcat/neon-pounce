@@ -93,7 +93,7 @@ from there, so tuning never breaks a test.
 
 - AV-01 Board, segments, timer arc, flight into the slot and ring clearing have the neon-glow look of UI-SPEC.md. (scope) [manual]
 - AV-02 The game runs smoothly on the user's phone, also in level 12. (scope) [manual]
-- AV-03 Synthwave music plays during a game and continues after the app returns from the background. (scope) [manual]
+- AV-03 Music plays during a game and continues after the app returns from the background. (scope) [manual]
 - AV-04 Placement, mis-tap, discard, ring clear, single-colour ring, life lost and game over each have their own sound effect. (scope) [manual]
 - AV-05 A mute switch silences music and effects at once and is remembered across reloads. (scope) [e2e]
 - AV-07 From the first tap a calm menu loop plays on the start, pause and game-over screens and their views, gives way to the game music while a game runs, and falls silent while the page is in the background. (scope) [manual]

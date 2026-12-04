@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 F1 cleaner earns clear points only
+
+- Type: decision
+- Phase: phase F1
+- What: A cleaner on a non-empty ring scores the clear points only, without the placement points, using the multiplier before any level-up it causes.
+- Why: SPEC says an empty ring scores nothing, and a placement uses the multiplier before its level-up.
+- Cost of change: low
+
+## 2026-12-04 F1 chiptune details
+
+- Type: decision
+- Phase: phase F1
+- What: The music runs over Am-G-F-E with E major, the layer name `pulseBass` stays for the level-10 sixteenths of arpeggio and bass, and the README names no bpm figures.
+- Why: SPEC gives only chord names, a run may not rename an interface, and DOC-02 allows only tuning numbers in the README rules.
+- Cost of change: low
+
+## 2026-12-04 F1 iPhone background music fix
+
+- Type: decision
+- Phase: phase F1
+- What: On hidden the sound stops the sequencer and suspends the audio context, reads the visibility live, and `pagehide` silences it too; the proof is the user's AV-07 re-check on the phone.
+- Why: Playwright has no real iPhone and the visibility override already passes with the old code.
+- Cost of change: low
+
 ## 2026-12-04 Cleaner scores like a cleared ring
 
 - Type: change

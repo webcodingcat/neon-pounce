@@ -121,23 +121,43 @@ function tap(state: GameState, ring: RingIndex, tuning: Tuning): StepResult {
 }
 
 /**
- * A cleaner empties the tapped ring and counts as a placement; score,
- * discards, combo and single-colour count stay as they are.
+ * A cleaner empties the tapped ring and counts as a placement. A ring with at
+ * least one segment scores like a cleared ring: the combo rises and the ring
+ * earns its clear points with the multiplier of the level before any level-up,
+ * but no placement points. Only a full ring of one colour would count as
+ * single-colour. An empty ring keeps score and combo.
  */
 function clean(state: GameState, ring: RingIndex, target: Slot[], tuning: Tuning): StepResult {
   const events: GameEvent[] = [{ type: "cleaned", ring }];
-  if (target.some((slot) => slot !== null)) {
-    events.push({
-      type: "ringCleared",
-      ring,
-      singleColour: false,
-      byCleaner: true,
-      combo: state.combo,
-      points: 0,
-    });
-  }
   const rings = state.rings.map((slots, i) => (i === ring ? slots.map(() => null) : [...slots]));
-  return endTurn({ ...state, rings, placements: state.placements + 1 }, events, false, tuning);
+  let { score, combo, longestCombo, discards, singleColourRings } = state;
+  if (target.some((slot) => slot !== null)) {
+    const { multiplier } = levelInfo(state.level, tuning);
+    const singleColour = target.every((slot) => slot !== null) && isSingleColour(target);
+    combo = nextCombo(state.combo, true, tuning);
+    longestCombo = Math.max(longestCombo, combo);
+    const points = clearPoints(multiplier, singleColour, combo, tuning);
+    score += points;
+    events.push({ type: "ringCleared", ring, singleColour, byCleaner: true, combo, points });
+    if (singleColour) {
+      singleColourRings += 1;
+      if (discards < tuning.discardsMax) {
+        discards += 1;
+        events.push({ type: "discardReturned" });
+      }
+    }
+  }
+  const next: GameState = {
+    ...state,
+    rings,
+    placements: state.placements + 1,
+    score,
+    combo,
+    longestCombo,
+    discards,
+    singleColourRings,
+  };
+  return endTurn(next, events, false, tuning);
 }
 
 export function step(state: GameState, input: Input, tuning: Tuning = TUNING): StepResult {

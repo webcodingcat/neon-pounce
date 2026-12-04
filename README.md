@@ -1,6 +1,6 @@
 # Neon Pounce
 
-A fast sorting puzzle for the phone in a neon-glow look with synthwave sound.
+A fast sorting puzzle for the phone in a neon-glow look with chiptune sound.
 
 ## How to play
 
@@ -37,9 +37,10 @@ Each piece keeps its spot — you only choose the ring.
   one discard (up to 5).
 - A placement scores 10 points, a cleared ring 100 points times the combo,
   both times the level multiplier.
-- The combo counts placements in a row that clear a ring, up to 6. A
-  placement that clears nothing, a give-up swipe and a timeout reset it;
-  discards, mis-taps and cleaners leave it as it is.
+- The combo counts moves in a row that clear a ring, up to 6; a cleaner on
+  a ring with pieces counts as such a move. A placement that clears nothing,
+  a give-up swipe and a timeout reset it; discards, mis-taps and a cleaner on
+  an empty ring leave it as it is.
 
 ### Joker and cleaner
 
@@ -52,8 +53,9 @@ piece has a timer like any other piece.
   placement. In the ring it shows as a white slot with a star and counts as
   any colour, so it never spoils a single-colour ring.
 - The **cleaner** shows as a white circle with a diagonal line. Tap any ring
-  to empty it. It counts as a placement for the level, but scores no points,
-  returns no discard and leaves the combo as it is.
+  to empty it. It counts as a placement for the level. A ring with pieces
+  scores like a cleared ring and raises the combo, without the points for a
+  placement; an empty ring scores nothing and leaves the combo as it is.
 
 ### Levels
 
@@ -128,19 +130,19 @@ reloaded.
 
 ### Sound
 
-- A calm menu tune plays on the start screen, in "Colours" and in "How to
-  play" opened from there. When a game starts, synthwave music takes over:
-  it gets faster as the level rises, adds more layers at higher levels, and
-  a driving tick joins while less than a third of the level's time for a
-  piece is left.
-  The game over screen and the pause screen are silent.
+- The music is chiptune arcade style. A calm menu tune plays on the start
+  screen, in "Colours", in "How to play", on the pause screen and on the game
+  over screen. While a game runs, the game music takes over: it gets faster
+  as the level rises, adds more layers at higher levels, and a driving tick
+  joins while less than a third of the level's time for a piece is left.
+  "Resume", "New game" and "Again" start the game music from its beginning.
 - Placing a piece, a mis-tap, throwing a piece away, a cleared ring, a
   single-colour ring, a lost life and the game over each have their own
   sound. The clear sound rises with the combo.
 - Browsers only allow sound after you touch the page, so the sound starts
-  with your first tap anywhere on the page. When you switch away from the
-  game it pauses and the music stops; the music comes back when you tap
-  "Resume".
+  with your first tap anywhere on the page. While the game is in the
+  background no music plays; a running game pauses. When you come back, the
+  menu tune starts again on the pause screen.
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.
@@ -269,7 +271,7 @@ skilled: 200 games, placements median 179 (min 53, max 307)
 SIM-02: pass (median placements 218 (skilled, dial 0.5), limit 150 to 300)
 SIM-03: pass (median level 4 (beginner), limit at least 4)
 SIM-04: pass (median first clear 14, 12.0 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
-SIM-05: pass (best median score 16407.5 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
+SIM-05: pass (best median score 17719 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
 SIM-06: pass (skilled (dial 0.5) wins 200 of 200 seeds (100.0 %), limit at least 90.0 %)
 Report written to sim/report.md
 ```
@@ -404,9 +406,11 @@ The code has three parts:
   keeps drawing while one runs. `audio/index.ts` is the only audio entry
   point: it creates the Web Audio context on the first tap anywhere on the
   page, plays one sound effect per event (`audio/effects.ts`), runs the music
-  (`audio/music.ts`, a scheduler on the audio clock with a menu loop and a
-  game loop whose tempo and layers follow the level, plus an urgent tick)
-  and mutes through one master volume before the speakers. Without
+  (`audio/music.ts`, a scheduler on the audio clock with two chiptune loops
+  of square and triangle oscillators and noise: a calm menu loop and a game
+  loop whose tempo and layers follow the level, plus an urgent tick), stops
+  the music and suspends the audio context while the page is hidden, and
+  mutes through one master volume before the speakers. Without
   Web Audio the game stays silent and never fails. The screens in
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
   (score, combo, level, lives, discards, pause and mute buttons), `pause.ts`,

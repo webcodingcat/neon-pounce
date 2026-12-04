@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { layersFor, type MusicLayer, tempoFor } from "./music.ts";
 
-// Layers by level (SPEC.md "Sound"): hi-hat from 4, second arpeggio from 7, pulsing bass from 10;
+// Layers by level (SPEC.md "Sound"): hi-hat from 4, second arpeggio from 7, main arpeggio and bass in sixteenths
+// ("pulseBass") from 10;
 // a layer once added stays at every higher level.
 function expectedLayers(level: number): MusicLayer[] {
   const layers: MusicLayer[] = [];
@@ -20,11 +21,11 @@ describe("Music", () => {
   describe("AV_08", () => {
     it.each(cases)("$name", ({ level, layers }) => {
       const tempo = tempoFor(level);
-      if (level === 1) expect(tempo).toBe(110);
-      else if (level >= 12) expect(tempo).toBe(150);
+      if (level === 1) expect(tempo).toBe(120);
+      else if (level >= 12) expect(tempo).toBe(140);
       else {
         expect(tempo).toBeGreaterThan(tempoFor(level - 1));
-        expect(tempo).toBeLessThan(150);
+        expect(tempo).toBeLessThan(140);
       }
       expect([...layersFor(level)]).toEqual(layers);
     });
