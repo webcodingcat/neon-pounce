@@ -47,8 +47,11 @@ sessions feel right. Times in ms in code.
 - Mis-tap penalties on one piece: 500, 1000, 2000, then 4000 ms for every
   further one.
 - Input grace after a spawn: 100 ms.
-- Gesture: movement below 30 CSS px between pointer down and up is a tap,
-  otherwise a swipe in any direction. A tap counts for a ring inside its
+- Gesture: a movement between pointer down and up is a swipe, in any
+  direction, only when it is at least 30 CSS px long, does not end on the
+  ring it started on (by the tap rule below), and averages at least
+  0.3 CSS px per ms from down to up; everything else is a tap, decided for
+  the ring under the touch-down point. A tap counts for a ring inside its
   circle or within 10 CSS px of its edge (the ring with the nearer centre
   where two overlap); taps anywhere else, the centre disc included, are
   ignored, with no penalty.

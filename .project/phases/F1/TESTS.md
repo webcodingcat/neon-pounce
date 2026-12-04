@@ -91,3 +91,17 @@ Earlier F1 plans: one writer (seven rows), in this order:
    F1-05), e2e/colours.spec.ts, ~280 lines.
 
 Finding of the third check (F1-15, fresh audio context after the background) has no row: AV-07 is manual, Chromium resumes the old context after the visibility override (E10), so the iPhone bug cannot be reproduced here; e2e/sound.spec.ts (mute across the session) stays green, and the user re-checks AV-07 and AV-09 on the phone at the close.
+
+Finding of the fourth check (F1-16, swipe tolerance): MOVE-12 changed, so
+MOVE_12 is rewritten and fails on the code before F1-16:
+
+| Requirement | Before | After |
+|-------------|--------|-------|
+| MOVE-12 | src/app/gesture.test.ts MOVE_12: below 30 px tap, from 30 px swipe, eight directions | same test: `classifyGesture({ down, up, durationMs, sameRing })` over eight directions; tap below `swipeMinPx`; tap at and above it when `sameRing` is true; tap at and above it when the average speed is just below `swipeMinSpeed`; swipe at `swipeMinPx` and at 200 px with speed at or above `swipeMinSpeed` and `sameRing` false |
+
+MOVE_11 (e2e/game.spec.ts) stays as it is: its swipe starts at the centre
+and is long and quick.
+
+Findings of the fourth check: one writer, unit only, ~30 lines:
+src/app/gesture.test.ts (MOVE_12).
+

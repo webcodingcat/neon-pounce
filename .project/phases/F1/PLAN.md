@@ -77,6 +77,10 @@ the wider ring gaps (a look, no test row).
   - After F1-12 the music stopped when Safari went to the background, as wanted, but after returning it never came back, and after "Play" no sound at all was heard (effects included) until the page was reloaded.
   - Probable cause: without the playback session iOS interrupts the audio context in the background; the context stays `interrupted` and its `suspend()`/`resume()` promises never settle, so the game resumes nothing. Not reproducible in the test browsers.
   - Fix confirmed by the user: after the page was hidden the game closes the old audio context and creates a fresh one (on return, and again on the next tap if it does not run), keeping the mute setting; music starts at the latest with the first tap after returning. Changed: SPEC.md "Sound"; DECISIONS "Fresh audio context after the background". The user re-checks AV-07 and AV-09.
+- change (2026-12-04, /wcc:report, fourth check): Swipe tolerance (MOVE-12, MOVE-11).
+  - In the rush the user often slides a finger slightly while tapping a ring, and the piece is thrown away instead of placed (today any movement of 30 px or more is a swipe).
+  - Chosen by the user: a movement that ends on the ring it started on is always a tap, and a swipe must be quick (on average at least 0.3 px per ms); a slow slide counts as a tap on the ring under the touch-down point. Deliberate swipes stay as easy as now.
+  - Changed: REQUIREMENTS.md MOVE-12; SPEC.md "Rules and numbers" (Gesture); ARCHITECTURE.md Tuning `swipeMinSpeed`, `Gesture`, `classifyGesture(g)`; DECISIONS "Swipe tolerance". The page swipe of "How to play" stays as it is.
 
 ## Interfaces
 
@@ -307,6 +311,25 @@ Plans for the finding of the third check:
   - Adjusts: -
   - [x] In `src/app/audio/index.ts`: `setVisible(false)` stops the music, then closes the context (`close()`, errors ignored) and drops the engine, remembering that sound had been started; `setVisible(true)` and every `unlock()` with no engine after that create a fresh engine (context, master gain at the current mute setting, effects, music) and resume it, so the wanted loop restarts once it runs; `unlock()` with an engine whose context is not `running` (`interrupted` included) also replaces it with a fresh one instead of waiting on `suspend()`; Web Audio that fails stays silent as now; update the interface comments.
   - [x] In `src/app/main.ts`: on `pageshow` call `sound.setVisible(document.visibilityState === "visible")`, so a page restored without `visibilitychange` does not stay silent; run `npx vitest run src/app`, `npm run e2e -- e2e/sound.spec.ts e2e/save.spec.ts e2e/pause.spec.ts`.
+
+Plans for the finding of the fourth check:
+
+- [ ] F1-16 Swipe tolerance
+  - Wave: 1 | Depends on: - | Review: alone
+  - Requirements: MOVE-12, MOVE-11 | Tests: src/app/gesture.test.ts (MOVE_12); e2e/game.spec.ts (MOVE_11) stays green
+  - Reads: REQUIREMENTS.md MOVE-11, MOVE-12; SPEC.md "Rules and numbers" (Gesture); ARCHITECTURE.md "Layout and gestures", Tuning; DECISIONS "Swipe tolerance"
+  - Size: ~30 lines in 3 files
+  - Adjusts: -
+  - [ ] Add `swipeMinSpeed: 0.3` to `Tuning`/`TUNING` in `src/core/tuning.ts`; in `src/app/gesture.ts` export `Gesture` and make `classifyGesture(g, tuning)` return "swipe" only when the distance is at least `swipeMinPx`, `sameRing` is false and distance / max(durationMs, 1) is at least `swipeMinSpeed`, otherwise "tap".
+  - [ ] In `src/app/input.ts`: keep the pointer-down time (`e.timeStamp`); on pointer up pass `durationMs` and `sameRing` (down ring not null and `ringAt` of the up point equals it) to `classifyGesture`; a tap still goes to the ring under the touch-down point. Run `npx vitest run src/app src/core` and `npm run e2e -- -g "MOVE_11"`.
+
+- [ ] F1-17 Documentation
+  - Wave: 2 | Depends on: F1-16 | Review: alone
+  - Requirements: DOC-01, DOC-02 | Tests: src/docs.test.ts (stays green)
+  - Reads: SPEC.md "Documentation", "Rules and numbers" (Gesture); README.md "How to play"
+  - Size: ~5 lines in 1 file
+  - Adjusts: -
+  - [ ] Update README.md "How to play" Swipe bullet: a quick drag of 30 px or more that does not end on the ring it started on; a slow slide or one that stays in the ring counts as a tap.
 
 ## Close
 

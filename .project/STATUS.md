@@ -18,8 +18,6 @@ STATUS: MANUAL_CHECK
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- AV-07 (F1): From the first tap a calm menu loop plays on the start, pause and game-over screens, gives way to the game music while a game runs, and falls silent in the background.
-- AV-09 (F1): The game music builds tension: the user finds it driving in high levels and when the timer runs short.
 
 ## Open decisions
 
