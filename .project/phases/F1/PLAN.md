@@ -172,3 +172,9 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
   - Size: ~60 lines in 1 file
   - Adjusts: -
   - [x] Update README.md: "How to play" (Pause "Menu", "Colours" and the three palettes, the paged "How to play", menu and game music) and "Architecture" (`render/palettes.ts`, `render/pictures.ts`, `screens/colours.ts`, the optional `palette` in the settings key); numbers only from the tuning file.
+
+## Close
+
+- End-to-end: all tests (last phase of milestone 1), `npm run e2e` at 22a5898: 30 passed. Unit 224 passed, lint and typecheck green.
+- Verifier: no blockers, no architecture differences.
+- Manual checks in CHECKS.md: AV-11, AV-01 (re-check), AV-07, AV-09, UI-08.
