@@ -6,6 +6,19 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 2
 
+- [ ] 07 Settings view: "Settings" replaces "Colours" on the start screen
+      and is also reachable from the pause screen, with the palettes and the
+      switches "Music" and "Sound effects" (the switches "Reduced effects"
+      and "Vibration" follow in phase 08); all remembered across reloads.
+      Requirements: AV-10, AV-12, AV-13.
+      Depends on: -.
+      Success criteria:
+      1. "Settings" opens from start and pause screen and returns to where it
+         was opened.
+      2. Music and effects can be switched off separately; the speaker
+         button still silences everything.
+      3. Palette and switches survive a reload.
+      Stops for: -.
 - [ ] 06 Faster start: level 1 with 4.5 s and earlier level-ups in the
       first levels, retuned until the simulation checks pass, README rules
       table and "How to play" numbers following the tuning file.

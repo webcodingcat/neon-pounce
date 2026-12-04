@@ -225,7 +225,7 @@ until a milestone takes it in.
 | AV-07 | F1 | yes |
 | AV-08 | F1 | yes |
 | AV-09 | F1 | yes |
-| AV-10 | F1, 07 | |
+| AV-10 | F1, 07 | yes |
 | AV-11 | F1 | yes |
 | SAVE-01 | 05 | yes |
 | SAVE-02 | 05 | yes |
@@ -236,8 +236,8 @@ until a milestone takes it in.
 | PLAY-01 | 01 | yes |
 | PLAY-02 | 02 | yes |
 | LVL-03 | 06 | manual check open |
-| AV-12 | 07 | |
-| AV-13 | 07 | |
+| AV-12 | 07 | yes |
+| AV-13 | 07 | yes |
 | AV-06 | 08 | |
 | AV-14 | 08 | |
 | AV-15 | 08 | |

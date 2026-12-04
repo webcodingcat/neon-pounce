@@ -265,7 +265,7 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     and `mountHud`, which each take it; `pauseButton(onPause)`, a button
     labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
     onHowToPlay, onSettings)`, `mountHud(root, mute, onPause)`; `toggle(label,
-    on, onChange): { node, set }` is the switch building block.
+    on, onChange): HTMLButtonElement` is the switch building block.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
     sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
@@ -275,8 +275,9 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     carries `data-testid="position-sentence"`, each page
     `data-testid="howto-page"` with `data-topic`. `screens/settings.ts`
     (replaces `screens/colours.ts` in milestone 2) `showSettings(root,
-    settings, { onPalette, onMusic, onEffects, onReducedEffects, onVibration,
-    onBack }, canVibrate): () => void`; each palette button is named after
+    settings, { onPalette, onMusic, onEffects, onBack }): () => void` (phase
+    07); phase 08 adds `onReducedEffects`, `onVibration` and a trailing
+    `canVibrate`; each palette button is named after
     its palette, holds an `aria-hidden` preview canvas and carries
     `aria-pressed`; each switch is a `toggle`; the view stays open after a
     change. `screens/pause.ts`:

@@ -1,10 +1,12 @@
-// "Colours" (UI-SPEC.md "Views"): one button per palette with its name and a small board
-// preview, the chosen one pressed; choosing keeps the view open; button "Back".
+// "Settings" (UI-SPEC.md "Views"): under the heading "Colours" one button per palette with
+// its name below a small board preview, the chosen one pressed; the switches "Music" and
+// "Sound effects"; every change keeps the view open; button "Back".
 import type { Position, RingIndex } from "../../core/index.ts";
 import { BOARD_MARGIN_PX, computeLayout, ringCentre, slotAngle } from "../layout.ts";
 import { PALETTE_IDS, PALETTE_NAMES, type PaletteId } from "../render/palettes.ts";
 import { BACKGROUND, buildSprites, drawSprite } from "../render/sprites.ts";
-import { button, el, overlay } from "./dom.ts";
+import type { Settings } from "../storage.ts";
+import { button, el, overlay, toggle } from "./dom.ts";
 
 /** Side of a preview in CSS px. */
 const PREVIEW_PX = 72;
@@ -33,15 +35,21 @@ function drawPreview(canvas: HTMLCanvasElement, palette: PaletteId): void {
   }
 }
 
-/** Overlay "Colours"; `onChoose` gets the tapped palette, the view stays open. */
-export function showColours(
+export interface SettingsActions {
+  onPalette(id: PaletteId): void;
+  onMusic(on: boolean): void;
+  onEffects(on: boolean): void;
+  onBack(): void;
+}
+
+/** Overlay "Settings"; it stays open after a change. */
+export function showSettings(
   root: HTMLElement,
-  current: PaletteId,
-  onChoose: (id: PaletteId) => void,
-  onBack: () => void,
+  settings: Settings,
+  actions: SettingsActions,
 ): () => void {
-  const { panel, remove } = overlay(root);
-  const list = el("div", "colours-list");
+  const { panel, remove } = overlay(root, "overlay-scroll");
+  const list = el("div", "palette-list");
   const buttons = new Map<PaletteId, HTMLButtonElement>();
   const press = (chosen: PaletteId): void => {
     for (const [id, node] of buttons) node.setAttribute("aria-pressed", String(id === chosen));
@@ -56,15 +64,27 @@ export function showColours(
     node.append(preview, el("span", "palette-name", PALETTE_NAMES[id]));
     node.addEventListener("click", () => {
       press(id);
-      onChoose(id);
+      actions.onPalette(id);
     });
     buttons.set(id, node);
     list.append(node);
   }
-  press(current);
+  press(settings.palette);
 
-  const actions = el("div", "screen-buttons");
-  actions.append(button("Back", onBack, true));
-  panel.append(el("h2", "screen-title", "Colours"), list, actions);
+  const switches = el("div", "switch-list");
+  switches.append(
+    toggle("Music", settings.music, (on) => actions.onMusic(on)),
+    toggle("Sound effects", settings.effects, (on) => actions.onEffects(on)),
+  );
+
+  const buttonsRow = el("div", "screen-buttons");
+  buttonsRow.append(button("Back", () => actions.onBack(), true));
+  panel.append(
+    el("h1", "screen-title", "Settings"),
+    el("h2", "screen-heading", "Colours"),
+    list,
+    switches,
+    buttonsRow,
+  );
   return remove;
 }

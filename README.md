@@ -13,7 +13,7 @@ Play it at https://webcodingcat.github.io/neon-pounce/.
   <img src="docs/screenshots/start.png" alt="Start screen" width="200">
   <img src="docs/screenshots/game.png" alt="A game in level 2" width="200">
   <img src="docs/screenshots/howtoplay.png" alt="A page of How to play" width="200">
-  <img src="docs/screenshots/colours.png" alt="The three colour palettes" width="200">
+  <img src="docs/screenshots/settings.png" alt="The settings: colour palettes, music and sound effects" width="200">
 </p>
 
 ## How to play
@@ -98,26 +98,33 @@ Points use the multiplier of the level before a level-up the placement causes.
 ### Start and game over
 
 The start screen shows your best score; "Play" starts a game, "How to play"
-shows the rules in short and "Colours" lets you pick the colours of the
-pieces. At game over you see your score, your best score
+shows the rules in short and "Settings" lets you pick the colours of the
+pieces and turn music and sound effects on or off. At game over you see your score, your best score
 (with "New best!" when you beat it), the level reached, your single-colour
 rings and your longest combo. "Again" starts a new game, "Menu" goes back to
 the start screen. The best score is kept in the browser on your device.
 
-### Colours
+### Settings
 
-"Colours" on the start screen offers three colour sets for the pieces, each
-shown as a small board preview: **Arcade** (the default), **Candy** and
-**Signal** (a set without green). Tap one to use it; it is marked with a
-white outline, the view stays open, and "Back" returns to the start screen.
-The choice is kept in the browser on your device and also colours the
-pictures in "How to play".
+"Settings" opens from the start screen and from the pause screen. Every
+change applies at once and the view stays open; "Back" returns to the screen
+you came from. Opened from the pause screen, the board stays hidden until you
+resume. Your choices are kept in the browser on your device.
+
+- **Colours** offers three colour sets for the pieces, each shown as a small
+  board preview: **Arcade** (the default), **Candy** and **Signal** (a set
+  without green). Tap one to use it; it is marked with a white outline. The
+  choice also colours the pictures in "How to play".
+- **Music** and **Sound effects** are switches, both on by default. With
+  "Music" off no tune plays; with "Sound effects" off no effect sounds. The
+  speaker button stays the master switch: muted, nothing plays, whatever the
+  two switches say, and muting does not change them.
 
 ### Pause and saving
 
 - The pause button (two bars, next to the speaker button above the board)
   stops the timer and hides the board. The pause screen offers "Resume",
-  "How to play", "New game" and "Menu". "New game" drops the paused game at
+  "How to play", "Settings", "New game" and "Menu". "New game" drops the paused game at
   once and starts a new one; "Menu" drops it and returns to the start screen.
   Either way the dropped game's score does not count as a best score.
 - When you switch to another app or tab, a running game pauses the same way
@@ -147,7 +154,7 @@ reloaded.
 ### Sound
 
 - The music is chiptune arcade style. A calm menu tune plays on the start
-  screen, in "Colours", in "How to play", on the pause screen and on the game
+  screen, in "Settings", in "How to play", on the pause screen and on the game
   over screen. While a game runs, the game music takes over: it gets faster
   as the level rises, adds more layers at higher levels, and a driving tick
   joins while less than a third of the level's time for a piece is left.
@@ -162,7 +169,8 @@ reloaded.
   with your next tap.
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
-  while muted. The setting is kept in the browser on your device.
+  while muted. The setting is kept in the browser on your device. Music and
+  effects can also be turned off one by one in "Settings".
 - On an iPhone the ring/silent switch mutes the game like any other web
   page.
 
@@ -244,18 +252,23 @@ npm run e2e -- --project mobile-chromium
 `e2e/game.spec.ts` plays real games: taps and swipes by touch and mouse, the
 HUD, the game over screen and the best score across a reload. Its tests are
 named after the requirement they prove (`MOVE_11`, `UI_01`, ...).
-`e2e/sound.spec.ts` checks the mute button: it silences the sound at once
-and is remembered across a reload. The game's sound volume is read through
-a test-side probe (`e2e/audio-probe.ts`) that records the last audio node
-before the speakers; the app has no test hook. The volume checks run only in
-mobile-chromium, because Playwright's WebKit on Windows has no Web Audio;
-WebKit checks only the remembered button state.
+`e2e/sound.spec.ts` checks the mute button (it silences the sound at once
+and is remembered across a reload) and the "Music" and "Sound effects"
+switches: with music off no music voice starts while effects still play,
+with effects off no effect voice starts while music still plays, and muting
+leaves both switches as they are. The sound is read through a test-side
+probe (`e2e/audio-probe.ts`) that records the last audio node before the
+speakers and counts the music and effect voices that start; the app has no
+test hook. These audio checks run only in mobile-chromium, because
+Playwright's WebKit on Windows has no Web Audio; WebKit checks only the
+remembered button state.
 `e2e/save.spec.ts` checks pausing by the button and in the background, and
 the restore after a reload and after a discarded tab; `e2e/howtoplay.spec.ts`
 opens "How to play" from the start and the pause screen and turns its pages;
-`e2e/pause.spec.ts` leaves a game through "Menu"; `e2e/colours.spec.ts`
-chooses a palette and checks the board's colours and the choice across a
-reload;
+`e2e/pause.spec.ts` leaves a game through "Menu"; `e2e/settings.spec.ts`
+opens "Settings" from the start and the pause screen, chooses a palette and
+checks the board's colours, and checks that the palette and the two sound
+switches are kept across a reload;
 `e2e/offline.spec.ts` waits for the service worker, switches the browser
 offline, reloads and plays a move.
 
@@ -429,19 +442,23 @@ The code has three parts:
   of square and triangle oscillators and noise: a calm menu loop and a game
   loop whose tempo and layers follow the level, plus an urgent tick), stops
   the music and closes the audio context while the page is hidden (a fresh
-  one is built when it is visible again), and
+  one is built when it is visible again), turns music and effects off
+  separately for the settings, and
   mutes through one master volume before the speakers. Without
   Web Audio the game stays silent and never fails. The screens in
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
   (score, combo, level, lives, discards, pause and mute buttons), `pause.ts`,
-  `colours.ts` (the palette choice with its previews), `howtoplay.ts` (the
+  `settings.ts` (the palette choice with its previews and the switches
+  "Music" and "Sound effects"), `howtoplay.ts` (the
   pages of "How to play"; their text is built from the tuning file, so it
   follows every tuning change) and `gameover.ts`; `dom.ts` builds the shared
-  buttons, the pause and mute buttons included. `storage.ts` keeps the best
+  buttons and switches, the pause and mute buttons included. `storage.ts` keeps the best
   score in `localStorage` under `neon-pounce:best` as
   `{"format":1,"score":...}`, the settings under `neon-pounce:settings` as
-  `{"format":1,"muted":...,"palette":...}` (`palette` is optional; a missing
-  or unknown one reads as `"arcade"`), and the running game
+  `{"format":1,"muted":...,"palette":...,"music":...,"effects":...}`
+  (everything but `muted` is optional and written only once set; a missing or
+  invalid `palette` reads as `"arcade"`, a missing or invalid `music` or
+  `effects` as on), and the running game
   under `neon-pounce:save` as the core's game state in JSON (it carries its own
   `format` field). It drops a stored value it cannot read, a save after a full
   check of every field; when storage fails, the game plays on without saving.
