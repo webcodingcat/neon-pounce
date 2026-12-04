@@ -67,7 +67,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
 
 ## Plans
 
-- [ ] 07-01 Settings storage
+- [x] 07-01 Settings storage
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-13 (remembered, on by default) | Tests: src/app/storage.test.ts
   - Reads: REQUIREMENTS AV-10, AV-13; SPEC "Settings and effects";
@@ -75,7 +75,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     "Settings stay in format 1"; phases/07/CONTEXT.md
   - Size: ~110 lines in 1 file
   - Adjusts: -
-  - [ ] In `src/app/storage.ts` add `Settings`, `loadSettings` and
+  - [x] In `src/app/storage.ts` add `Settings`, `loadSettings` and
     `saveSettings` as in Interfaces. Keep the validity rule of the object
     (format 1, boolean `muted`). An optional field of the wrong type reads as
     its default and the object stays. Re-implement `loadMuted`, `saveMuted`,
