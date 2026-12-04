@@ -220,8 +220,10 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     `setMuted(boolean)`, `play(events)`, `startMusic(level)`,
     `setLevel(level)`, `setVisible(boolean)`; it unlocks the audio context
     on the first user gesture. Hidden (`setVisible(false)`, also read live
-    from `document.visibilityState`) stops the sequencer and suspends the
-    context; visible resumes it and the wanted loop restarts from bar 1. Missing or failing Web Audio (no `AudioContext`, a
+    from `document.visibilityState`) stops the sequencer and closes the
+    context; visible (and the next tap if it does not run) creates a fresh
+    one with the current mute setting, and the wanted loop restarts from
+    bar 1. Missing or failing Web Audio (no `AudioContext`, a
     throwing constructor, a rejected `resume()`) means "no sound" and never
     throws; mute and its saved setting still work. All voices go through one
     master `GainNode`, the last node before `destination`; mute sets

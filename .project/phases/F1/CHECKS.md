@@ -24,7 +24,7 @@ All five checks run in one session on the phone; start once and go through them 
 - Setup: reload the page so the sound has not started yet.
 - Steps: 1. Tap anywhere on the start screen. 2. Open "Colours" and "How to play" and go back. 3. Tap "Play", then pause; open "How to play" from the pause screen and go back; tap "Resume". 4. Play to game over, then tap "Again". 5. On the start screen with the menu loop playing, send Safari to the background (home gesture) for about ten seconds, then return; do the same during a game. 6. Flip the ring/silent switch to silent while music plays, then back.
 - Expected: the calm chiptune loop starts with the first tap and plays on the start, colours, how-to-play, pause and game-over screens; the game music plays during the game and starts again after "Resume" and "Again"; in the background there is no sound at all, not even slowed down, without closing the browser, and on return the loop of the current screen starts again (on the iPhone possibly only at the next tap); the silent switch mutes the game like any web page.
-- Result: open
+- Result: does not fit, see plan (2026-12-04, third check: the music stops in the background, but after returning no sound comes back, not even after "Play")
 
 ## AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short.
 
