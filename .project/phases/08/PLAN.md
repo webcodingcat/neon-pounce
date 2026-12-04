@@ -126,7 +126,7 @@ export function showSettings(
     unsupported; `lifeLost` with `livesLeft` 0 vibrates too. Run
     `npx vitest run src/app/haptics.test.ts`.
 
-- [ ] 08-03 Bigger effects and reduced animations
+- [x] 08-03 Bigger effects and reduced animations
   - Wave: 2 | Depends on: 08-01 | Review: alone
   - Requirements: AV-06 (no animations), AV-15 | Tests: src/app/render/animations.test.ts
   - Reads: REQUIREMENTS AV-06, AV-15; SPEC "Settings and effects"; UI-SPEC
@@ -135,7 +135,7 @@ export function showSettings(
     E16; phases/08/CONTEXT.md
   - Size: ~200 lines in 2 files
   - Adjusts: -
-  - [ ] In `src/app/render/animations.ts`: `CLEAR_MS` 400; every cleared
+  - [x] In `src/app/render/animations.ts`: `CLEAR_MS` 400; every cleared
     ring flashes white, a single-colour ring also in its ring's colour, then
     bursts outwards; a score pop-up per `ringCleared` with `points > 0`
     ("+<points>", single-colour "+<points> ×3", 20 px bold, white with a
@@ -145,7 +145,7 @@ export function showSettings(
     p = 0, returned by `offset(now)`; `setReduced(on)` as in Interfaces (the
     reduced mis-tap draws the red flash at the ring centre without jiggle).
     Nothing blocks input.
-  - [ ] In `src/app/render/board.ts` `drawBoard` translates by
+  - [x] In `src/app/render/board.ts` `drawBoard` translates by
     `anims.offset(now)` after the background fill, for outlines, pieces,
     animations and timer arc alike. Run `npm run typecheck`,
     `npx vitest run src/app/render` and `npm run e2e -- -g "UI_01|UI_02|AV_10"`.

@@ -47,8 +47,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 08
-- What: `drawBoard` applies the shake as a canvas translate after the background fill, from `offset(now)` of the animation list, which also gains `setReduced`.
-- Why: A CSS transform is invisible to the pixel checks (E16), and extending the interface breaks nothing.
+- What: `drawBoard` applies the shake by drawing everything after the background fill with a layout whose centre is moved by `offset(now)` of the animation list, which also gains `setReduced`.
+- Why: A CSS transform is invisible to the pixel checks (E16) and a translate would be lost to the absolute `setTransform` calls of sprites and animations.
 - Cost of change: low
 
 ## 2026-12-04 Settings view layout and state
