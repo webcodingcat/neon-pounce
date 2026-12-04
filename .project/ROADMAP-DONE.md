@@ -6,6 +6,18 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 1
 
+- [ ] 04 Neon look and sound: the full look of UI-SPEC.md with glow and
+      animations, synthwave music, sound effects and the mute switch.
+      Requirements: AV-01, AV-02, AV-03, AV-04, AV-05.
+      Depends on: 02.
+      Success criteria:
+      1. Board, pieces, timer arc and animations glow as UI-SPEC.md
+         describes and run smoothly on the user's phone up to level 12.
+      2. Music plays during a game, every listed event has its own sound,
+         and sound comes back after the app was in the background.
+      3. The mute switch silences everything at once and stays set after a
+         reload.
+      Stops for: manual check.
 - [ ] 03 Generator, bonus pieces and balance: the bag-and-weight position
       generator with forgiving start, the colour bag, joker and cleaner,
       the beginner and skilled bots with the sorting dial, all five hard

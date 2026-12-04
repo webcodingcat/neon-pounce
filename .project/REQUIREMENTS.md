@@ -193,11 +193,11 @@ until a milestone takes it in.
 | UI-03 | 05 | |
 | UI-04 | 05 | |
 | UI-05 | 01 | yes |
-| AV-01 | 04 | |
-| AV-02 | 04 | |
-| AV-03 | 04 | |
-| AV-04 | 04 | |
-| AV-05 | 04 | |
+| AV-01 | 04 | manual check open |
+| AV-02 | 04 | manual check open |
+| AV-03 | 04 | manual check open |
+| AV-04 | 04 | manual check open |
+| AV-05 | 04 | yes |
 | SAVE-01 | 05 | |
 | SAVE-02 | 05 | |
 | SAVE-03 | 05 | |
