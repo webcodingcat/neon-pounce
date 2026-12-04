@@ -10,7 +10,7 @@ STATUS: DONE
 - Phase: none (milestone 2 done)
 - Base branch: wcc/milestone-2
 - Last done: milestone 2 merged into main and published as v1.1.0 (GitHub release, Pages site shows 1.1.0).
-- Next: /wcc:change plans the next milestone. Still open from the v1.0.0 release: the user plays a complete game through the public URL, also offline and from the home screen.
+- Next: nothing; the project is closed. The user played complete games through the public URL, also offline and from the home screen (release check done). Ideas under "Later" in ROADMAP.md would start a new milestone with /wcc:change.
 
 ## Open manual checks
 
