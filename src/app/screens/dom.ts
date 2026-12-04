@@ -86,3 +86,27 @@ export function pauseButton(onPause: () => void): HTMLButtonElement {
   node.addEventListener("click", onPause);
   return node;
 }
+
+/** A settings switch: its row and a setter that changes the shown state only. */
+export interface Toggle {
+  node: HTMLButtonElement;
+  set(on: boolean): void;
+}
+
+/** UI-SPEC "Switch": a 48 px row, label left, `<button role="switch" aria-checked>` named by `label`. */
+export function toggle(text: string, on: boolean, onChange: (on: boolean) => void): Toggle {
+  const node = el("button", "switch");
+  node.type = "button";
+  node.setAttribute("role", "switch");
+  node.append(el("span", "switch-label", text), el("span", "switch-pill"));
+  const set = (value: boolean): void => {
+    node.setAttribute("aria-checked", String(value));
+  };
+  node.addEventListener("click", () => {
+    const next = node.getAttribute("aria-checked") !== "true";
+    set(next);
+    onChange(next);
+  });
+  set(on);
+  return { node, set };
+}
