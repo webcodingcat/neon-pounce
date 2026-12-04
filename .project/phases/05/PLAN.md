@@ -140,10 +140,10 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - [x] `src/app/main.ts`: save after every state-changing tap or swipe, clear at game over; pause through the button, `visibilitychange` hidden and `pagehide` (step, save, `stopMusic`, pause view, board hidden); "Resume" (step, save, unlock and `startMusic` at the current level, board shown); "New game" from pause; restore at boot; "How to play" from start and pause with "Back" to the view it came from; replace the no-op callbacks of 05-05
   - [x] Run `npx playwright test e2e/save.spec.ts e2e/howtoplay.spec.ts`, then `npm run e2e` (main.ts drives every e2e test)
 
-- [ ] 05-07 Documentation
+- [x] 05-07 Documentation
   - Wave: 4 | Depends on: 05-06 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
   - Reads: SPEC "Documentation"; REQUIREMENTS "Documentation"; CONTEXT.md; README.md
   - Size: ~70 lines in 1 file
   - Adjusts: -
-  - [ ] README.md: "How to play" / "Start and game over": pause button, pausing in the background, resume after a reload, the in-game "How to play" (numbers only from the tuning file); "Tests": the lifecycle helpers (visibility override, discarded-tab stand-in) and the offline test; "Build and deployment": manifest, service worker, update on the next start, icons in `public/` and `NO_SW=1`; "Architecture": the `neon-pounce:save` key, pause and how-to-play screens
+  - [x] README.md: "How to play" / "Start and game over": pause button, pausing in the background, resume after a reload, the in-game "How to play" (numbers only from the tuning file); "Tests": the lifecycle helpers (visibility override, discarded-tab stand-in) and the offline test; "Build and deployment": manifest, service worker, update on the next start, icons in `public/` and `NO_SW=1`; "Architecture": the `neon-pounce:save` key, pause and how-to-play screens
