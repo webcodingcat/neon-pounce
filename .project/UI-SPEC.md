@@ -112,7 +112,7 @@ Every building block is built once and reused everywhere.
   stock and what happens when it is empty; 5 full ring clears,
   single-colour ×3 and a discard back, combo; 6 joker: lands in any ring,
   first free slot clockwise from 1 o'clock, counts as any colour; 7 cleaner:
-  empties the tapped ring, no points; 8 blockade and levels. Page dots show
+  empties the tapped ring and scores it like a cleared ring; 8 blockade and levels. Page dots show
   where the player is; buttons "Back" (closes from page 1, otherwise
   previous page) and "Next" (on the last page "Done", which closes); a
   horizontal swipe also turns the page.

@@ -49,7 +49,7 @@ from there, so tuning never breaks a test.
 
 - SCORE-01 A placement scores 10 × the level multiplier. (scope) [unit]
 - SCORE-02 A cleared ring adds 100 × level multiplier × 3 if single-colour × combo. (4) [unit]
-- SCORE-03 A ring emptied by the cleaner scores nothing, returns no discard and leaves the combo unchanged. (5) [unit]
+- SCORE-03 A ring emptied by the cleaner scores and counts like a ring cleared by a placement (combo +1, points by SCORE-02, single-colour bonus and returned discard only for a full ring); an empty ring scores nothing and leaves the combo unchanged. (5) [unit]
 - SCORE-04 The best score stays on the device across games and reloads. (scope) [e2e]
 
 ### Bonus segments (`BONUS`)
@@ -96,8 +96,8 @@ from there, so tuning never breaks a test.
 - AV-03 Synthwave music plays during a game and continues after the app returns from the background. (scope) [manual]
 - AV-04 Placement, mis-tap, discard, ring clear, single-colour ring, life lost and game over each have their own sound effect. (scope) [manual]
 - AV-05 A mute switch silences music and effects at once and is remembered across reloads. (scope) [e2e]
-- AV-07 From the first tap a calm menu loop plays on the start screen and its views, and stops when a game starts. (scope) [manual]
-- AV-08 The game music rises in tempo from 110 bpm at level 1 to 150 bpm at level 12 and adds layers as the level rises. (scope) [unit]
+- AV-07 From the first tap a calm menu loop plays on the start, pause and game-over screens and their views, gives way to the game music while a game runs, and falls silent while the page is in the background. (scope) [manual]
+- AV-08 The game music rises in tempo from 120 bpm at level 1 to 140 bpm at level 12 and adds layers as the level rises. (scope) [unit]
 - AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short. (scope) [manual]
 - AV-10 The "Colours" view on the start screen offers the palettes Arcade, Candy and Signal; the chosen one colours all segments at once and is remembered across reloads; Arcade is the default. (scope) [e2e]
 - AV-11 In each of the three palettes the user tells all six colours apart at a glance on the phone. (scope) [manual]
@@ -177,7 +177,7 @@ until a milestone takes it in.
 | LVL-02 | 02 | yes |
 | SCORE-01 | 02 | yes |
 | SCORE-02 | 02 | yes |
-| SCORE-03 | 03 | yes |
+| SCORE-03 | F1 | |
 | SCORE-04 | 02 | yes |
 | BONUS-01 | 03 | yes |
 | BONUS-02 | 03 | yes |
@@ -203,17 +203,17 @@ until a milestone takes it in.
 | UI-05 | 01 | yes |
 | UI-06 | F1 | yes |
 | UI-07 | F1 | yes |
-| UI-08 | F1 | manual check open |
+| UI-08 | F1 | yes |
 | AV-01 | 04 | yes |
 | AV-02 | 04 | yes |
 | AV-03 | 04 | yes |
 | AV-04 | 04 | yes |
 | AV-05 | 04 | yes |
 | AV-07 | F1 | manual check open |
-| AV-08 | F1 | yes |
+| AV-08 | F1 | |
 | AV-09 | F1 | manual check open |
 | AV-10 | F1 | yes |
-| AV-11 | F1 | manual check open |
+| AV-11 | F1 | yes |
 | SAVE-01 | 05 | yes |
 | SAVE-02 | 05 | yes |
 | SAVE-03 | 05 | yes |

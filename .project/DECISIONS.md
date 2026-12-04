@@ -27,6 +27,24 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Cleaner scores like a cleared ring
+
+- Type: change
+- Phase: feedback
+- What: A placement without a clear, a give-up and a timeout reset the combo; a cleaner counts as a placement, and on a ring with at least one segment it counts as a clear (combo +1, points of SCORE-02, single-colour bonus and returned discard only for a full ring), while on an empty ring it scores nothing and keeps the combo; the joker fills the first free slot clockwise from 1 o'clock; bonus pieces have the timer like any piece and appear at 3 % (joker) and 2 % (cleaner) from placement 20, never twice in a row.
+- Why: The user found a cleaner that scores nothing pointless and chose that it scores like a normal clear.
+- Cost of change: low
+- Replaces: 2026-12-03 Combo, cleaner and joker details
+
+## 2026-12-04 Chiptune music, menu loop on pause and game over, silence in the background
+
+- Type: change
+- Phase: feedback
+- What: Menu and game music are chiptune-arcade loops (SPEC.md "Sound"): the menu loop plays on the start, pause and game-over screens and their views, the game loop runs from 120 to 140 bpm with layers at levels 4, 7 and 10 and a tick while less than a third of the timer is left, and no music plays or is scheduled while the page is hidden.
+- Why: The user found the synthwave harmony working against the rising beat, chose the chiptune direction from three demos, wanted the menu music on pause and game over, and heard the music go on slowed down in the background on the iPhone.
+- Cost of change: low
+- Replaces: 2026-12-04 Menu music and more intense game music
+
 ## 2026-12-04 Milestone tag moved to the end of F1
 
 - Type: decision
@@ -89,14 +107,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: feedback
 - What: "How to play" becomes eight short pages, each with a picture drawn by the board renderer and at most three lines, joker and cleaner on pages of their own; this replaces the "at most eight short lines" rule.
 - Why: The user found the text too thin and wanted pictures and the bonus pieces explained.
-- Cost of change: low
-
-## 2026-12-04 Menu music and more intense game music
-
-- Type: change
-- Phase: feedback
-- What: A calm menu loop plays on the start screen and its views; the game loop runs from 110 to 150 bpm, adds layers at levels 4, 7 and 10 and a driving tick while less than a third of the timer is left (SPEC.md "Sound").
-- Why: The user wanted music on the start screen and found the game music too plain to add stress.
 - Cost of change: low
 
 ## 2026-12-04 Wider gaps between the rings
@@ -626,14 +636,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: spec
 - What: The level rises with the number of placements by the table in SPEC.md; "level" in the score formulas of IDEA.md means the level multiplier (×1 to ×3.75).
 - Why: Placements are what goals 1 and 2 count, so the level table can be tuned directly against them; the multiplier is the only per-level score factor IDEA.md names.
-- Cost of change: low
-
-## 2026-12-03 Combo, cleaner and joker details
-
-- Type: assumption
-- Phase: spec
-- What: A placement without a clear, a give-up and a timeout reset the combo; the cleaner counts as a placement but scores nothing, returns no discard and keeps the combo; the joker fills the first free slot clockwise from 1 o'clock; bonus pieces have the timer like any piece and appear at 3 % (joker) and 2 % (cleaner) from placement 20, never twice in a row.
-- Why: Simplest rules that keep the cleaner a rescue rather than a score source and the joker predictable (decisions/joker-landing.md).
 - Cost of change: low
 
 ## 2026-12-03 Position and colour generator

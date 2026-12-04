@@ -75,14 +75,18 @@ sessions feel right. Times in ms in code.
   `100 × multiplier × (3 if single-colour else 1) × combo`, combo being the
   count including this clear (1..6). Points are rounded to whole numbers.
   A joker placement scores like a placement.
-- Combo: +1 per placement that clears a ring (max 6); reset to 0 by a
-  placement that clears nothing, a give-up and a timeout; unchanged by
-  discards, mis-taps and cleaner use.
+- Combo: +1 per placement that clears a ring, a cleaner on a non-empty
+  ring included (max 6); reset to 0 by a placement that clears nothing, a
+  give-up and a timeout; unchanged by discards, mis-taps and a cleaner on
+  an empty ring.
 - Single-colour: all non-joker segments of the ring have one colour (a ring
   of jokers only counts as single-colour).
 - Cleaner: empties the tapped ring (also an empty one); counts as a
-  placement; no points, no discard, combo unchanged, not counted as
-  single-colour ring.
+  placement. A ring with at least one segment counts as cleared by that
+  placement: combo +1 and `100 × multiplier × (3 if single-colour) ×
+  combo`, where single-colour (with its returned discard and its count for
+  the game-over view) needs a full ring, as for a placement. An empty ring
+  scores nothing and leaves the combo unchanged.
 - Joker: fills the first free slot of the tapped ring, starting at position 0
   (1 o'clock) and going clockwise.
 - Timeouts, give-ups and timer: a bonus piece has the timer like any piece; a
@@ -161,17 +165,25 @@ records the result in the manual check.
 
 ## Sound
 
-- Music: two loops from a small Web Audio sequencer.
-  - Menu loop: calm (about 90 bpm, pad and soft arpeggio, no drums), plays
-    on the start, colours and how-to-play screens from the first tap on;
-    it stops when a game starts and returns when the start screen shows
-    again.
-  - Game loop: synthwave with bass, arpeggio, pad and drums whose tension
-    rises with the level: tempo from 110 bpm at level 1 to 150 bpm at
-    level 12, and layers added as the level rises (from level 4 a
-    sixteenth-note hi-hat, from level 7 a second, higher arpeggio, from
-    level 10 a pulsing sidechain-style bass). While less than a third of the
-    timer is left, a driving tick on every sixteenth plays on top.
+- Music: two loops from a small Web Audio sequencer, both in a
+  chiptune-arcade style (square-wave arpeggios, triangle bass, noise
+  percussion; no pads, no sawtooth chords), in A minor over the
+  progression Am-G-F-E.
+  - Menu loop: calm (about 90 bpm, a slow square arpeggio in eighths and a
+    triangle bass on the beat, no percussion). It plays from the first tap
+    on the start, colours, how-to-play, pause and game-over screens; it
+    gives way to the game loop while a game runs and returns when one of
+    those screens shows.
+  - Game loop: kick on every beat, noise snare on 2 and 4, triangle bass in
+    eighths, a square arpeggio over the chord in eighths. Tension rises with
+    the level: tempo from 120 bpm at level 1 to 140 bpm at level 12, and
+    layers added (from level 4 a noise hi-hat on the off-sixteenths, from
+    level 7 a second, higher square arpeggio, from level 10 the main
+    arpeggio and the bass in sixteenths). While less than a third of the
+    timer is left, a short high square tick on every sixteenth plays on top.
+  - While the page is hidden no music plays and nothing is scheduled; the
+    wanted loop starts again from its first bar when the page is visible
+    and the context runs.
 - Effects: synthesised per event (placement, mis-tap, discard, ring clear,
   single-colour ring, life lost, game over).
 - The audio context is created and resumed on the first tap, and resumed on

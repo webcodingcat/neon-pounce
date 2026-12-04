@@ -51,6 +51,22 @@ Requirements: UI-06, UI-07, UI-08, AV-07, AV-08, AV-09, AV-10, AV-11.
 Manual at the close (CHECKS.md): AV-07, AV-09, AV-11, UI-08, and AV-01 for
 the wider ring gaps (a look, no test row).
 
+## Findings from manual testing
+
+- bug (2026-12-04, /wcc:report): Music goes on in the background on the iPhone (AV-07).
+  - The user was on the start screen with the menu loop playing, then sent the browser to the background on an iPhone (Safari); the music kept playing, much slower.
+  - Expected: no music while the page is hidden; the wanted loop starts again when the page is visible (SPEC.md "Sound"). The slowdown points at the sequencer's `setInterval` being throttled while the audio context keeps running, which `navigator.audioSession.type = "playback"` allows in the background; suspending the context or stopping the sequencer on `visibilitychange` hidden (and `pagehide`) should be verified against that.
+  - No test can reproduce a real iPhone; the e2e visibility override (E10) can show that the loop stops and nothing is scheduled while hidden. The user re-checks AV-07 on the phone.
+- change (2026-12-04, /wcc:report): The cleaner scores like a cleared ring (SCORE-03, UI-07, DOC-04).
+  - The user read "It scores no points" on the cleaner page and found the cleaner pointless; chosen: it scores like a normal clear.
+  - Changed: REQUIREMENTS.md SCORE-03; SPEC.md "Game rules in numbers" (Cleaner, Combo); UI-SPEC.md "Views" (How to play page 7); DECISIONS "Cleaner scores like a cleared ring". The How-to-play cleaner text, the README rules and `npm run sim` follow; the simulation checks must still pass.
+- change (2026-12-04, /wcc:report): Chiptune-arcade music (AV-08, AV-09).
+  - The user found that the beat rises but the calm synthwave harmony pulls the tension down and soon sounds hectic; from three played demos they chose the chiptune-arcade direction (square arpeggios, triangle bass, noise percussion, 120 to 140 bpm).
+  - Changed: REQUIREMENTS.md AV-08; SPEC.md "Sound"; DECISIONS "Chiptune music, menu loop on pause and game over, silence in the background". The user re-checks AV-09 on the phone.
+- change (2026-12-04, /wcc:report): Menu loop also on pause and game over (AV-07).
+  - The user wants the menu music on the pause and game-over screens too, including "How to play" opened from pause; "Resume" and "Again" bring the game music back.
+  - Changed: REQUIREMENTS.md AV-07; SPEC.md "Sound"; ARCHITECTURE.md "Browser app" ("Menu" switches to the menu loop).
+
 ## Interfaces
 
 ```ts

@@ -256,8 +256,8 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     button is named after its palette, holds an `aria-hidden` preview canvas
     and carries `aria-pressed`; the view stays open after a choice. `screens/pause.ts`:
     `showPause(root, { onResume, onHowToPlay, onNewGame, onMenu })`; while it
-    shows, `#board` has `visibility: hidden`. "Menu" stops the game music,
-    calls `clearSave()` and shows the start screen.
+    shows, `#board` has `visibility: hidden`. "Menu" switches to the menu
+    loop, calls `clearSave()` and shows the start screen.
   - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
     save; a restored save starts in status `paused` with the board hidden.
     When the page becomes visible again the game stays paused; "Resume"
