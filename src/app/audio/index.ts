@@ -9,10 +9,11 @@ import { createMusic, type Music } from "./music.ts";
 export interface Sound {
   /**
    * Call synchronously inside a user gesture handler (canvas pointerup, button click).
-   * First call: creates the context and the master gain and calls resume(); the game
-   * sets no navigator.audioSession type, so the iPhone silent switch mutes it like
-   * other web pages. Later calls: resume() when the state is not "running"; a context
-   * left "interrupted" gets suspend() then resume().
+   * Without an engine: creates a fresh context, master gain (at the current mute
+   * setting), effects and music and calls resume(); the game sets no
+   * navigator.audioSession type, so the iPhone silent switch mutes it like other web
+   * pages. With an engine whose context is not "running" ("interrupted" included): the
+   * old context is closed and replaced by a fresh one, since iOS may never resume it.
    */
   unlock(): void;
   /** Master gain to 0 or 1 at once (E9); muting stops the music, unmuting restarts it. */
@@ -27,9 +28,9 @@ export interface Sound {
   /** Driving tick of the game loop while less than a third of the timer is left. */
   setUrgent(urgent: boolean): void;
   /**
-   * Hidden: stop the music scheduler and suspend the context, so notes already scheduled
-   * fall silent too. Visible: try resume(); the wanted loop restarts from bar 1 once the
-   * context runs.
+   * Hidden: stop the music scheduler, close the context (notes already scheduled fall
+   * silent too) and drop the engine. Visible: if sound had been started, create a fresh
+   * engine and resume it; the wanted loop restarts from bar 1 once the context runs.
    */
   setVisible(visible: boolean): void;
 }
@@ -61,6 +62,8 @@ export function createSound(muted: boolean): Sound {
   let engine: Engine | null = null;
   /** Web Audio is missing or failed to start; stays silent for good. */
   let unavailable = false;
+  /** An engine had been created, so becoming visible again creates a fresh one. */
+  let started = false;
 
   /** Runs the wanted music exactly when it is wanted and can be heard. */
   function syncMusic(): void {
@@ -107,6 +110,36 @@ export function createSound(muted: boolean): Sound {
     }
   }
 
+  /** Stops the music and closes the context of the current engine; errors are ignored. */
+  function dropEngine(): void {
+    if (!engine) return;
+    const { ctx, music } = engine;
+    engine = null;
+    playingMode = null;
+    try {
+      if (music.playing) music.stop();
+    } catch {
+      // The context is closed below anyway.
+    }
+    try {
+      ctx.onstatechange = null;
+      ctx.close().catch(() => {});
+    } catch {
+      // A context that cannot close is dropped all the same.
+    }
+  }
+
+  /** Creates a fresh engine and resumes it; a failure leaves the game silent for good. */
+  function startEngine(): void {
+    engine = create();
+    if (!engine) {
+      unavailable = true;
+      return;
+    }
+    started = true;
+    resume(engine.ctx);
+  }
+
   function fire(effects: Effects, event: GameEvent, events: readonly GameEvent[]): void {
     switch (event.type) {
       case "placed":
@@ -144,29 +177,9 @@ export function createSound(muted: boolean): Sound {
   return {
     unlock(): void {
       if (unavailable) return;
-      if (!engine) {
-        engine = create();
-        if (!engine) {
-          unavailable = true;
-          return;
-        }
-        resume(engine.ctx);
-        return;
-      }
-      const { ctx } = engine;
-      if (ctx.state === "running") return;
-      if ((ctx.state as string) === "interrupted") {
-        try {
-          ctx.suspend().then(
-            () => resume(ctx),
-            () => resume(ctx),
-          );
-        } catch {
-          resume(ctx);
-        }
-        return;
-      }
-      resume(ctx);
+      if (engine?.ctx.state === "running") return;
+      dropEngine();
+      startEngine();
     },
     setMuted(muted: boolean): void {
       isMuted = muted;
@@ -209,24 +222,17 @@ export function createSound(muted: boolean): Sound {
     },
     setVisible(isVisible: boolean): void {
       visible = isVisible;
-      syncMusic();
-      if (!engine) return;
-      const { ctx } = engine;
       if (!visible) {
-        try {
-          // Visible again before the suspend settled: resume at once.
-          ctx.suspend().then(
-            () => {
-              if (visible) resume(ctx);
-            },
-            () => {},
-          );
-        } catch {
-          // A context that cannot suspend is silent through the stopped sequencer.
-        }
+        dropEngine();
         return;
       }
-      if (ctx.state !== "running") resume(ctx);
+      if (unavailable || !started) return;
+      if (engine?.ctx.state === "running") {
+        syncMusic();
+        return;
+      }
+      dropEngine();
+      startEngine();
     },
   };
 }
