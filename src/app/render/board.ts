@@ -41,6 +41,14 @@ let sprites: Sprites | null = null;
 /** Palette of the board's segments. */
 let palette: PaletteId = DEFAULT_PALETTE;
 
+/** Reduced effects: sprites without glow and the timer arc without its glow layers. */
+let reduced = false;
+
+/** On: sprites without glow and the timer arc without its glow layers, from the next frame. */
+export function setReducedEffects(on: boolean): void {
+  reduced = on;
+}
+
 /** Colours the board's segments with `id` from the next frame. */
 export function setPalette(id: PaletteId): void {
   palette = id;
@@ -51,8 +59,14 @@ function pixelRatio(): number {
 }
 
 function spritesFor(l: Layout, dpr: number): Sprites {
-  if (!sprites || sprites.size !== l.size || sprites.dpr !== dpr || sprites.palette !== palette) {
-    sprites = buildSprites(l, dpr, palette);
+  if (
+    !sprites ||
+    sprites.size !== l.size ||
+    sprites.dpr !== dpr ||
+    sprites.palette !== palette ||
+    sprites.glow === reduced
+  ) {
+    sprites = buildSprites(l, dpr, palette, !reduced);
   }
   return sprites;
 }
@@ -64,13 +78,13 @@ export function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: n
   canvas.style.height = `${height}px`;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  sprites = buildSprites(computeLayout(width, height), dpr, palette);
+  sprites = buildSprites(computeLayout(width, height), dpr, palette, !reduced);
 }
 
 /**
  * Remaining time as an arc around the centre disc: the full circle is the full
  * time of the level; the arc shrinks clockwise, its end stays at 12 o'clock.
- * Its glow is a few wider translucent strokes under the sharp arc.
+ * Its glow is a few wider translucent strokes under the sharp arc, left out with reduced effects.
  */
 function drawTimer(ctx: CanvasRenderingContext2D, l: Layout, state: GameState): void {
   if (state.timerMs === null) return;
@@ -81,7 +95,7 @@ function drawTimer(ctx: CanvasRenderingContext2D, l: Layout, state: GameState): 
   ctx.arc(l.cx, l.cy, l.centreRadius + width, top + (1 - share) * 2 * Math.PI, top + 2 * Math.PI);
   ctx.lineCap = "round";
   ctx.strokeStyle = state.timerMs < TIMER_LOW_MS ? TIMER_LOW : TIMER;
-  for (const layer of TIMER_GLOW) {
+  for (const layer of reduced ? [] : TIMER_GLOW) {
     ctx.globalAlpha = layer.alpha;
     ctx.lineWidth = width * layer.width;
     ctx.stroke();

@@ -34,6 +34,8 @@ export interface Sprites {
   size: number;
   dpr: number;
   palette: PaletteId;
+  /** False: built without shadowBlur (reduced effects). */
+  glow: boolean;
   /** Filled ring slot per palette colour. */
   slot: readonly Sprite[];
   /** Filled ring slot of a joker: white wedge with a small star in the background colour. */
@@ -85,7 +87,8 @@ function starPath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 /**
  * Builds one sprite: a snug canvas around the box (left, top, width, height) relative to
  * the anchor, widened by the glow, with `paint` drawing around the anchor at (0, 0).
- * The glow is the shape drawn twice with shadowBlur in `colour`.
+ * The glow is the shape drawn twice with shadowBlur in `colour`; a glow of 0 draws the
+ * shape without shadowBlur and without padding.
  */
 function makeSprite(
   dpr: number,
@@ -105,10 +108,12 @@ function makeSprite(
   const ctx = canvas.getContext("2d");
   if (ctx) {
     ctx.setTransform(dpr, 0, 0, dpr, ax * dpr, ay * dpr);
-    ctx.shadowColor = colour;
-    ctx.shadowBlur = glow * dpr; // shadowBlur ignores the transform
-    paint(ctx, 0);
-    ctx.shadowBlur = glow * dpr * 0.4;
+    if (glow > 0) {
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = glow * dpr; // shadowBlur ignores the transform
+      paint(ctx, 0);
+      ctx.shadowBlur = glow * dpr * 0.4;
+    }
     paint(ctx, 1);
   }
   return { canvas, ax, ay, width: canvas.width / dpr, height: canvas.height / dpr };
@@ -167,15 +172,19 @@ function cleanerSprite(dpr: number, glow: number, r: number): Sprite {
   });
 }
 
-/** Glow sprites built once per layout, pixel ratio and palette with shadowBlur on plain canvases (no ctx.filter). */
-export function buildSprites(l: Layout, dpr: number, palette: PaletteId): Sprites {
+/**
+ * Glow sprites built once per layout, pixel ratio and palette with shadowBlur on plain
+ * canvases (no ctx.filter). `withGlow` false draws every shape without shadowBlur.
+ */
+export function buildSprites(l: Layout, dpr: number, palette: PaletteId, withGlow = true): Sprites {
   const colours = PALETTES[palette];
-  const glow = Math.max(MIN_GLOW_PX, l.size * GLOW_FRACTION);
+  const glow = withGlow ? Math.max(MIN_GLOW_PX, l.size * GLOW_FRACTION) : 0;
   const centreR = l.centreRadius * 0.9;
   return {
     size: l.size,
     dpr,
     palette,
+    glow: withGlow,
     slot: colours.map((c) => wedgeSprite(dpr, glow, l.ringRadius, c)),
     jokerSlot: wedgeSprite(dpr, glow, l.ringRadius, JOKER, BACKGROUND),
     centre: colours.map((c) => wedgeSprite(dpr, glow, centreR, c)),
