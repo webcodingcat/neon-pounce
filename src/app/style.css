@@ -284,3 +284,23 @@ canvas {
 .icon-btn[aria-pressed="false"] .icon-cross {
   display: none;
 }
+
+/* How to play (UI-SPEC.md "Views"): the position sentence large, then compact lines. */
+.howto-sentence {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.25;
+  text-shadow: 0 0 8px #22e6ff;
+}
+
+.howto-lines {
+  margin: 0;
+  padding: 0 0 0 20px;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.howto-lines li + li {
+  margin-top: 4px;
+}
