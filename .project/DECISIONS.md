@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 How to play has no heading
+
+- Type: decision
+- Phase: phase 05
+- What: The "How to play" view has no heading, so the position sentence (20 px bold) is its first text.
+- Why: The position sentence must be what the player reads first.
+- Cost of change: low
+
 ## 2026-12-04 Save check limits from the tuning file
 
 - Type: decision

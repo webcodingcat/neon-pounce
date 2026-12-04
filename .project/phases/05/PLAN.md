@@ -101,15 +101,15 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - [x] `src/app/storage.ts`: `SAVE_KEY`, `loadSave` with the full shape check of the Interfaces (removing what fails), `saveGame`, `clearSave`, all tolerant of throwing storage, in the style of `loadBest`
   - [x] Run `npx vitest run src/app`
 
-- [ ] 05-03 How to play: text and screen
+- [x] 05-03 How to play: text and screen
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: UI-03, DOC-04 | Tests: src/docs.test.ts (Docs/DOC_04)
   - Reads: UI-SPEC "Typography", "Building blocks" (button, overlay), "Views" (How to play), "Language of the interface"; SPEC "Game rules in numbers", "Manual test with a test person" (the sentence); CONTEXT.md "Assumptions" (the eight lines); README.md "How to play" (wording); this plan's Interfaces; TESTS.md
   - Size: ~130 lines in 2 files
   - Adjusts: -
-  - [ ] `src/app/screens/howtoplay.ts`: `POSITION_SENTENCE`, `howToPlayText(tuning)` with the eight lines of CONTEXT.md, every number formatted from the tuning (ms as seconds, levels table first and last row, combo maximum, bonus start), and `showHowToPlay` with the sentence first in large type, the lines and "Back"
-  - [ ] `src/app/style.css`: the large position sentence and the line list inside the 420 px overlay, fitting a phone screen without scrolling
-  - [ ] Run `npx vitest run src/docs.test.ts`
+  - [x] `src/app/screens/howtoplay.ts`: `POSITION_SENTENCE`, `howToPlayText(tuning)` with the eight lines of CONTEXT.md, every number formatted from the tuning (ms as seconds, levels table first and last row, combo maximum, bonus start), and `showHowToPlay` with the sentence first in large type, the lines and "Back"
+  - [x] `src/app/style.css`: the large position sentence and the line list inside the 420 px overlay, fitting a phone screen without scrolling
+  - [x] Run `npx vitest run src/docs.test.ts`
 
 - [ ] 05-04 PWA shell: manifest, service worker and icons
   - Wave: 1 | Depends on: - | Review: alone
