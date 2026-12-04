@@ -220,14 +220,14 @@ Plans for the findings from manual testing:
   - [x] Page 7 of `howToPlayPages` in `src/app/screens/howtoplay.ts`: replace "It scores no points." by a line saying the cleaner scores the ring like a cleared ring and raises the combo (at most three lines, no number outside the tuning file).
   - [x] Run `npm test` (simulation checks included) and `npm run sim` to regenerate `sim/report.md`; if a check SIM-02 to SIM-06 fails, stop and report the measured values (no tuning change in this plan).
 
-- [ ] F1-09 Chiptune-arcade music loops
+- [x] F1-09 Chiptune-arcade music loops
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-08, AV-09 | Tests: src/app/audio/music.test.ts (AV_08)
   - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Chiptune music, menu loop on pause and game over, silence in the background", "Music loop and mix", "F1 music layer names"; EXPERIMENTS.md E9; this PLAN.md "Interfaces"
   - Size: ~220 lines in 1 file
   - Adjusts: - (AV_08 in src/app/audio/music.test.ts contradicts the changed AV-08 tempo range and is rewritten by the test writer from TESTS.md before this plan)
-  - [ ] In `src/app/audio/music.ts`: `tempoFor` from 120 at level 1 to 140 at level 12; progression Am-G-F-E (E major); game loop of SPEC.md "Sound": short pitch-dropping kick on every beat, noise snare on 2 and 4, triangle bass in eighths, square arpeggio in eighths; layers `hihat` (noise on the off-sixteenths, from 4), `arp2` (higher square arpeggio, from 7), `pulseBass` (main arpeggio and bass in sixteenths, from 10); the urgent tick a short high square blip on every sixteenth; no sawtooth and no pads anywhere.
-  - [ ] Menu loop in the same file: about 90 bpm, slow square arpeggio in eighths and triangle bass on the beat, no percussion; scheduler, lookahead, bus gain and `Music` interface unchanged; update the header comment.
+  - [x] In `src/app/audio/music.ts`: `tempoFor` from 120 at level 1 to 140 at level 12; progression Am-G-F-E (E major); game loop of SPEC.md "Sound": short pitch-dropping kick on every beat, noise snare on 2 and 4, triangle bass in eighths, square arpeggio in eighths; layers `hihat` (noise on the off-sixteenths, from 4), `arp2` (higher square arpeggio, from 7), `pulseBass` (main arpeggio and bass in sixteenths, from 10); the urgent tick a short high square blip on every sixteenth; no sawtooth and no pads anywhere.
+  - [x] Menu loop in the same file: about 90 bpm, slow square arpeggio in eighths and triangle bass on the beat, no percussion; scheduler, lookahead, bus gain and `Music` interface unchanged; update the header comment.
 
 - [ ] F1-10 Menu loop on pause and game over, silence in the background
   - Wave: 1 | Depends on: - | Review: alone
