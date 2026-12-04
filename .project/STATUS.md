@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 2
-- Phase: 07 Settings view next
+- Phase: 07 Settings view (in progress)
 - Base branch: wcc/milestone-2
 - Last done: phase 06 faster start merged (level 1 4.5 s, level 2 at 8, level 3 at 18; beginner bot reaches level 8, goal raised to level 7); 30 e2e tests green.
 - Next: /wcc:phase builds phase 07 (Settings view). Still open from the v1.0.0 release: the user plays a complete game through the public URL, also offline and from the home screen.
