@@ -1,6 +1,20 @@
 # Neon Pounce
 
+[![CI](https://github.com/webcodingcat/neon-pounce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/webcodingcat/neon-pounce/actions/workflows/ci.yml)
+[![Deploy](https://github.com/webcodingcat/neon-pounce/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/webcodingcat/neon-pounce/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/webcodingcat/neon-pounce)](https://github.com/webcodingcat/neon-pounce/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Play](https://img.shields.io/badge/play-in%20your%20browser-ff2fb4)](https://webcodingcat.github.io/neon-pounce/)
+
 A fast sorting puzzle for the phone in a neon-glow look with chiptune sound.
+Play it at https://webcodingcat.github.io/neon-pounce/.
+
+<p>
+  <img src="docs/screenshots/start.png" alt="Start screen" width="200">
+  <img src="docs/screenshots/game.png" alt="A game in level 2" width="200">
+  <img src="docs/screenshots/howtoplay.png" alt="A page of How to play" width="200">
+  <img src="docs/screenshots/colours.png" alt="The three colour palettes" width="200">
+</p>
 
 ## How to play
 
