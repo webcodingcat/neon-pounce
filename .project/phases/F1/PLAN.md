@@ -97,7 +97,7 @@ export function savePalette(id: PaletteId): void;           // writes { format: 
 // saveMuted(muted) keeps a stored valid "palette" and adds no field otherwise
 
 // src/app/audio/music.ts (changed)
-export type MusicLayer = "hihat" | "arp2" | "pulseBass";   // from level 4, 7, 10 (SPEC.md "Sound")
+export type MusicLayer = "bassOctaves" | "arp2" | "fastArp";   // from level 4, 7, 10 (SPEC.md "Sound"; renamed by F1-13)
 export function tempoFor(level: number): number;            // 110 at level <= 1, linear to 150 at level >= 12
 export function layersFor(level: number): readonly MusicLayer[]; // layers playing at a level, in the order above
 export interface Music {
@@ -143,8 +143,7 @@ changes, only meanings:
 
 // src/app/audio/music.ts
 export function tempoFor(level: number): number;  // 120 at level <= 1, linear to 140 at level >= 12
-// MusicLayer keeps "hihat" | "arp2" | "pulseBass" (DECISIONS "F1 music layer names");
-// "pulseBass" now names the level-10 layer: main arpeggio and bass in sixteenths (SPEC.md "Sound").
+// MusicLayer is "bassOctaves" | "arp2" | "fastArp" since F1-13 (DECISIONS "Bass octave jumps instead of the hi-hat").
 
 // src/app/audio/index.ts (Sound, same methods)
 setVisible(visible: boolean): void; // hidden: stop the sequencer and suspend the context; visible: resume, the wanted loop restarts from bar 1 once the context runs
