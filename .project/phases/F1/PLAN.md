@@ -299,3 +299,4 @@ Plans for the findings of the second check:
 - Verifier: no blockers, no architecture differences.
 - Manual checks in CHECKS.md: AV-11, AV-01 (re-check), AV-07, AV-09, UI-08.
 - Findings from manual testing (F1-08 to F1-11): `npm run e2e` (all, milestone close) at 3b98a97: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
+- Second findings (F1-12 to F1-14): `npm run e2e` (all, milestone close) at 01fd912: 30 passed; unit 227 passed, lint and typecheck green; verifier: no blockers, no architecture differences. AV-07 and AV-09 are asked again.
