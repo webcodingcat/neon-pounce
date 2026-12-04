@@ -177,7 +177,7 @@ until a milestone takes it in.
 | LVL-02 | 02 | yes |
 | SCORE-01 | 02 | yes |
 | SCORE-02 | 02 | yes |
-| SCORE-03 | F1 | |
+| SCORE-03 | F1 | yes |
 | SCORE-04 | 02 | yes |
 | BONUS-01 | 03 | yes |
 | BONUS-02 | 03 | yes |
@@ -210,7 +210,7 @@ until a milestone takes it in.
 | AV-04 | 04 | yes |
 | AV-05 | 04 | yes |
 | AV-07 | F1 | manual check open |
-| AV-08 | F1 | |
+| AV-08 | F1 | yes |
 | AV-09 | F1 | manual check open |
 | AV-10 | F1 | yes |
 | AV-11 | F1 | yes |
