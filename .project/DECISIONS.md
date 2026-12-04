@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Swipe tolerance
+
+- Type: change
+- Phase: feedback
+- What: A swipe needs at least 30 px, must not end on the ring it started on and must average at least 0.3 px per ms; everything else is a tap on the ring under the touch-down point.
+- Why: In the rush the user often slid a finger slightly while tapping and threw pieces away by accident; the user chose "stay in the ring plus flick".
+- Cost of change: low
+
 ## 2026-12-04 Fresh audio context after the background
 
 - Type: decision

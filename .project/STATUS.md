@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: DONE
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,10 +7,10 @@ STATUS: MANUAL_CHECK
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: all phases of milestone 1 merged, F1 included; tagged wcc-milestone-1
+- Phase: all phases of milestone 1 done, F1 included, all manual checks fit; tagged wcc-milestone-1
 - Base branch: wcc/milestone-1
-- Last done: third finding of F1 built and merged into wcc/milestone-1 (fresh audio context after the background); all 30 end-to-end tests green.
-- Next: the user re-checks AV-07 and AV-09 on the iPhone (/wcc:report); when both fit, F1 closes and milestone 1 is DONE for /wcc:release.
+- Last done: fourth findings of F1 built (swipe tolerance); AV-07 and AV-09 fit on the iPhone; all 30 end-to-end tests and the simulation green.
+- Next: /wcc:release brings milestone 1 into main.
 
 ## Open manual checks
 
@@ -18,8 +18,6 @@ STATUS: MANUAL_CHECK
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- AV-07 (F1): From the first tap a calm menu loop plays on the start, pause and game-over screens, gives way to the game music while a game runs, and falls silent in the background.
-- AV-09 (F1): The game music builds tension: the user finds it driving in high levels and when the timer runs short.
 
 ## Open decisions
 

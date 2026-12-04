@@ -28,7 +28,7 @@ from there, so tuning never breaks a test.
 - MOVE-09 A ring whose six slots are full clears in the same move. (scope) [unit]
 - MOVE-10 A point inside a ring's circle or within 10 CSS px of its edge counts as a tap on that ring (the nearer ring where two overlap); any other point, the centre disc included, is ignored. (scope) [unit]
 - MOVE-11 In the browser a tap on a ring places the segment there and a swipe discards it, with touch on a phone and with mouse click and drag on a desktop. (scope) [e2e]
-- MOVE-12 A pointer movement shorter than 30 px counts as a tap, a longer one as a swipe, in any direction. (scope) [unit]
+- MOVE-12 A pointer movement counts as a swipe, in any direction, only when it is at least 30 px long, does not end on the ring it started on, and averages at least 0.3 px per ms; every other movement counts as a tap. (scope) [unit]
 
 ### Rules (`RULE`)
 
@@ -165,7 +165,7 @@ until a milestone takes it in.
 | MOVE-09 | 01 | yes |
 | MOVE-10 | 01 | yes |
 | MOVE-11 | 02 | yes |
-| MOVE-12 | 02 | yes |
+| MOVE-12 | 02, F1 | yes |
 | RULE-01 | 02 | yes |
 | RULE-02 | 02 | yes |
 | RULE-03 | 02 | yes |
@@ -209,9 +209,9 @@ until a milestone takes it in.
 | AV-03 | 04 | yes |
 | AV-04 | 04 | yes |
 | AV-05 | 04 | yes |
-| AV-07 | F1 | manual check open |
+| AV-07 | F1 | yes |
 | AV-08 | F1 | yes |
-| AV-09 | F1 | manual check open |
+| AV-09 | F1 | yes |
 | AV-10 | F1 | yes |
 | AV-11 | F1 | yes |
 | SAVE-01 | 05 | yes |
