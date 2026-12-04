@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Effect timings and live previews
+
+- Type: decision
+- Phase: phase 08
+- What: Every clear flashes white for the first 30 % of its 400 ms (a single-colour clear adds a wider flash in its colour), the pop-up fades as 1 − p², the shake is (1 − p)·6·cos(8πp) in x and half as a sine in y, sprites without glow get no padding, and the Settings palette previews redraw at once when "Reduced effects" changes.
+- Why: These fit SPEC "Settings and effects" and keep the E16 checks reliable.
+- Cost of change: low
+
 ## 2026-12-04 Phase 08 test levels
 
 - Type: decision
