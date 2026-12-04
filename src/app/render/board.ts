@@ -128,10 +128,13 @@ export function drawOutlines(ctx: CanvasRenderingContext2D, l: Layout): void {
   ctx.stroke();
 }
 
-/** Draws the board of `state`, then the animations running at `now`, then the timer arc. */
+/**
+ * Draws the board of `state`, then the animations running at `now`, then the timer arc,
+ * all moved by the board shake; the background stays in place.
+ */
 export function drawBoard(
   canvas: HTMLCanvasElement,
-  l: Layout,
+  board: Layout,
   state: GameState,
   anims: Animations,
   now: number,
@@ -139,11 +142,17 @@ export function drawBoard(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const dpr = pixelRatio();
-  const s = spritesFor(l, dpr);
+  const s = spritesFor(board, dpr);
   ctx.globalCompositeOperation = "source-over";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+  // The shake translates everything after the background: every shape below is placed
+  // through the layout, so the shifted layout moves them all alike.
+  const o = anims.offset(now);
+  const l =
+    o.dx === 0 && o.dy === 0 ? board : { ...board, cx: board.cx + o.dx, cy: board.cy + o.dy };
 
   drawOutlines(ctx, l);
 
