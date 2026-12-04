@@ -507,7 +507,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 02
-- What: At game over `current` keeps the last piece and `timerMs` is null, no `discardReturned` event is sent at a full stock, and a mis-tap that empties the timer handles the timeout in the same step (details in phases/02/PLAN.md "Interfaces").
+- What: At game over `current` keeps the last piece and `timerMs` is null, no `discardReturned` event is sent at a full stock, and a mis-tap that empties the timer handles the timeout in the same step (details in phases/02/PLAN.md (tag `wcc-milestone-1`) "Interfaces").
 - Why: Keeps the step function total and the event list free of no-op events.
 - Cost of change: low
 

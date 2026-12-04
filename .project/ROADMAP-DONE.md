@@ -6,6 +6,13 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 1
 
+- [x] 01 Walking skeleton (MOVE-01, MOVE-02, MOVE-09, MOVE-10, GEN-04, SIM-01, SIM-09, UI-05, PWA-02, PLAY-01) → wcc-milestone-1
+- [x] 02 Full rules (MOVE-03, MOVE-04, MOVE-05, MOVE-06, MOVE-07, MOVE-08, MOVE-11, MOVE-12, RULE-01, RULE-02, RULE-03, RULE-04, RULE-05, RULE-06, RULE-07, LVL-01, LVL-02, SCORE-01, SCORE-02, SCORE-04, UI-01, UI-02, PLAY-02) → wcc-milestone-1
+- [x] 03 Generator, bonus pieces and balance (GEN-01, GEN-02, GEN-03, BONUS-01, BONUS-02, BONUS-03, BONUS-04, SCORE-03, SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-07, SIM-08) → wcc-milestone-1
+- [x] 04 Neon look and sound (AV-01, AV-02, AV-03, AV-04, AV-05) → wcc-milestone-1
+- [x] 05 Pause, saving, how to play and offline (SAVE-01, SAVE-02, SAVE-03, SAVE-04, UI-03, UI-04, PWA-01) → wcc-milestone-1
+- [x] F1 Feedback fixes (UI-06, UI-07, UI-08, AV-07, AV-08, AV-09, AV-10, AV-11, MOVE-12) → wcc-milestone-1
+
 - [ ] 05 Pause, saving, how to play and offline: pause button and
       background pause, continuous saving with resume after reload,
       "How to play" with the position sentence, offline play, the test with
@@ -89,5 +96,3 @@ this file; it keeps the details for looking things up.
       4. The CI runs lint, type check, unit tests, build and the e2e tests
          in both browsers and is green.
       Stops for: manual check.
-
-- [x] F1 Feedback fixes (UI-06, UI-07, UI-08, AV-07, AV-08, AV-09, AV-10, AV-11) → phases/F1/
