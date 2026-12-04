@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 06 changes all balance values in one plan
+
+- Type: decision
+- Phase: phase 06
+- What: One plan sets the level table, the beginner thinking mean and the SIM-03 limit and regenerates sim/report.md; the documentation plan updates the README level table, the quoted `npm run sim` output, the beginner thinking time and the SIM-03 line, and SIM-08 is not asked again.
+- Why: The values only pass the simulation together (E14), and the README passages would otherwise describe the old bot.
+- Cost of change: low
+
 ## 2026-12-04 Beginners reach level 7
 
 - Type: change
