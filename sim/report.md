@@ -127,6 +127,7 @@
 | jokerChance         | 0.03                 |
 | cleanerChance       | 0.02                 |
 | swipeMinPx          | 30                   |
+| swipeMinSpeed       | 0.3                  |
 | tapTolerancePx      | 10                   |
 
 ### levels
