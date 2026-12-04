@@ -1,4 +1,4 @@
-// Start screen (UI-SPEC.md "Views"): title, slogan, best score, "Play", "How to play", mute button.
+// Start screen (UI-SPEC.md "Views"): title, slogan, best score, "Play", "How to play", "Colours", mute button.
 import { button, el, formatBest, label, type MuteButton, overlay, testValue } from "./dom.ts";
 
 export function showStart(
@@ -7,6 +7,7 @@ export function showStart(
   onPlay: () => void,
   mute: MuteButton,
   onHowToPlay: () => void,
+  onColours: () => void,
 ): () => void {
   const { panel, remove } = overlay(root, "overlay-start");
 
@@ -21,6 +22,7 @@ export function showStart(
     bestRow,
     button("Play", onPlay, true),
     button("How to play", onHowToPlay),
+    button("Colours", onColours),
     mute.node,
   );
   return remove;
