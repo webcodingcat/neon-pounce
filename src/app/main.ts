@@ -1,12 +1,13 @@
 // Entry point of the browser app: owns the single GameState, the frame loop and the screens.
 import "./style.css";
-import { type GameState, type Input, newGame, step } from "../core/index.ts";
+import { type GameState, type Input, levelInfo, newGame, step } from "../core/index.ts";
 import { createSound } from "./audio/index.ts";
 import { attachInput, type Swipe } from "./input.ts";
 import { computeLayout, type Layout } from "./layout.ts";
 import { createAnimations } from "./render/animations.ts";
-import { drawBoard, resizeCanvas } from "./render/board.ts";
-import { DEFAULT_PALETTE } from "./render/palettes.ts";
+import { drawBoard, resizeCanvas, setPalette } from "./render/board.ts";
+import type { PaletteId } from "./render/palettes.ts";
+import { showColours } from "./screens/colours.ts";
 import { muteButton } from "./screens/dom.ts";
 import { showGameOver } from "./screens/gameover.ts";
 import { showHowToPlay } from "./screens/howtoplay.ts";
@@ -17,10 +18,12 @@ import {
   clearSave,
   loadBest,
   loadMuted,
+  loadPalette,
   loadSave,
   saveBest,
   saveGame,
   saveMuted,
+  savePalette,
 } from "./storage.ts";
 
 /** Longest frame delta fed to the core; a longer gap (background tab, stall) is clamped. */
@@ -64,6 +67,17 @@ const mute = muteButton(muted, () => {
   sound.setMuted(muted);
 });
 
+/** The chosen palette; changed only from the start screen ("Colours"). */
+let palette: PaletteId = loadPalette();
+setPalette(palette);
+
+function choosePalette(id: PaletteId): void {
+  palette = id;
+  savePalette(id);
+  setPalette(id);
+  redraw();
+}
+
 function redraw(now: number = performance.now()): void {
   if (layout && state) drawBoard(boardCanvas, layout, state, anims, now);
 }
@@ -82,16 +96,15 @@ function toStart(): void {
   hudRoot.replaceChildren();
   hud = null;
   setBoardHidden(false);
+  sound.startMenuMusic();
   setScreen(
     showStart(
       overlayRoot,
       loadBest(),
       startGame,
       mute,
-      () => {
-        setScreen(showHowToPlay(overlayRoot, toStart, DEFAULT_PALETTE));
-      },
-      () => {},
+      () => setScreen(showHowToPlay(overlayRoot, toStart, palette)),
+      () => setScreen(showColours(overlayRoot, palette, choosePalette, toStart)),
     ),
   );
 }
@@ -115,11 +128,19 @@ function toPause(): void {
   setScreen(
     showPause(overlayRoot, {
       onResume: resumeGame,
-      onHowToPlay: () => setScreen(showHowToPlay(overlayRoot, toPause, DEFAULT_PALETTE)),
+      onHowToPlay: () => setScreen(showHowToPlay(overlayRoot, toPause, palette)),
       // The abandoned game is not offered as best (recorded only at game over).
       onNewGame: startGame,
+      onMenu: abandonGame,
     }),
   );
+}
+
+/** "Menu" on the pause screen: the game is discarded without a game over; the best score stays. */
+function abandonGame(): void {
+  sound.stopMusic();
+  clearSave();
+  toStart();
 }
 
 /** Pause button, background or page hide: a running game pauses and is saved. */
@@ -206,6 +227,8 @@ function frame(ts: number): void {
   }
   if (lastTs !== null) apply({ type: "tick", ms: Math.min(ts - lastTs, MAX_FRAME_MS) }, ts);
   lastTs = ts;
+  const timer = state.status === "playing" ? state.timerMs : null;
+  sound.setUrgent(timer !== null && timer < levelInfo(state.level).timerMs / 3);
   redraw(ts);
 }
 
@@ -217,11 +240,8 @@ new ResizeObserver(() => {
   redraw();
 }).observe(board);
 
-// The audio context may only start or resume inside a user gesture.
-boardCanvas.addEventListener("pointerup", () => sound.unlock());
-document.addEventListener("click", (e) => {
-  if (e.target instanceof Element && e.target.closest("button")) sound.unlock();
-});
+// The audio context may only start or resume inside a user gesture; any tap on the page counts.
+document.addEventListener("pointerup", () => sound.unlock());
 // Visibility is read at each event (E10); a page that becomes visible again stays paused.
 document.addEventListener("visibilitychange", () => {
   const visible = document.visibilityState === "visible";
