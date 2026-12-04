@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Milestone 2: polish and balance
+
+- Type: change
+- Phase: change
+- What: Milestone 2 brings a faster start (level 1 with 4.5 s, level 2 at placement 8, level 3 at 18), a "Settings" view replacing "Colours" and reachable from the pause screen with separate on/off switches for music and effects, "Reduced effects" that follows the device's reduced-motion setting until set, vibration on mis-tap, lost life and cleared ring, and a bigger clear burst with score pop-up and board shake.
+- Why: The user chose polish and balance from the target vision and found the start too slow.
+- Cost of change: low
+
+## 2026-12-04 Settings stay in format 1
+
+- Type: decision
+- Phase: change
+- What: The new switches are optional fields of the existing `neon-pounce:settings` object, still `format: 1`, with defaults for missing fields, so settings saved by v1.0.0 keep working.
+- Why: Extending the object needs no migration and breaks no saved data.
+- Cost of change: low
+
 ## 2026-12-04 Swipe tolerance
 
 - Type: change

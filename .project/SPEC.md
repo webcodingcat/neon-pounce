@@ -60,10 +60,10 @@ sessions feel right. Times in ms in code.
 
 | Level | from placement | timer s | colours | multiplier |
 |------:|---------------:|--------:|--------:|-----------:|
-| 1 | 0 | 5.5 | 2 | 1.00 |
-| 2 | 12 | 5.0 | 2 | 1.25 |
-| 3 | 25 | 4.6 | 3 | 1.50 |
-| 4 | 40 | 4.2 | 3 | 1.75 |
+| 1 | 0 | 4.5 | 2 | 1.00 |
+| 2 | 8 | 4.3 | 2 | 1.25 |
+| 3 | 18 | 4.1 | 3 | 1.50 |
+| 4 | 40 | 4.0 | 3 | 1.75 |
 | 5 | 55 | 3.9 | 4 | 2.00 |
 | 6 | 75 | 3.6 | 4 | 2.25 |
 | 7 | 95 | 3.3 | 5 | 2.50 |
@@ -174,7 +174,7 @@ records the result in the manual check.
   progression Am-G-F-E.
   - Menu loop: calm (about 90 bpm, a slow square arpeggio in eighths and a
     triangle bass on the beat, no percussion). It plays from the first tap
-    on the start, colours, how-to-play, pause and game-over screens; it
+    on the start, settings, how-to-play, pause and game-over screens; it
     gives way to the game loop while a game runs and returns when one of
     those screens shows.
   - Game loop: kick on every beat, noise snare on 2 and 4, triangle bass in
@@ -189,6 +189,10 @@ records the result in the manual check.
     and the context runs.
 - Effects: synthesised per event (placement, mis-tap, discard, ring clear,
   single-colour ring, life lost, game over).
+- Switches (AV-13): "Music" and "Sound effects" in the "Settings" view,
+  both on by default. With "Music" off no loop plays and nothing is
+  scheduled; with "Sound effects" off no effect plays. The speaker button
+  (mute) stays the master switch over both and does not change them.
 - The audio context is created and resumed on the first tap. When the page
   is hidden the context is closed; a fresh one is created when the page is
   visible again and on the next tap if it does not run and is interrupted
@@ -198,6 +202,31 @@ records the result in the manual check.
   mutes the game like other web pages, and iOS stops the audio when Safari
   goes to the background. (`"playback"` kept Web Audio running in the
   background on iOS 17.5 and later, see WebKit bug 261554.)
+
+## Settings and effects
+
+- Settings view (AV-12): the palette choice of milestone 1 plus four
+  switches, each saved in `neon-pounce:settings` at once: "Music" and
+  "Sound effects" (both on by default), "Reduced effects" (follows the
+  device until set) and "Vibration" (on by default). Reachable
+  from the start screen and from the pause screen.
+- Reduced effects (AV-06): until the player sets the switch, it follows
+  `matchMedia("(prefers-reduced-motion: reduce)")` at each start. On, the
+  board and the how-to-play pictures draw without glow (no shadowBlur),
+  and placement flight, mis-tap ring shake, ring burst, discard flight,
+  score pop-up and board shake are left out: the board shows the new state at
+  once; the timer arc and the mis-tap red flash stay.
+- Vibration (AV-14): through `navigator.vibrate` where it exists (Android
+  Chrome; iOS Safari has none, so the switch is hidden there; desktop
+  Chrome has the API and shows the switch, where it has no effect; E12). Patterns:
+  mis-tap 40 ms, ring cleared 25 ms, single-colour ring [25, 50, 25] ms,
+  life lost 150 ms (the last life included). Vibration follows the
+  switch only, not the speaker button.
+- Bigger effects (AV-15), all left out with reduced effects: a cleared ring
+  flashes white and bursts its wedges outwards over 400 ms; the points of
+  the cleared ring rise from its centre as "+<points>" (single-colour also
+  "×3") by 40 CSS px and fade out over 700 ms; a lost life shakes the board
+  by up to 6 CSS px for 250 ms. None blocks input or delays the next piece.
 
 ## References
 

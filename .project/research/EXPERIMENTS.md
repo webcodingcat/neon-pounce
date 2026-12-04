@@ -314,3 +314,28 @@ Consequences:
 - UI-07: a picture counts as drawn when more than 1 % of its pixels are lit (alpha > 200 and a channel differs from `#0b0618` by more than 40); pictures and palette previews draw synchronously when built or shown.
 
 Pitfalls: read only after a frame and after animations have run out (advance at least 300 ms of fake time after an input); never sample below radius fraction 0.45; use the capped pixel ratio; 1×1 reads only (a full readback costs about 35 ms); not checked on a real iOS device or with GPU rasterisation.
+
+## E12 `navigator.vibrate` and prefers-reduced-motion in Playwright mobile-chromium and mobile-webkit, and on real devices
+
+- Result: confirmed. Chromium has `navigator.vibrate`, WebKit does not; a call works after any earlier tap (sticky activation); reduced motion can be set per context or per page and is read correctly by `matchMedia`.
+- Checked on: 2026-12-04, @playwright/test 1.65.2, Node 26.13.0, `devices["Pixel 7"]` + `hasTouch` (Chrome/159) and `devices["iPhone 13"]` (WebKit, Version/27.2); real-device support from MDN and caniuse.
+- By: experiment (Playwright), documentation (real devices)
+- Status: valid
+
+How: a routed test page (`context.route` + `page.goto`) logged `"vibrate" in navigator`, return values of `navigator.vibrate` at load, at a tap and 6 s after a tap, `navigator.userActivation`, and `matchMedia("(prefers-reduced-motion: reduce)").matches` under the context option `reducedMotion` and under `page.emulateMedia`; a stub put into `Navigator.prototype` by `addInitScript` recorded the vibrate calls.
+
+Observed: Chromium `vibrate` exists; at load without a tap it returns `false` and logs "Blocked call to navigator.vibrate because user hasn't tapped on the frame"; 6 s after one tap it returns `true` (sticky activation is enough). WebKit has no `vibrate`. The stub recorded `[40]`; `delete Navigator.prototype.vibrate` hides the API in Chromium. `reducedMotion: "reduce"` in `use` gives `matches === true` at load in both engines, on new pages and after reload; `emulateMedia` flips `matches` at once and survives reload but does not carry over to a new page. caniuse: Vibration not in Safari iOS up to 27.2, not in Firefox Android or Firefox desktop from 129 on, but in Chrome Android, Samsung Internet and desktop Chrome; prefers-reduced-motion in Safari iOS since 10.3 and in Chrome Android.
+
+Consequences:
+
+- `haptics.ts` `supported` = `typeof navigator.vibrate === "function"`; the switch also shows on desktop Chrome, where vibrating has no effect.
+- Every vibration comes after the player's first tap, so a mis-tap, lost life or cleared ring may vibrate outside the tap handler.
+- AV-14 patterns are unit-tested with a fake `navigator.vibrate`; "switch hidden" is an e2e check in mobile-webkit without a stub (or in Chromium with the API deleted by `addInitScript`).
+- AV-06 e2e: `test.use({ reducedMotion: "reduce" })` for "follows the device"; the app reads `matches` at each start, never relies on `change` events.
+
+Pitfalls: Chromium `page.evaluate` counts as a user tap (`hasBeenActive` is already true), so the blocked case cannot be shown through evaluate; `addInitScript` does not run with `setContent`; `emulateMedia` covers one page only; `change` events after `emulateMedia` are unreliable; `page.tap()` timed out in WebKit on Windows (use `click()`); no check on a real Android phone (silent mode or battery saver may suppress vibration).
+
+Sources:
+- https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate
+- https://caniuse.com/vibration
+- https://caniuse.com/prefers-reduced-motion

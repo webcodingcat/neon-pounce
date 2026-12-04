@@ -67,7 +67,7 @@ The whole game as described below, playable on a phone through a URL.
 - Blockade: the position is taken in all six rings. The game never warns.
 - Combo: consecutive moves that clear a ring (at most ×6). Discards and
   mis-taps do not break it, so a combo can be "bought" with discards.
-- 12 levels within a game: shorter timer (5.5 s → 2.0 s), more colours
+- 12 levels within a game: shorter timer (4.5 s → 2.0 s), more colours
   (2 → 6), higher multiplier (×1 → ×3.75); endless play afterwards.
 - Position generator: a mix of bag and weighting, not pure chance. Blockades
   shall happen, but mostly through the player's own decisions. The start is
@@ -98,7 +98,8 @@ make single-colour rarer, the stock shrinks and blockades get more dangerous.
 - Neon-glow look, synthwave music and sound effects, with a mute switch. A
   calm music loop in the menu; the game music gets more intense with the
   level.
-- Three colour palettes to choose from on the start screen, Arcade by
+- Three colour palettes to choose from on the start screen (from
+  milestone 2 in its "Settings" view), Arcade by
   default, so every player finds one whose six colours they tell apart.
 - The pause menu can end a game and return to the main menu.
 - Pause: when the player presses pause, the board is hidden and the timer
@@ -118,7 +119,9 @@ make single-colour rarer, the stock shrinks and blockades get more dangerous.
 The architecture is designed for this target vision; only the first version
 is built for now.
 
-- It stays a small game: after the first version only polish and balance.
+- It stays a small game: after the first version only polish and balance
+  (milestone 2: a faster start, a settings view with separate music and
+  effect switches, reducible effects, vibration and bigger effects).
 - Later additionally as packaged apps in the Play Store and/or App Store.
 
 ## Non-goals
@@ -135,8 +138,7 @@ is built for now.
   achievements, statistics, colour themes beyond the three palettes.
 - Online leaderboard or score sharing (would need a server).
 - German or further languages for the game texts.
-- Assumption: colour-blind mode (symbols in addition to colours), vibration
-  feedback.
+- Assumption: colour-blind mode (symbols in addition to colours).
 
 ## Constraints
 

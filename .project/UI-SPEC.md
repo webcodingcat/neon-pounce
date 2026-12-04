@@ -18,7 +18,7 @@ it is built. Decisions here the user did not specify are assumptions
   `#2a1250` at the bottom third of the start screen only.
 - Text: `#f2eaff`; secondary text `#a99cc9`.
 - Ring outlines (empty slots): `#3b2a66`, glow off.
-- Segment palettes: three, chosen by the player in the "Colours" view and
+- Segment palettes: three, chosen by the player in the "Settings" view and
   remembered on the device; Arcade is the default. Each lists index 0 to 5
   (the core's `Colour`), chosen to differ in hue and brightness, with yellow
   never next to a similar green:
@@ -71,8 +71,14 @@ it is built. Decisions here the user did not specify are assumptions
   no wedge.
 - Animations: placement flies the wedge from centre to slot in 120 ms;
   mis-tap shakes the tapped ring and flashes it red for 150 ms; ring clear
-  bursts outwards in 300 ms; discard flies off in the swipe direction in
-  150 ms. None blocks input.
+  flashes the ring white and bursts its wedges outwards in 400 ms, while
+  "+<points>" (single-colour: "+<points> ×3") in 20 px bold with glow rises
+  40 px from the ring centre and fades out over 700 ms; a lost life shakes
+  the whole board by up to 6 px for 250 ms; discard flies off in the swipe
+  direction in 150 ms. None blocks input.
+- Reduced effects: no glow anywhere on the canvas, and no placement flight,
+  mis-tap ring shake, ring burst, discard flight, score pop-up or board
+  shake; the mis-tap red flash and the timer arc stay.
 
 ## Building blocks
 
@@ -87,20 +93,29 @@ Every building block is built once and reused everywhere.
   three small hearts and discards as five small slots (right); combo "×3"
   appears under the score only while combo ≥ 2. Pause and mute icon buttons
   at the right end.
+- Switch: a row of 48 px height, label left (16 px), a pill toggle right
+  (44 × 24 px, cyan filled with a white knob right when on, outline
+  `#3b2a66` with the knob left when off); a real `<button role="switch">`
+  with `aria-checked`, named by its label.
 - Overlay: full-screen panel over the board with background `#0b0618` at
   96 % opacity, content centred, at most 420 px wide.
 
 ## Views
 
 - Start: title "NEON POUNCE" with glow, slogan "Think fast!", best score,
-  buttons "Play", "How to play" and "Colours", mute icon button.
-- Colours: overlay "Colours" with the three palettes stacked, each a button
-  showing its name and a small board preview (one ring per colour, drawn
-  like the game board); the chosen one has a white 2 px outline and
-  `aria-pressed="true"`. Tapping one chooses it at once; button "Back".
+  buttons "Play", "How to play" and "Settings", mute icon button.
+- Settings: overlay "Settings", scrolling inside the overlay if the screen
+  is short. First the three palettes side by side under the small heading
+  "Colours", each a button showing its name below a small board preview
+  (one ring per colour, drawn like the game board); the chosen one has a
+  white 2 px outline and `aria-pressed="true"`; tapping one chooses it at
+  once. Below them the switches "Music", "Sound effects", "Reduced effects"
+  and "Vibration" (the last only where the device can vibrate); each
+  change applies and is saved at once. Button "Back" returns to the screen
+  it was opened from.
 - Game: HUD on top, board below. Nothing else.
 - Pause: overlay that hides the board completely: "Paused", buttons
-  "Resume", "How to play", "New game", "Menu". "Menu" ends the game without
+  "Resume", "How to play", "Settings", "New game", "Menu". "Menu" ends the game without
   a game-over view and without changing the best score, removes the saved
   game and shows the start screen.
 - How to play: overlay of short pages, one topic each, every page a small
