@@ -137,14 +137,14 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
   - [x] In `src/app/audio/music.ts`: `tempoFor` from 110 to 150 bpm, `layersFor` and the three layers (sixteenth hi-hat, higher second arpeggio, pulsing bass) switched per bar, the urgent tick, and a calm menu loop (about 90 bpm, pad and soft arpeggio, no drums).
   - [x] In `src/app/audio/index.ts`: `startMenuMusic` and `setUrgent`; the wanted music is menu, game or none, and the existing rules (running context, unmuted, visible) decide when it plays.
 
-- [ ] F1-04 Colours view
+- [x] F1-04 Colours view
   - Wave: 2 | Depends on: F1-01 | Review: alone
   - Requirements: AV-10 | Tests: e2e/colours.spec.ts (green after F1-06)
   - Reads: UI-SPEC.md "Colours", "Building blocks", "Views" (Start, Colours); ARCHITECTURE.md "Browser app" (`screens/`); EXPERIMENTS.md E11
   - Size: ~140 lines in 3 files
   - Adjusts: -
-  - [ ] Add `src/app/screens/colours.ts`: overlay "Colours", one button per palette with its name and a synchronously drawn preview (six rings, each filled with one colour, with `buildSprites`), white 2 px outline and `aria-pressed` on the chosen one, choosing keeps the view open, button "Back".
-  - [ ] Add the "Colours" button to `src/app/screens/start.ts` (`onColours` as new last parameter) and the styles to `src/app/style.css`.
+  - [x] Add `src/app/screens/colours.ts`: overlay "Colours", one button per palette with its name and a synchronously drawn preview (six rings, each filled with one colour, with `buildSprites`), white 2 px outline and `aria-pressed` on the chosen one, choosing keeps the view open, button "Back".
+  - [x] Add the "Colours" button to `src/app/screens/start.ts` (`onColours` as new last parameter) and the styles to `src/app/style.css`.
 
 - [ ] F1-05 How to play pages with pictures
   - Wave: 3 | Depends on: F1-01, F1-04 (style.css) | Review: alone

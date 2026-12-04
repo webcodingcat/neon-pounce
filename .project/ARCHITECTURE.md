@@ -243,14 +243,16 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     button (label "Mute", `aria-pressed` for the state) used by `showStart`
     and `mountHud`, which each take it; `pauseButton(onPause)`, a button
     labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
-    onHowToPlay)`, `mountHud(root, mute, onPause)`.
+    onHowToPlay, onColours)`, `mountHud(root, mute, onPause)`.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
     sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
     page's picture on a small canvas with the board's sprites; the sentence
     carries `data-testid="position-sentence"`, each page
     `data-testid="howto-page"` with `data-topic`. `screens/colours.ts`
-    `showColours(root, current, onChoose, onBack)`. `screens/pause.ts`:
+    `showColours(root, current, onChoose, onBack): () => void`; each palette
+    button is named after its palette, holds an `aria-hidden` preview canvas
+    and carries `aria-pressed`; the view stays open after a choice. `screens/pause.ts`:
     `showPause(root, { onResume, onHowToPlay, onNewGame, onMenu })`; while it
     shows, `#board` has `visibility: hidden`. "Menu" stops the game music,
     calls `clearSave()` and shows the start screen.
