@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 2
-- Phase: 08 Effects and vibration (next)
+- Phase: 08 Effects and vibration (in progress)
 - Base branch: wcc/milestone-2
 - Last done: phase 07 Settings view merged (start and pause open it; palette, Music and Sound effects switches remembered); 280 unit and 37 e2e tests green.
 - Next: /wcc:phase builds phase 08 (effects and vibration). Still open from the v1.0.0 release: the user plays a complete game through the public URL, also offline and from the home screen.

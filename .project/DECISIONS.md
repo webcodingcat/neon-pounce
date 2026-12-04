@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 08 test levels
+
+- Type: decision
+- Phase: phase 08
+- What: The hidden Vibration switch (AV-14) is tested through a pure `switchLabels(canVibrate)` in settings.ts, AV-14 defaults get a Storage/AV_14 unit row, the frame-by-frame animation check runs in mobile-chromium only, and the how-to-play pictures without glow get no row.
+- Why: Vitest runs without a DOM, and AV-06 promises the reduced look only for the board.
+- Cost of change: low
+
+## 2026-12-04 Reduced effects resolved at boot
+
+- Type: decision
+- Phase: phase 08
+- What: `main.ts` writes the resolved reduced-effects value into its live Settings object without saving it, so views read a plain boolean and storage keeps null until the player sets the switch.
+- Why: The views need no knowledge of the device setting.
+- Cost of change: low
+
+## 2026-12-04 Board shake inside the canvas
+
+- Type: decision
+- Phase: phase 08
+- What: `drawBoard` applies the shake as a canvas translate after the background fill, from `offset(now)` of the animation list, which also gains `setReduced`.
+- Why: A CSS transform is invisible to the pixel checks (E16), and extending the interface breaks nothing.
+- Cost of change: low
+
 ## 2026-12-04 Settings view layout and state
 
 - Type: decision
