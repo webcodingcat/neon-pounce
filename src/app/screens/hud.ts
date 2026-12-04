@@ -1,6 +1,6 @@
-// HUD row above the board (UI-SPEC.md "Building blocks"): score, combo, level, lives, discards.
+// HUD row above the board (UI-SPEC.md "Building blocks"): score, combo, level, lives, discards, mute.
 import { type GameState, TUNING } from "../../core/index.ts";
-import { el, label, testValue } from "./dom.ts";
+import { el, label, type MuteButton, testValue } from "./dom.ts";
 
 export interface Hud {
   update(state: GameState): void;
@@ -10,7 +10,7 @@ function icons(count: number, className: string): HTMLSpanElement[] {
   return Array.from({ length: count }, () => label("", className));
 }
 
-export function mountHud(root: HTMLElement): Hud {
+export function mountHud(root: HTMLElement, mute: MuteButton): Hud {
   root.replaceChildren();
 
   const left = el("div", "hud-left");
@@ -25,6 +25,7 @@ export function mountHud(root: HTMLElement): Hud {
   centre.append(label("LV ", "hud-label"), level);
 
   const right = el("div", "hud-right");
+  const counters = el("div", "hud-counters");
   const lives = testValue("lives", "visually-hidden");
   const hearts = icons(TUNING.lives, "heart");
   const livesBox = el("div", "hud-icons");
@@ -33,7 +34,8 @@ export function mountHud(root: HTMLElement): Hud {
   const slots = icons(TUNING.discardsMax, "discard-slot");
   const discardsBox = el("div", "hud-icons");
   discardsBox.append(discards, ...slots);
-  right.append(livesBox, discardsBox);
+  counters.append(livesBox, discardsBox);
+  right.append(counters, mute.node);
 
   root.append(left, centre, right);
 

@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 04 Neon look and sound (next)
+- Phase: 04 Neon look and sound (in progress on wcc/phase-04)
 - Base branch: wcc/milestone-1
 - Last done: phase 03 Generator, bonus pieces and balance merged into wcc/milestone-1, closed before its manual checks BONUS-04 and SIM-08.
 - Next: phase 04 Neon look and sound.

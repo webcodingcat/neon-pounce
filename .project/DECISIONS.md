@@ -27,6 +27,94 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 04 closed before its manual check
+
+- Type: decision
+- Phase: phase 04
+- What: Phase 04 was merged although ROADMAP.md says it stops for a manual check; AV-01 to AV-04 wait with the other checks at the end of milestone 1.
+- Why: The options say Chain phases: yes and Manual checks: at the end.
+- Cost of change: low
+
+## 2026-12-04 One mute button and audio unlock
+
+- Type: decision
+- Phase: phase 04
+- What: One mute button instance moves between start screen (below "Play") and HUD (right end, HUD padding 2 px), its speaker icon shows an X via CSS on aria-pressed, and audio unlocks through one document click listener for buttons plus a canvas pointerup listener registered before the input's.
+- Why: Only one "Mute" button is ever in the DOM, the 44 px button fits the 48 px HUD, and every first gesture unlocks sound.
+- Cost of change: low
+
+## 2026-12-04 Animations drawn over the state
+
+- Type: decision
+- Phase: phase 04
+- What: The placement flight is drawn over the piece already in its slot, the mis-tap shake is a red outline and fill jiggling over the ring for 150 ms, and after the game stops main.ts draws while animations run, then one last frame without them.
+- Why: The board stays unaware of animations and no half-finished effect remains on screen.
+- Cost of change: low
+
+## 2026-12-04 Sound plays only on a running context
+
+- Type: decision
+- Phase: phase 04
+- What: Effects play only while the audio context is "running", music runs only while requested, unmuted, visible and running and restarts from bar 1, and a cleaner clear plays the clear sound at its combo pitch (base pitch on an empty ring).
+- Why: Effects must not queue up on a suspended context and burst out on resume.
+- Cost of change: low
+
+## 2026-12-04 Glow sprites and timer glow
+
+- Type: decision
+- Phase: phase 04
+- What: The board keeps one sprite cache rebuilt when layout size or pixel ratio changes; each sprite is drawn with a wide and a narrow shadowBlur, and the timer arc glow is three round-capped translucent strokes under the sharp arc with the "lighter" composite.
+- Why: A bright glow built once per layout keeps every frame cheap.
+- Cost of change: low
+
+## 2026-12-04 Music loop and mix
+
+- Type: decision
+- Phase: phase 04
+- What: The music is a four-bar A-minor loop (Am, F, C, G) in sixteenth steps on a bus gain of 0.3, scheduled every 25 ms with 100 ms lookahead; `start()` while playing restarts from bar 1 at the new tempo, and levels below 1 count as level 1.
+- Why: Keeps the music under the effects and leaves pattern and mix as constants.
+- Cost of change: low
+
+## 2026-12-04 AV-05 end-to-end proof
+
+- Type: decision
+- Phase: phase 04
+- What: AV_05_Silence runs in mobile-chromium only and fails if no master gain node appears within 3 s of the first tap, reading the gain once right after the mute click; AV_05_Remembered is tagged @webkit and checks button and settings key there, plus the gain in Chromium.
+- Why: Playwright's WebKit on Windows has no Web Audio (E9), and the test must not pass vacuously on a host without an audio device.
+- Cost of change: low
+
+## 2026-12-04 Sound event mapping
+
+- Type: decision
+- Phase: phase 04
+- What: A give-up has no sound of its own (life-lost carries it, the discard sound plays with the fly-off), the last life plays only the game over sound, and a cleaner on an empty ring plays the clear sound through its "cleaned" event.
+- Why: One sound per event without doubling.
+- Cost of change: low
+
+## 2026-12-04 Mute button component
+
+- Type: decision
+- Phase: phase 04
+- What: The mute button is one real button labelled "Mute" with aria-pressed for its state, shared by start screen and HUD.
+- Why: One component, accessible and findable by the e2e tests.
+- Cost of change: low
+
+## 2026-12-04 Phase 04 has no unit rows
+
+- Type: decision
+- Phase: phase 04
+- What: AV-01 to AV-04 are manual checks and the mute logic is covered by the AV-05 e2e rows; DOC-01 to DOC-03 keep their tests and there is no DOC-04 row yet.
+- Why: The requirements set these levels; the in-game "How to play" comes in phase 05.
+- Cost of change: low
+
+## 2026-12-04 main.ts changed in sequence
+
+- Type: decision
+- Phase: phase 04
+- What: The plans touching main.ts run one after another, and the music sequencer is a standalone module imported by the audio engine.
+- Why: No wave edits the same file twice.
+- Cost of change: low
+
 ## 2026-12-04 Phase 03 closed before its manual check
 
 - Type: decision

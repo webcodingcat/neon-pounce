@@ -33,7 +33,7 @@ body {
   flex: none;
   box-sizing: border-box;
   height: 48px;
-  padding: 4px 12px;
+  padding: 2px 12px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -79,6 +79,13 @@ canvas {
 }
 
 .hud-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hud-counters {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -251,4 +258,29 @@ canvas {
 .btn:disabled {
   border-color: #3b2a66;
   box-shadow: none;
+}
+
+/* Icon button (UI-SPEC.md "Building blocks"): 44 px tap area, 24 px line icon. */
+.icon-btn {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: #f2eaff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  touch-action: manipulation;
+}
+
+.icon-btn svg {
+  display: block;
+}
+
+.icon-btn[aria-pressed="true"] .icon-sound,
+.icon-btn[aria-pressed="false"] .icon-cross {
+  display: none;
 }

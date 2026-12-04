@@ -1,7 +1,12 @@
-// Start screen (UI-SPEC.md "Views"): title, slogan, best score, "Play".
-import { button, el, formatBest, label, overlay, testValue } from "./dom.ts";
+// Start screen (UI-SPEC.md "Views"): title, slogan, best score, "Play", mute button.
+import { button, el, formatBest, label, type MuteButton, overlay, testValue } from "./dom.ts";
 
-export function showStart(root: HTMLElement, best: number, onPlay: () => void): () => void {
+export function showStart(
+  root: HTMLElement,
+  best: number,
+  onPlay: () => void,
+  mute: MuteButton,
+): () => void {
   const { panel, remove } = overlay(root, "overlay-start");
 
   const bestRow = el("p", "screen-row");
@@ -14,6 +19,7 @@ export function showStart(root: HTMLElement, best: number, onPlay: () => void): 
     el("p", "screen-slogan", "Think fast!"),
     bestRow,
     button("Play", onPlay, true),
+    mute.node,
   );
   return remove;
 }

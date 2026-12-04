@@ -87,6 +87,20 @@ level reached, your single-colour rings and your longest combo. "Again" starts
 a new game, "Menu" goes back to the start screen. The best score is kept in
 the browser on your device.
 
+### Sound
+
+- Synthwave music plays while a game runs and gets faster as the level
+  rises; the start and game over screens are silent.
+- Placing a piece, a mis-tap, throwing a piece away, a cleared ring, a
+  single-colour ring, a lost life and the game over each have their own
+  sound. The clear sound rises with the combo.
+- Browsers only allow sound after you touch the page, so the sound starts
+  with your first tap on a button or the board. When you switch away from the game the music stops;
+  it comes back when you return, or at your next tap on the board.
+- The speaker button on the start screen and at the right end of the bar
+  above the board mutes music and effects at once; it shows crossed out
+  while muted. The setting is kept in the browser on your device.
+
 ## Prerequisites and setup
 
 You need:
@@ -165,6 +179,12 @@ npm run e2e -- --project mobile-chromium
 `e2e/game.spec.ts` plays real games: taps and swipes by touch and mouse, the
 HUD, the game over screen and the best score across a reload. Its tests are
 named after the requirement they prove (`MOVE_11`, `UI_01`, ...).
+`e2e/sound.spec.ts` checks the mute button: it silences the sound at once
+and is remembered across a reload. The game's sound volume is read through
+a test-side probe (`e2e/audio-probe.ts`) that records the last audio node
+before the speakers; the app has no test hook. The volume checks run only in
+mobile-chromium, because Playwright's WebKit on Windows has no Web Audio;
+WebKit checks only the remembered button state.
 
 They use the harness in `e2e/harness.ts`. It fixes the game seed by replacing
 `crypto.getRandomValues`, pauses the page clock and advances it frame by frame
@@ -290,13 +310,28 @@ The code has three parts:
   drain the timer at once) and redraws. `input.ts` turns pointer events on
   the board into taps and swipes (the ring of a tap is chosen where the
   finger touches down; the pointer is captured, so a swipe released outside
-  the board still counts), `layout.ts` holds the board geometry, and
+  the board still counts; a swipe also passes its direction, so the piece
+  flies off that way), and `layout.ts` holds the board geometry.
   `render/board.ts` draws the board, the joker and cleaner symbols and the
-  timer arc on a canvas. The screens in `screens/` are plain DOM over the
-  canvas: `start.ts`, `hud.ts`
-  (score, combo, level, lives, discards) and `gameover.ts`. `storage.ts`
-  keeps the best score in `localStorage` under `neon-pounce:best` as
-  `{"format":1,"score":...}` and drops a stored value it cannot read.
+  timer arc on a canvas at most at twice the screen's pixel density. The
+  glow comes from sprites (`render/sprites.ts`): every glowing shape is drawn
+  once per layout with a blur on its own small canvas and only copied in
+  each frame. `render/animations.ts` turns the events of a step into short
+  animations (piece flight, mis-tap shake, ring burst, fly-off, centre
+  flash); they never change the state or delay input, and the frame loop
+  keeps drawing while one runs. `audio/index.ts` is the only audio entry
+  point: it creates the Web Audio context on the first tap or button click,
+  plays one sound effect per event (`audio/effects.ts`), runs the music loop
+  (`audio/music.ts`, a scheduler on the audio clock whose tempo follows the
+  level) and mutes through one master volume before the speakers. Without
+  Web Audio the game stays silent and never fails. The screens in
+  `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
+  (score, combo, level, lives, discards) and `gameover.ts`; `dom.ts` builds
+  the shared buttons, the mute button included. `storage.ts` keeps the best
+  score in `localStorage` under `neon-pounce:best` as
+  `{"format":1,"score":...}` and the mute setting under
+  `neon-pounce:settings` as `{"format":1,"muted":...}`, and drops a stored
+  value it cannot read.
 - **Simulation** (`sim/`) plays the core headless with bots: `bots.ts`
   defines how a bot chooses and how long it thinks, `play.ts` plays games and
   the suite of all bot settings, `checks.ts` evaluates the balance checks,

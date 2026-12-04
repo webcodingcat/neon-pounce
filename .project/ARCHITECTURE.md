@@ -186,12 +186,19 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
   - `input.ts`: Pointer Events on the board canvas; pointer down/up through
     `classifyGesture` and `ringAt` into `tap`/`swipe` inputs. Mouse and touch
     go through the same code; pointer capture on pointerdown keeps a swipe
-    released outside the canvas.
+    released outside the canvas. The callback is
+    `onInput(input, swipe?: { dx, dy })`; the swipe vector only sets the
+    direction of the discard animation, the core's `Input` is unchanged.
   - `render/`: draws the board, the current piece, the timer arc and the
     animations on one `<canvas>` (see SPEC.md "Stack"). It reads the state
     and the events of the last step; it never changes the state. Animations
     (flight into the slot, ring clear) are cosmetic and never delay the next
-    piece.
+    piece. `resizeCanvas` caps the pixel ratio at 2;
+    `drawBoard(canvas, layout, state, anims, now)` draws with the animation
+    list and the frame time; `render/sprites.ts` `buildSprites` makes the glow
+    sprites once per layout (shadowBlur on a normal canvas, no `ctx.filter`);
+    `render/animations.ts` `createAnimations` offers
+    `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
   - `screens/`: DOM views from UI-SPEC.md (start, HUD, pause, how to play,
     game over) over the canvas. The HUD values carry `data-testid`
     attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
@@ -199,10 +206,24 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     the e2e tests read them; each holds the bare number, and only the
     visible view is in the DOM. "How to play" takes its numbers from `TUNING`.
   - `audio/`: plays music and effects from core events (see SPEC.md
-    "Sound"); `setMuted(boolean)`; unlocks the audio context on the first
-    user gesture and resumes it when the page becomes visible.
+    "Sound"). `audio/index.ts` `createSound(muted): Sound` with `unlock()`,
+    `setMuted(boolean)`, `play(events)`, `startMusic(level)`,
+    `setLevel(level)`, `stopMusic()`, `setVisible(boolean)`; it unlocks the
+    audio context on the first user gesture and resumes it when the page
+    becomes visible. Missing or failing Web Audio (no `AudioContext`, a
+    throwing constructor, a rejected `resume()`) means "no sound" and never
+    throws; mute and its saved setting still work. All voices go through one
+    master `GainNode`, the last node before `destination`; mute sets
+    `cancelScheduledValues` plus `gain.value` directly.
+    `audio/music.ts` `createMusic(ctx, out): Music` and `tempoFor(level)`
+    schedule the loop up to `ctx.currentTime` plus a lookahead; audio time
+    never drives game logic.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
-    validates and drops what it cannot use (SAVE-04).
+    validates and drops what it cannot use (SAVE-04). Settings:
+    `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`.
+  - `screens/dom.ts` `muteButton(muted, onToggle): { node, set }`: one mute
+    button (label "Mute", `aria-pressed` for the state) used by `showStart`
+    and `mountHud`, which each take it.
   - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
     save; a restored save starts in status `paused` with the board hidden.
 - Depends on: core, layout and gestures, Tuning.
