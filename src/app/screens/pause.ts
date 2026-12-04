@@ -1,10 +1,12 @@
-// Pause view (UI-SPEC.md "Views"): "Paused", "Resume", "How to play", "New game"; no mute button.
+// Pause view (UI-SPEC.md "Views"): "Paused", "Resume", "How to play", "New game", "Menu"; no mute button.
 import { button, el, overlay } from "./dom.ts";
 
 export interface PauseActions {
   onResume(): void;
   onHowToPlay(): void;
   onNewGame(): void;
+  /** Discards the game and shows the start screen. */
+  onMenu(): void;
 }
 
 export function showPause(root: HTMLElement, actions: PauseActions): () => void {
@@ -15,6 +17,7 @@ export function showPause(root: HTMLElement, actions: PauseActions): () => void 
     button("Resume", () => actions.onResume(), true),
     button("How to play", () => actions.onHowToPlay()),
     button("New game", () => actions.onNewGame()),
+    button("Menu", () => actions.onMenu()),
   );
 
   panel.append(el("h1", "screen-title", "Paused"), buttons);

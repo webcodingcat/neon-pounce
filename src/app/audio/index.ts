@@ -20,7 +20,11 @@ export interface Sound {
   play(events: readonly GameEvent[]): void;
   /** Music for a running game; starts as soon as the context runs and sound is on. */
   startMusic(level: number): void;
+  /** The calm menu loop; plays while the context runs, sound is on and the page is visible. */
+  startMenuMusic(): void;
   setLevel(level: number): void;
+  /** Driving tick of the game loop while less than a third of the timer is left. */
+  setUrgent(urgent: boolean): void;
   stopMusic(): void;
   /** Hidden: stop the music scheduler. Visible: try resume(), restart music if requested. */
   setVisible(visible: boolean): void;
@@ -45,20 +49,33 @@ function setPlaybackSession(): void {
 export function createSound(muted: boolean): Sound {
   let isMuted = muted;
   let visible = true;
-  /** Level of the requested music, null when no game wants music. */
-  let musicLevel: number | null = null;
+  /** The wanted music: the menu loop, the game loop at a level, or none. */
+  let wantedMusic: { mode: "menu" } | { mode: "game"; level: number } | null = null;
+  /** The loop the music engine was last started with. */
+  let playingMode: "menu" | "game" | null = null;
+  let urgent = false;
   let engine: Engine | null = null;
   /** Web Audio is missing or failed to start; stays silent for good. */
   let unavailable = false;
 
-  /** Runs the music exactly when a game wants it and it can be heard. */
+  /** Runs the wanted music exactly when it is wanted and can be heard. */
   function syncMusic(): void {
     if (!engine) return;
     const { ctx, music } = engine;
-    const wanted = musicLevel !== null && !isMuted && visible && ctx.state === "running";
+    const audible = !isMuted && visible && ctx.state === "running";
     try {
-      if (wanted && musicLevel !== null && !music.playing) music.start(musicLevel);
-      else if (!wanted && music.playing) music.stop();
+      if (wantedMusic && audible) {
+        if (music.playing && playingMode === wantedMusic.mode) return;
+        if (wantedMusic.mode === "game") {
+          music.start(wantedMusic.level);
+          music.setUrgent(urgent);
+        } else {
+          music.startMenu();
+        }
+        playingMode = wantedMusic.mode;
+      } else if (music.playing) {
+        music.stop();
+      }
     } catch {
       // No sound rather than an error in the game.
     }
@@ -167,17 +184,29 @@ export function createSound(muted: boolean): Sound {
       }
     },
     startMusic(level: number): void {
-      musicLevel = level;
+      wantedMusic = { mode: "game", level };
+      urgent = false;
       if (engine?.music.playing) engine.music.stop();
       syncMusic();
     },
+    startMenuMusic(): void {
+      if (wantedMusic?.mode === "menu") return;
+      wantedMusic = { mode: "menu" };
+      syncMusic();
+    },
     setLevel(level: number): void {
-      if (musicLevel === null) return;
-      musicLevel = level;
+      if (wantedMusic?.mode !== "game") return;
+      wantedMusic = { mode: "game", level };
       engine?.music.setLevel(level);
     },
+    setUrgent(isUrgent: boolean): void {
+      if (urgent === isUrgent) return;
+      urgent = isUrgent;
+      if (wantedMusic?.mode === "game") engine?.music.setUrgent(isUrgent);
+    },
     stopMusic(): void {
-      musicLevel = null;
+      wantedMusic = null;
+      urgent = false;
       syncMusic();
     },
     setVisible(isVisible: boolean): void {

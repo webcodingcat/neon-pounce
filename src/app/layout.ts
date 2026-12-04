@@ -20,8 +20,8 @@ export const HUD_HEIGHT_PX = 48;
 export const BOARD_MARGIN_PX = 96;
 
 const CENTRE_FRACTION = 0.16;
-const RING_DISTANCE_FRACTION = 0.335;
-const RING_RADIUS_FRACTION = 0.155;
+const RING_DISTANCE_FRACTION = 0.35;
+const RING_RADIUS_FRACTION = 0.14;
 const SECTOR = Math.PI / 3;
 
 /** Layout of the board in the area below the HUD (CSS px), centred in it. */

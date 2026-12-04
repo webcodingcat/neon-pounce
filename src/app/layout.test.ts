@@ -3,6 +3,8 @@ import { type RingIndex, TUNING } from "../core/index.ts";
 import { computeLayout, ringAt, ringCentre } from "./layout.ts";
 
 const layout = computeLayout(400, 600);
+// A small board on which the tap margins of neighbouring rings overlap (gap 7 % < 2 × margin).
+const small = computeLayout(200, 300);
 const tolerance = TUNING.tapTolerancePx;
 const rings: RingIndex[] = [0, 1, 2, 3, 4, 5];
 
@@ -38,11 +40,10 @@ interface Case {
 }
 
 const cases: Case[] = [];
+const smallCases: Case[] = [];
 for (const ring of rings) {
   const next = ((ring + 1) % 6) as RingIndex;
   const a = ringCentre(layout, ring);
-  const b = ringCentre(layout, next);
-  const half = Math.hypot(b.x - a.x, b.y - a.y) / 2;
   cases.push(
     { name: `ring ${ring}, centre`, point: a, expected: ring },
     {
@@ -60,14 +61,19 @@ for (const ring of rings) {
       point: outward(ring, layout.ringRadius + tolerance + 2),
       expected: null,
     },
+  );
+  const sa = ringCentre(small, ring);
+  const sb = ringCentre(small, next);
+  const half = Math.hypot(sb.x - sa.x, sb.y - sa.y) / 2;
+  smallCases.push(
     {
       name: `gap between ring ${ring} and ring ${next}, nearer ring ${ring}`,
-      point: towards(a, b, half - 1),
+      point: towards(sa, sb, half - 1),
       expected: ring,
     },
     {
       name: `gap between ring ${ring} and ring ${next}, nearer ring ${next}`,
-      point: towards(a, b, half + 1),
+      point: towards(sa, sb, half + 1),
       expected: next,
     },
   );
@@ -91,6 +97,9 @@ describe("Layout", () => {
   describe("MOVE_10", () => {
     it.each(cases)("$name", ({ point, expected }) => {
       expect(ringAt(layout, point.x, point.y)).toBe(expected);
+    });
+    it.each(smallCases)("$name", ({ point, expected }) => {
+      expect(ringAt(small, point.x, point.y)).toBe(expected);
     });
   });
 });

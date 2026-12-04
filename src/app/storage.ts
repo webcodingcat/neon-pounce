@@ -3,6 +3,7 @@
 // cannot use.
 
 import { type GameState, TUNING } from "../core/index.ts";
+import { DEFAULT_PALETTE, isPaletteId, type PaletteId } from "./render/palettes.ts";
 
 export const BEST_KEY = "neon-pounce:best";
 const BEST_FORMAT = 1;
@@ -61,42 +62,69 @@ export function saveBest(score: number): void {
 export const SETTINGS_KEY = "neon-pounce:settings";
 const SETTINGS_FORMAT = 1;
 
-function isValidSettings(value: unknown): value is { format: number; muted: boolean } {
+type Settings = { format: number; muted: boolean; palette?: unknown };
+
+function isValidSettings(value: unknown): value is Settings {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return record.format === SETTINGS_FORMAT && typeof record.muted === "boolean";
 }
 
-/** Stored mute setting; false when absent or unusable (an unusable value is removed). */
-export function loadMuted(): boolean {
+/** The stored settings, or null when absent or unusable (an unusable value is removed). */
+function loadSettings(): Settings | null {
   let raw: string | null;
   try {
     raw = localStorage.getItem(SETTINGS_KEY);
   } catch {
-    return false;
+    return null;
   }
-  if (raw === null) return false;
+  if (raw === null) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
     removeKey(SETTINGS_KEY);
-    return false;
+    return null;
   }
   if (!isValidSettings(parsed)) {
     removeKey(SETTINGS_KEY);
-    return false;
+    return null;
   }
-  return parsed.muted;
+  return parsed;
 }
 
-/** Stores `{ format: 1, muted }`; storage failures are ignored. */
-export function saveMuted(muted: boolean): void {
+function writeSettings(muted: boolean, palette: PaletteId | undefined): void {
+  const settings =
+    palette === undefined
+      ? { format: SETTINGS_FORMAT, muted }
+      : { format: SETTINGS_FORMAT, muted, palette };
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ format: SETTINGS_FORMAT, muted }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
     // Storage full or unavailable: the setting is not kept.
   }
+}
+
+/** Stored mute setting; false when absent or unusable (an unusable value is removed). */
+export function loadMuted(): boolean {
+  return loadSettings()?.muted ?? false;
+}
+
+/** Stores `muted`, keeping a stored valid palette; storage failures are ignored. */
+export function saveMuted(muted: boolean): void {
+  const palette = loadSettings()?.palette;
+  writeSettings(muted, isPaletteId(palette) ? palette : undefined);
+}
+
+/** Stored palette; "arcade" when absent or unknown (an unknown palette leaves the key in place). */
+export function loadPalette(): PaletteId {
+  const palette = loadSettings()?.palette;
+  return isPaletteId(palette) ? palette : DEFAULT_PALETTE;
+}
+
+/** Stores the palette with the stored mute setting (false if none); storage failures are ignored. */
+export function savePalette(id: PaletteId): void {
+  writeSettings(loadSettings()?.muted ?? false, id);
 }
 
 export const SAVE_KEY = "neon-pounce:save";

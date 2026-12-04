@@ -9,6 +9,7 @@ import {
 } from "../../core/index.ts";
 import { computeLayout, type Layout, ringCentre, slotAngle } from "../layout.ts";
 import type { Animations } from "./animations.ts";
+import { DEFAULT_PALETTE, type PaletteId } from "./palettes.ts";
 import {
   BACKGROUND,
   buildSprites,
@@ -35,15 +36,24 @@ const TIMER_GLOW = [
 /** Ring indices and slot positions share the range 0..5. */
 const INDICES: (Position & RingIndex)[] = [0, 1, 2, 3, 4, 5];
 
-/** Sprites of the current layout and pixel ratio; rebuilt when either changes. */
+/** Sprites of the current layout, pixel ratio and palette; rebuilt when any changes. */
 let sprites: Sprites | null = null;
+/** Palette of the board's segments. */
+let palette: PaletteId = DEFAULT_PALETTE;
+
+/** Colours the board's segments with `id` from the next frame. */
+export function setPalette(id: PaletteId): void {
+  palette = id;
+}
 
 function pixelRatio(): number {
   return Math.min(window.devicePixelRatio || 1, MAX_DPR);
 }
 
 function spritesFor(l: Layout, dpr: number): Sprites {
-  if (!sprites || sprites.size !== l.size || sprites.dpr !== dpr) sprites = buildSprites(l, dpr);
+  if (!sprites || sprites.size !== l.size || sprites.dpr !== dpr || sprites.palette !== palette) {
+    sprites = buildSprites(l, dpr, palette);
+  }
   return sprites;
 }
 
@@ -54,7 +64,7 @@ export function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: n
   canvas.style.height = `${height}px`;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  sprites = buildSprites(computeLayout(width, height), dpr);
+  sprites = buildSprites(computeLayout(width, height), dpr, palette);
 }
 
 /**
@@ -87,6 +97,23 @@ function slotSprite(s: Sprites, slot: Slot): Sprite | null {
   return slot.kind === "joker" ? s.jokerSlot : (s.slot[slot.colour] ?? null);
 }
 
+/** Outlines of every slot and the centre disc, without glow, in CSS px. */
+export function drawOutlines(ctx: CanvasRenderingContext2D, l: Layout): void {
+  ctx.lineWidth = Math.max(1, l.size * 0.006);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = OUTLINE;
+  for (const ring of INDICES) {
+    const c = ringCentre(l, ring);
+    for (const p of INDICES) {
+      wedgePath(ctx, c.x, c.y, slotAngle(p), l.ringRadius);
+      ctx.stroke();
+    }
+  }
+  ctx.beginPath();
+  ctx.arc(l.cx, l.cy, l.centreRadius, 0, 2 * Math.PI);
+  ctx.stroke();
+}
+
 /** Draws the board of `state`, then the animations running at `now`, then the timer arc. */
 export function drawBoard(
   canvas: HTMLCanvasElement,
@@ -104,20 +131,7 @@ export function drawBoard(
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
 
-  // Outlines of every slot and the centre disc, without glow.
-  ctx.lineWidth = Math.max(1, l.size * 0.006);
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = OUTLINE;
-  for (const ring of INDICES) {
-    const c = ringCentre(l, ring);
-    for (const p of INDICES) {
-      wedgePath(ctx, c.x, c.y, slotAngle(p), l.ringRadius);
-      ctx.stroke();
-    }
-  }
-  ctx.beginPath();
-  ctx.arc(l.cx, l.cy, l.centreRadius, 0, 2 * Math.PI);
-  ctx.stroke();
+  drawOutlines(ctx, l);
 
   // Glowing shapes add their light to the board.
   ctx.globalCompositeOperation = "lighter";

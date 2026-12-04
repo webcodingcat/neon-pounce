@@ -80,17 +80,28 @@ Points use the multiplier of the level before a level-up the placement causes.
 ### Start and game over
 
 The start screen shows your best score; "Play" starts a game, "How to play"
-shows the rules in short. At game over you see your score, your best score
+shows the rules in short and "Colours" lets you pick the colours of the
+pieces. At game over you see your score, your best score
 (with "New best!" when you beat it), the level reached, your single-colour
 rings and your longest combo. "Again" starts a new game, "Menu" goes back to
 the start screen. The best score is kept in the browser on your device.
+
+### Colours
+
+"Colours" on the start screen offers three colour sets for the pieces, each
+shown as a small board preview: **Arcade** (the default), **Candy** and
+**Signal** (a set without green). Tap one to use it; it is marked with a
+white outline, the view stays open, and "Back" returns to the start screen.
+The choice is kept in the browser on your device and also colours the
+pictures in "How to play".
 
 ### Pause and saving
 
 - The pause button (two bars, next to the speaker button above the board)
   stops the timer and hides the board. The pause screen offers "Resume",
-  "How to play" and "New game"; "New game" drops the paused game at once,
-  and its score does not count as a best score.
+  "How to play", "New game" and "Menu". "New game" drops the paused game at
+  once and starts a new one; "Menu" drops it and returns to the start screen.
+  Either way the dropped game's score does not count as a best score.
 - When you switch to another app or tab, a running game pauses the same way
   and stays paused when you come back.
 - The running game is saved in the browser after every move. After a reload,
@@ -98,9 +109,14 @@ the start screen. The best score is kept in the browser on your device.
   on the pause screen in exactly the state it had; the piece keeps the time
   it had left. A save the game cannot read is dropped, and the start screen
   appears.
-- "How to play" inside the game opens with the sentence "Each piece keeps its
-  spot — you only choose the ring." and lists the rules in short; "Back"
-  returns to the start or the pause screen.
+- "How to play" inside the game is a set of eight short pages, each a
+  picture in the game's look above a few lines: the position sentence "Each
+  piece keeps its spot — you only choose the ring.", placing, mis-taps and
+  the timer, discards, clearing rings, the joker, the cleaner, and levels.
+  "Next" (or a horizontal swipe to the left) turns the page, "Back" (or a
+  swipe to the right) goes back; "Back" on the first page and "Done" on the
+  last return to the start or the pause screen. It always opens on the
+  first page.
 
 ### Offline and home screen
 
@@ -112,14 +128,19 @@ reloaded.
 
 ### Sound
 
-- Synthwave music plays while a game runs and gets faster as the level
-  rises; the start and game over screens are silent.
+- A calm menu tune plays on the start screen, in "Colours" and in "How to
+  play" opened from there. When a game starts, synthwave music takes over:
+  it gets faster as the level rises, adds more layers at higher levels, and
+  a driving tick joins while less than a third of the level's time for a
+  piece is left.
+  The game over screen and the pause screen are silent.
 - Placing a piece, a mis-tap, throwing a piece away, a cleared ring, a
   single-colour ring, a lost life and the game over each have their own
   sound. The clear sound rises with the combo.
 - Browsers only allow sound after you touch the page, so the sound starts
-  with your first tap on a button or the board. When you switch away from the game it pauses and
-  the music stops; the music comes back when you tap "Resume".
+  with your first tap anywhere on the page. When you switch away from the
+  game it pauses and the music stops; the music comes back when you tap
+  "Resume".
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.
@@ -210,7 +231,10 @@ mobile-chromium, because Playwright's WebKit on Windows has no Web Audio;
 WebKit checks only the remembered button state.
 `e2e/save.spec.ts` checks pausing by the button and in the background, and
 the restore after a reload and after a discarded tab; `e2e/howtoplay.spec.ts`
-opens "How to play" from the start and the pause screen;
+opens "How to play" from the start and the pause screen and turns its pages;
+`e2e/pause.spec.ts` leaves a game through "Menu"; `e2e/colours.spec.ts`
+chooses a palette and checks the board's colours and the choice across a
+reload;
 `e2e/offline.spec.ts` waits for the service worker, switches the browser
 offline, reloads and plays a move.
 
@@ -370,23 +394,30 @@ The code has three parts:
   timer arc on a canvas at most at twice the screen's pixel density. The
   glow comes from sprites (`render/sprites.ts`): every glowing shape is drawn
   once per layout with a blur on its own small canvas and only copied in
-  each frame. `render/animations.ts` turns the events of a step into short
+  each frame, in the chosen colour set: `render/palettes.ts` holds the three
+  palettes (six colours each, indexed by the core's colour number), and
+  `setPalette` in `render/board.ts` switches them, rebuilding the sprites.
+  `render/pictures.ts` draws the still pictures of "How to play" with the
+  same sprites. `render/animations.ts` turns the events of a step into short
   animations (piece flight, mis-tap shake, ring burst, fly-off, centre
   flash); they never change the state or delay input, and the frame loop
   keeps drawing while one runs. `audio/index.ts` is the only audio entry
-  point: it creates the Web Audio context on the first tap or button click,
-  plays one sound effect per event (`audio/effects.ts`), runs the music loop
-  (`audio/music.ts`, a scheduler on the audio clock whose tempo follows the
-  level) and mutes through one master volume before the speakers. Without
+  point: it creates the Web Audio context on the first tap anywhere on the
+  page, plays one sound effect per event (`audio/effects.ts`), runs the music
+  (`audio/music.ts`, a scheduler on the audio clock with a menu loop and a
+  game loop whose tempo and layers follow the level, plus an urgent tick)
+  and mutes through one master volume before the speakers. Without
   Web Audio the game stays silent and never fails. The screens in
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
   (score, combo, level, lives, discards, pause and mute buttons), `pause.ts`,
-  `howtoplay.ts` (the "How to play" text is built from the tuning file, so it
+  `colours.ts` (the palette choice with its previews), `howtoplay.ts` (the
+  pages of "How to play"; their text is built from the tuning file, so it
   follows every tuning change) and `gameover.ts`; `dom.ts` builds the shared
   buttons, the pause and mute buttons included. `storage.ts` keeps the best
   score in `localStorage` under `neon-pounce:best` as
-  `{"format":1,"score":...}` and the mute setting under
-  `neon-pounce:settings` as `{"format":1,"muted":...}`, and the running game
+  `{"format":1,"score":...}`, the settings under `neon-pounce:settings` as
+  `{"format":1,"muted":...,"palette":...}` (`palette` is optional; a missing
+  or unknown one reads as `"arcade"`), and the running game
   under `neon-pounce:save` as the core's game state in JSON (it carries its own
   `format` field). It drops a stored value it cannot read, a save after a full
   check of every field; when storage fails, the game plays on without saving.

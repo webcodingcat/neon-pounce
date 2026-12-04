@@ -27,6 +27,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 F1 How-to-play pictures in render/pictures.ts
+
+- Type: decision
+- Phase: phase F1
+- What: The pictures of "How to play" are drawn by a new `render/pictures.ts` (`drawHowToPicture`), not in the screen file.
+- Why: Drawing stays inside `render/` and the screen file stays small.
+- Cost of change: low
+
+## 2026-12-04 F1 tests: AV-10 on the centre segment, UI-06 in its own spec
+
+- Type: decision
+- Phase: phase F1
+- What: AV-10 is proved by sampling the centre segment as E11 says, with a colour index other than 1; UI-06 is tested in a new `e2e/pause.spec.ts`.
+- Why: The centre is the point E11 validated, and ring sprites come from the same sprite set.
+- Cost of change: low
+
+## 2026-12-04 F1 manual checks for look and sound
+
+- Type: decision
+- Phase: phase F1
+- What: The wider ring gaps, menu music, music tension, colour distinction and the How-to-play pages are checked by the user (AV-01, AV-07, AV-09, AV-11, UI-08), the rest by tests.
+- Why: No test can judge a look or a feel.
+- Cost of change: low
+
+## 2026-12-04 F1 music layer names
+
+- Type: decision
+- Phase: phase F1
+- What: Game music layers are `MusicLayer = "hihat" | "arp2" | "pulseBass"`, with `Music.startMenu()` and `Music.setUrgent()`; palettes also export `PALETTE_IDS` and `PALETTE_NAMES`.
+- Why: They name the layers of SPEC.md "Sound" and the order and names of the palettes.
+- Cost of change: low
+
 ## 2026-12-04 Three selectable colour palettes, Arcade by default
 
 - Type: change

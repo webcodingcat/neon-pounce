@@ -203,7 +203,10 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     `ctx.filter`); `render/palettes.ts` holds the three palettes of
     UI-SPEC.md as `PALETTES: Record<PaletteId, readonly string[]>` with
     `type PaletteId = "arcade" | "candy" | "signal"` and
-    `DEFAULT_PALETTE = "arcade"`; choosing a palette rebuilds the sprites;
+    `DEFAULT_PALETTE = "arcade"`, plus `PALETTE_IDS`, `PALETTE_NAMES` and
+    `isPaletteId`; `buildSprites(layout, dpr, palette)` takes the palette and
+    `board.ts` `setPalette(id)` selects it, its sprite cache keyed on size,
+    pixel ratio and palette;
     `render/animations.ts` `createAnimations` offers
     `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
   - `screens/`: DOM views from UI-SPEC.md (start, colours, HUD, pause, how
@@ -227,7 +230,9 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     never drives game logic. The music has two modes, menu and game
     (SPEC.md "Sound"); `Sound` gains `startMenuMusic()` and
     `setUrgent(boolean)` (less than a third of the timer left), and the pure
-    `layersFor(level)` names the game layers playing at a level.
+    `layersFor(level): MusicLayer[]` (`"hihat" | "arp2" | "pulseBass"`)
+    names the game layers playing at a level; `Music` gains `startMenu()` and
+    `setUrgent(urgent)`.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
     validates and drops what it cannot use (SAVE-04). Settings:
     `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`, `loadPalette()`,
@@ -238,14 +243,18 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     button (label "Mute", `aria-pressed` for the state) used by `showStart`
     and `mountHud`, which each take it; `pauseButton(onPause)`, a button
     labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
-    onHowToPlay)`, `mountHud(root, mute, onPause)`.
+    onHowToPlay, onColours)`, `mountHud(root, mute, onPause)`.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
     sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
-    page's picture on a small canvas with the board's sprites; the sentence
+    page's picture on a small canvas through `render/pictures.ts`
+    `drawHowToPicture(canvas, topic, palette)`, which shares `drawOutlines(ctx,
+    l)` with `render/board.ts`; the sentence
     carries `data-testid="position-sentence"`, each page
     `data-testid="howto-page"` with `data-topic`. `screens/colours.ts`
-    `showColours(root, current, onChoose, onBack)`. `screens/pause.ts`:
+    `showColours(root, current, onChoose, onBack): () => void`; each palette
+    button is named after its palette, holds an `aria-hidden` preview canvas
+    and carries `aria-pressed`; the view stays open after a choice. `screens/pause.ts`:
     `showPause(root, { onResume, onHowToPlay, onNewGame, onMenu })`; while it
     shows, `#board` has `visibility: hidden`. "Menu" stops the game music,
     calls `clearSave()` and shows the start screen.

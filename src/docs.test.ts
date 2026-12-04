@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { howToPlayText } from "./app/screens/howtoplay.ts";
+import { howToPlayPages } from "./app/screens/howtoplay.ts";
 import { TUNING, type Tuning } from "./core/index.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -47,8 +47,8 @@ function countOf(numbers: number[], value: number): number {
 }
 
 function howToPlayNumbers(tuning: Tuning): number[] {
-  const text = howToPlayText(tuning);
-  return numbersIn([text.sentence, ...text.lines].join("\n"));
+  const lines = howToPlayPages(tuning).flatMap((page) => page.lines);
+  return numbersIn(lines.join("\n"));
 }
 
 describe("Docs", () => {

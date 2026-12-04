@@ -1,6 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type GameState, newGame, step, TUNING } from "../core/index.ts";
-import { clearSave, loadSave, SAVE_KEY, saveGame } from "./storage.ts";
+import type { PaletteId } from "./render/palettes.ts";
+import {
+  clearSave,
+  loadMuted,
+  loadPalette,
+  loadSave,
+  SAVE_KEY,
+  SETTINGS_KEY,
+  saveGame,
+  saveMuted,
+  savePalette,
+} from "./storage.ts";
 
 // In-memory stand-in for the browser's localStorage.
 class MemoryStorage {
@@ -204,5 +215,70 @@ describe("Storage", () => {
     expect(result).toBeNull();
     expect(() => saveGame(midGame())).not.toThrow();
     expect(() => clearSave()).not.toThrow();
+  });
+  describe("AV_10", () => {
+    const cases: {
+      name: string;
+      stored?: Record<string, unknown>;
+      act?: () => void;
+      palette: PaletteId;
+      muted: boolean;
+      settings: Record<string, unknown> | null;
+    }[] = [
+      { name: "nothing stored", palette: "arcade", muted: false, settings: null },
+      {
+        name: "muted without palette",
+        stored: { format: 1, muted: true },
+        palette: "arcade",
+        muted: true,
+        settings: { format: 1, muted: true },
+      },
+      {
+        name: "unknown palette",
+        stored: { format: 1, muted: true, palette: "neon" },
+        palette: "arcade",
+        muted: true,
+        settings: { format: 1, muted: true, palette: "neon" },
+      },
+      {
+        name: "savePalette keeps a stored muted",
+        stored: { format: 1, muted: true },
+        act: () => savePalette("candy"),
+        palette: "candy",
+        muted: true,
+        settings: { format: 1, muted: true, palette: "candy" },
+      },
+      {
+        name: "savePalette with nothing stored",
+        act: () => savePalette("signal"),
+        palette: "signal",
+        muted: false,
+        settings: { format: 1, muted: false, palette: "signal" },
+      },
+      {
+        name: "saveMuted keeps a stored palette",
+        stored: { format: 1, muted: false, palette: "signal" },
+        act: () => saveMuted(true),
+        palette: "signal",
+        muted: true,
+        settings: { format: 1, muted: true, palette: "signal" },
+      },
+      {
+        name: "a saved palette reads back",
+        stored: { format: 1, muted: false, palette: "candy" },
+        act: () => savePalette("arcade"),
+        palette: "arcade",
+        muted: false,
+        settings: { format: 1, muted: false, palette: "arcade" },
+      },
+    ];
+    it.each(cases)("$name", ({ stored, act, palette, muted, settings }) => {
+      if (stored) store.setItem(SETTINGS_KEY, JSON.stringify(stored));
+      act?.();
+      expect(loadPalette()).toBe(palette);
+      expect(loadMuted()).toBe(muted);
+      const raw = store.getItem(SETTINGS_KEY);
+      expect(raw === null ? null : JSON.parse(raw)).toEqual(settings);
+    });
   });
 });
