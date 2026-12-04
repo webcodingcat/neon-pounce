@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 05 closed before its manual check
+
+- Type: decision
+- Phase: phase 05
+- What: Phase 05 was merged although ROADMAP.md says it stops for a manual check; the test with a test person (UI-04) waits with the other checks at the end of milestone 1.
+- Why: The options say Chain phases: yes and Manual checks: at the end.
+- Cost of change: low
+
 ## 2026-12-04 Extra save points and paused frame loop
 
 - Type: decision

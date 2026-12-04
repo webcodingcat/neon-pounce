@@ -147,3 +147,10 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - Size: ~70 lines in 1 file
   - Adjusts: -
   - [x] README.md: "How to play" / "Start and game over": pause button, pausing in the background, resume after a reload, the in-game "How to play" (numbers only from the tuning file); "Tests": the lifecycle helpers (visibility override, discarded-tab stand-in) and the offline test; "Build and deployment": manifest, service worker, update on the next start, icons in `public/` and `NO_SW=1`; "Architecture": the `neon-pounce:save` key, pause and how-to-play screens
+
+## Close
+
+- Unit suite and lint in full: green (202 tests).
+- End-to-end: last phase of milestone 1, so all ran: `npm run e2e` green on d22cc66 (24 runs in mobile-chromium, mobile-webkit and desktop-chromium); since then only README.md and planning documents changed.
+- Verifier (whole milestone): one blocker, a README sentence on music after switching away, fixed; ARCHITECTURE.md "PWA shell" now says `version.json` is not precached; the AV-03 guide in phases/04/CHECKS.md was updated to the pause on leaving.
+- Manual check UI-04 waits in CHECKS.md; the phase was closed before it (Chain phases: yes, Manual checks: at the end).

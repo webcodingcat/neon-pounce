@@ -248,7 +248,7 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
 - Purpose: offline play and home-screen install.
 - Interface: a web app manifest (`display: "standalone"`,
   `orientation: "portrait"`, icons 192/512 px and a maskable one) and a
-  service worker that precaches every built file, generated at build time
+  service worker that precaches every built file except `version.json`, generated at build time
   (see SPEC.md "Stack"). The app is served under the base path
   `/neon-pounce/`; every URL in the build is relative to it.
   `registerType: "prompt"` without a refresh handler and with `clientsClaim`

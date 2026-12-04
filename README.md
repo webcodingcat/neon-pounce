@@ -118,8 +118,8 @@ reloaded.
   single-colour ring, a lost life and the game over each have their own
   sound. The clear sound rises with the combo.
 - Browsers only allow sound after you touch the page, so the sound starts
-  with your first tap on a button or the board. When you switch away from the game the music stops;
-  it comes back when you return, or at your next tap on the board.
+  with your first tap on a button or the board. When you switch away from the game it pauses and
+  the music stops; the music comes back when you tap "Resume".
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.
