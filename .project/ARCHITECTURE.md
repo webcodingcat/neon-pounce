@@ -275,8 +275,9 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     carries `data-testid="position-sentence"`, each page
     `data-testid="howto-page"` with `data-topic`. `screens/settings.ts`
     (replaces `screens/colours.ts` in milestone 2) `showSettings(root,
-    settings, { onPalette, onMusic, onEffects, onReducedEffects, onVibration,
-    onBack }, canVibrate): () => void`; each palette button is named after
+    settings, { onPalette, onMusic, onEffects, onBack }): () => void` (phase
+    07); phase 08 adds `onReducedEffects`, `onVibration` and a trailing
+    `canVibrate`; each palette button is named after
     its palette, holds an `aria-hidden` preview canvas and carries
     `aria-pressed`; each switch is a `toggle`; the view stays open after a
     change. `screens/pause.ts`:
