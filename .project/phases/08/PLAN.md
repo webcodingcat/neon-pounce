@@ -110,7 +110,7 @@ export function showSettings(
     `npm run typecheck`, `npx vitest run src/app` and
     `npm run e2e -- -g "AV_10|UI_07"`.
 
-- [ ] 08-02 Vibration
+- [x] 08-02 Vibration
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-14 | Tests: src/app/haptics.test.ts
   - Reads: REQUIREMENTS AV-14; SPEC "Settings and effects"; ARCHITECTURE
@@ -118,7 +118,7 @@ export function showSettings(
     "Vibration API"; phases/08/CONTEXT.md
   - Size: ~70 lines in 1 file
   - Adjusts: -
-  - [ ] Create `src/app/haptics.ts` as in Interfaces: `supported` from
+  - [x] Create `src/app/haptics.ts` as in Interfaces: `supported` from
     `typeof navigator !== "undefined" && typeof navigator.vibrate ===
     "function"`; `play` picks one pattern per step by the priority, passes a
     fresh array of non-negative integers to a single `navigator.vibrate`
