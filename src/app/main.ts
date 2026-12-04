@@ -82,9 +82,16 @@ function toStart(): void {
   hud = null;
   setBoardHidden(false);
   setScreen(
-    showStart(overlayRoot, loadBest(), startGame, mute, () => {
-      setScreen(showHowToPlay(overlayRoot, toStart));
-    }),
+    showStart(
+      overlayRoot,
+      loadBest(),
+      startGame,
+      mute,
+      () => {
+        setScreen(showHowToPlay(overlayRoot, toStart));
+      },
+      () => {},
+    ),
   );
 }
 
