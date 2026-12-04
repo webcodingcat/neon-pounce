@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: DONE
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,10 +7,10 @@ STATUS: MANUAL_CHECK
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: all phases of milestone 1 merged, F1 included; tagged wcc-milestone-1
+- Phase: all phases of milestone 1 done, F1 included, all manual checks fit; tagged wcc-milestone-1
 - Base branch: wcc/milestone-1
-- Last done: third finding of F1 built and merged into wcc/milestone-1 (fresh audio context after the background); all 30 end-to-end tests green.
-- Next: the user re-checks AV-07 and AV-09 on the iPhone (/wcc:report); when both fit, F1 closes and milestone 1 is DONE for /wcc:release.
+- Last done: fourth findings of F1 built (swipe tolerance); AV-07 and AV-09 fit on the iPhone; all 30 end-to-end tests and the simulation green.
+- Next: /wcc:release brings milestone 1 into main.
 
 ## Open manual checks
 

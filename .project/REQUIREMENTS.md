@@ -165,7 +165,7 @@ until a milestone takes it in.
 | MOVE-09 | 01 | yes |
 | MOVE-10 | 01 | yes |
 | MOVE-11 | 02 | yes |
-| MOVE-12 | 02 | yes |
+| MOVE-12 | 02, F1 | yes |
 | RULE-01 | 02 | yes |
 | RULE-02 | 02 | yes |
 | RULE-03 | 02 | yes |
@@ -209,9 +209,9 @@ until a milestone takes it in.
 | AV-03 | 04 | yes |
 | AV-04 | 04 | yes |
 | AV-05 | 04 | yes |
-| AV-07 | F1 | manual check open |
+| AV-07 | F1 | yes |
 | AV-08 | F1 | yes |
-| AV-09 | F1 | manual check open |
+| AV-09 | F1 | yes |
 | AV-10 | F1 | yes |
 | AV-11 | F1 | yes |
 | SAVE-01 | 05 | yes |
