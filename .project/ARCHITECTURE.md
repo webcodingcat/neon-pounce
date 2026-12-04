@@ -199,11 +199,15 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     piece. `resizeCanvas` caps the pixel ratio at 2;
     `drawBoard(canvas, layout, state, anims, now)` draws with the animation
     list and the frame time; `render/sprites.ts` `buildSprites` makes the glow
-    sprites once per layout (shadowBlur on a normal canvas, no `ctx.filter`);
+    sprites once per layout and palette (shadowBlur on a normal canvas, no
+    `ctx.filter`); `render/palettes.ts` holds the three palettes of
+    UI-SPEC.md as `PALETTES: Record<PaletteId, readonly string[]>` with
+    `type PaletteId = "arcade" | "candy" | "signal"` and
+    `DEFAULT_PALETTE = "arcade"`; choosing a palette rebuilds the sprites;
     `render/animations.ts` `createAnimations` offers
     `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
-  - `screens/`: DOM views from UI-SPEC.md (start, HUD, pause, how to play,
-    game over) over the canvas. The HUD values carry `data-testid`
+  - `screens/`: DOM views from UI-SPEC.md (start, colours, HUD, pause, how
+    to play, game over) over the canvas. The HUD values carry `data-testid`
     attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
     `final-score`, `final-level`, `final-single-colour`, `final-combo`);
     the e2e tests read them; each holds the bare number, and only the
@@ -220,10 +224,14 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     `cancelScheduledValues` plus `gain.value` directly.
     `audio/music.ts` `createMusic(ctx, out): Music` and `tempoFor(level)`
     schedule the loop up to `ctx.currentTime` plus a lookahead; audio time
-    never drives game logic.
+    never drives game logic. The music has two modes, menu and game
+    (SPEC.md "Sound"); `Sound` gains `startMenuMusic()` and
+    `setUrgent(boolean)` (less than a third of the timer left), and the pure
+    `layersFor(level)` names the game layers playing at a level.
   - `storage.ts`: reads and writes the keys of "Save format"; every read
     validates and drops what it cannot use (SAVE-04). Settings:
-    `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`. Running game:
+    `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`, `loadPalette()`,
+    `savePalette(id)`; both keep the other field of the settings object. Running game:
     `SAVE_KEY`, `loadSave(): GameState | null` (full shape check, removes
     what fails), `saveGame(state)`, `clearSave()`.
   - `screens/dom.ts` `muteButton(muted, onToggle): { node, set }`: one mute
@@ -232,11 +240,15 @@ function classifyGesture(down: Point, up: Point, tuning?: Tuning): "tap" | "swip
     labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
     onHowToPlay)`, `mountHud(root, mute, onPause)`.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
-    `howToPlayText(tuning?): { sentence, lines }` and
-    `showHowToPlay(root, onBack)`; the sentence carries
-    `data-testid="position-sentence"`. `screens/pause.ts`:
-    `showPause(root, { onResume, onHowToPlay, onNewGame })`; while it shows,
-    `#board` has `visibility: hidden`.
+    `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
+    sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
+    page's picture on a small canvas with the board's sprites; the sentence
+    carries `data-testid="position-sentence"`, each page
+    `data-testid="howto-page"` with `data-topic`. `screens/colours.ts`
+    `showColours(root, current, onChoose, onBack)`. `screens/pause.ts`:
+    `showPause(root, { onResume, onHowToPlay, onNewGame, onMenu })`; while it
+    shows, `#board` has `visibility: hidden`. "Menu" stops the game music,
+    calls `clearSave()` and shows the start screen.
   - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
     save; a restored save starts in status `paused` with the board hidden.
     When the page becomes visible again the game stays paused; "Resume"
@@ -306,7 +318,7 @@ format must read the old one).
 |-----|-------|---------|
 | `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | when a game starts, after every tap and swipe, on pause and resume, `visibilitychange` hidden and `pagehide`, and after a restore; never on `tick` |
 | `neon-pounce:best` | `{ "format": 1, "score": number }` | at game over when beaten |
-| `neon-pounce:settings` | `{ "format": 1, "muted": boolean }` | on toggling mute |
+| `neon-pounce:settings` | `{ "format": 1, "muted": boolean, "palette"?: "arcade" \| "candy" \| "signal" }`; a missing or unknown `palette` reads as `"arcade"` | on toggling mute and on choosing a palette |
 
 The e2e tests read these keys to observe the board, which the canvas does
 not expose.
@@ -335,7 +347,7 @@ not expose.
   origin root, which a GitHub Pages project path does not have.
 - Possible later items stay open: a daily challenge is `newGame(seed)` with a
   date-derived seed; further modes are `Tuning` variants or new inputs;
-  achievements and statistics read core events; colour themes and a
+  achievements and statistics read core events; further colour themes and a
   colour-blind mode swap palette and symbols in `render/` (colours are
   indices); further languages replace the text module of `screens/`;
   vibration hangs on core events like audio; an online leaderboard would

@@ -161,8 +161,17 @@ records the result in the manual check.
 
 ## Sound
 
-- Music: a looping synthwave pattern (bass, arpeggio, pad, drums) generated
-  by a small Web Audio sequencer; tempo may rise with the level.
+- Music: two loops from a small Web Audio sequencer.
+  - Menu loop: calm (about 90 bpm, pad and soft arpeggio, no drums), plays
+    on the start, colours and how-to-play screens from the first tap on;
+    it stops when a game starts and returns when the start screen shows
+    again.
+  - Game loop: synthwave with bass, arpeggio, pad and drums whose tension
+    rises with the level: tempo from 110 bpm at level 1 to 150 bpm at
+    level 12, and layers added as the level rises (from level 4 a
+    sixteenth-note hi-hat, from level 7 a second, higher arpeggio, from
+    level 10 a pulsing sidechain-style bass). While less than a third of the
+    timer is left, a driving tick on every sixteenth plays on top.
 - Effects: synthesised per event (placement, mis-tap, discard, ring clear,
   single-colour ring, life lost, game over).
 - The audio context is created and resumed on the first tap, and resumed on

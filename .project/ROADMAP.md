@@ -20,6 +20,7 @@ the release (SPEC.md "Release").
 - [x] 03 Generator, bonus pieces and balance (GEN-01, GEN-02, GEN-03, BONUS-01, BONUS-02, BONUS-03, BONUS-04, SCORE-03, SIM-02, SIM-03, SIM-04, SIM-05, SIM-06, SIM-07, SIM-08) → phases/03/
 - [x] 04 Neon look and sound (AV-01, AV-02, AV-03, AV-04, AV-05) → phases/04/
 - [x] 05 Pause, saving, how to play and offline (SAVE-01, SAVE-02, SAVE-03, SAVE-04, UI-03, UI-04, PWA-01) → phases/05/
+- [ ] F1 Feedback fixes (UI-06, UI-07, UI-08, AV-07, AV-08, AV-09, AV-10, AV-11) → phases/F1/
 
 ## Later
 

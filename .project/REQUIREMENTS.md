@@ -85,6 +85,9 @@ from there, so tuning never breaks a test.
 - UI-03 "How to play" is reachable from the start screen and from the pause screen, is in English and opens with the position sentence. (6) [e2e]
 - UI-04 A test person who has not seen the game reads the position sentence and plays without reading the position as a direction. (6) [manual]
 - UI-05 The game fills a phone screen in portrait without scrolling or zooming. (scope) [e2e]
+- UI-06 "Menu" on the pause screen ends the game without a game-over view and without changing the best score, removes the saved game and shows the start screen. (scope) [e2e]
+- UI-07 "How to play" is a sequence of pages, each with a picture in the game look, that covers placing, mis-taps, discarding, clearing with single-colour and combo, the joker and the cleaner; "Next" and "Back" move between the pages. (6) [e2e]
+- UI-08 The user finds the "How to play" pages clear, the pictures of joker and cleaner included. (6) [manual]
 
 ### Look and sound (`AV`)
 
@@ -93,6 +96,11 @@ from there, so tuning never breaks a test.
 - AV-03 Synthwave music plays during a game and continues after the app returns from the background. (scope) [manual]
 - AV-04 Placement, mis-tap, discard, ring clear, single-colour ring, life lost and game over each have their own sound effect. (scope) [manual]
 - AV-05 A mute switch silences music and effects at once and is remembered across reloads. (scope) [e2e]
+- AV-07 From the first tap a calm menu loop plays on the start screen and its views, and stops when a game starts. (scope) [manual]
+- AV-08 The game music rises in tempo from 110 bpm at level 1 to 150 bpm at level 12 and adds layers as the level rises. (scope) [unit]
+- AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short. (scope) [manual]
+- AV-10 The "Colours" view on the start screen offers the palettes Arcade, Candy and Signal; the chosen one colours all segments at once and is remembered across reloads; Arcade is the default. (scope) [e2e]
+- AV-11 In each of the three palettes the user tells all six colours apart at a glance on the phone. (scope) [manual]
 
 ### Pause and saving (`SAVE`)
 
@@ -138,7 +146,7 @@ until a milestone takes it in.
 | Points or bonuses for fast placement | Non-goal "Speed is never rewarded" |
 | Landscape or desktop layout, keyboard or gamepad input | Non-goal: portrait, tap and swipe only |
 | Ads, purchases, multiplayer | Non-goal (assumption) |
-| Further languages, colour-blind mode, vibration, daily challenge, achievements, statistics, colour themes | "Possible later" in IDEA.md; the architecture keeps them open |
+| Further languages, colour-blind mode, vibration, daily challenge, achievements, statistics, colour themes beyond the three palettes | "Possible later" in IDEA.md; the architecture keeps them open |
 | Automatic parameter search | Rejected in decisions/simulation-role.md |
 | Bots calibrated against real games | decisions: bots use assumed parameters |
 
@@ -174,7 +182,7 @@ until a milestone takes it in.
 | BONUS-01 | 03 | yes |
 | BONUS-02 | 03 | yes |
 | BONUS-03 | 03 | yes |
-| BONUS-04 | 03 | manual check open |
+| BONUS-04 | 03 | yes |
 | GEN-01 | 03 | yes |
 | GEN-02 | 03 | yes |
 | GEN-03 | 03 | yes |
@@ -186,18 +194,26 @@ until a milestone takes it in.
 | SIM-05 | 03 | yes |
 | SIM-06 | 03 | yes |
 | SIM-07 | 03 | yes |
-| SIM-08 | 03 | manual check open |
+| SIM-08 | 03 | yes |
 | SIM-09 | 01 | yes |
 | UI-01 | 02 | yes |
 | UI-02 | 02 | yes |
 | UI-03 | 05 | yes |
-| UI-04 | 05 | manual check open |
+| UI-04 | 05 | yes |
 | UI-05 | 01 | yes |
-| AV-01 | 04 | manual check open |
-| AV-02 | 04 | manual check open |
-| AV-03 | 04 | manual check open |
-| AV-04 | 04 | manual check open |
+| UI-06 | F1 | |
+| UI-07 | F1 | |
+| UI-08 | F1 | |
+| AV-01 | 04 | yes |
+| AV-02 | 04 | yes |
+| AV-03 | 04 | yes |
+| AV-04 | 04 | yes |
 | AV-05 | 04 | yes |
+| AV-07 | F1 | |
+| AV-08 | F1 | |
+| AV-09 | F1 | |
+| AV-10 | F1 | |
+| AV-11 | F1 | |
 | SAVE-01 | 05 | yes |
 | SAVE-02 | 05 | yes |
 | SAVE-03 | 05 | yes |
@@ -205,7 +221,7 @@ until a milestone takes it in.
 | PWA-01 | 05 | yes |
 | PWA-02 | 01 | yes |
 | PLAY-01 | 01 | yes |
-| PLAY-02 | 02 | manual check open |
+| PLAY-02 | 02 | yes |
 | DOC-01 | all | |
 | DOC-02 | all | |
 | DOC-03 | all | |

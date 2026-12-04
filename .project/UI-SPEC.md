@@ -18,9 +18,18 @@ it is built. Decisions here the user did not specify are assumptions
   `#2a1250` at the bottom third of the start screen only.
 - Text: `#f2eaff`; secondary text `#a99cc9`.
 - Ring outlines (empty slots): `#3b2a66`, glow off.
-- Segment palette, index 0 to 5 (the core's `Colour`), chosen to differ in
-  hue and brightness: 0 cyan `#22e6ff`, 1 magenta `#ff3df2`, 2 yellow
-  `#ffe23d`, 3 lime `#7dff3d`, 4 orange `#ff8a1f`, 5 violet `#9b6bff`.
+- Segment palettes: three, chosen by the player in the "Colours" view and
+  remembered on the device; Arcade is the default. Each lists index 0 to 5
+  (the core's `Colour`), chosen to differ in hue and brightness, with yellow
+  never next to a similar green:
+  - Arcade: 0 blue `#2f7bff`, 1 pink `#ff2fb4`, 2 yellow `#ffe600`,
+    3 green `#00d26a`, 4 orange `#ff7a00`, 5 purple `#a259ff`.
+  - Candy: 0 cyan `#00e5ff`, 1 magenta `#ff3df2`, 2 yellow `#ffd400`,
+    3 green `#1fbf4f`, 4 orange `#ff6a00`, 5 indigo `#6b4dff`.
+  - Signal (no green): 0 cyan `#22e6ff`, 1 magenta `#ff3df2`, 2 yellow
+    `#ffe23d`, 3 blue `#3d5bff`, 4 orange `#ff8a1f`, 5 pink `#ff9ecf`.
+- The palette colours only segments (wedges in rings and in the centre);
+  buttons, timer arc, joker, cleaner and danger keep their fixed colours.
 - Timer arc: `#22e6ff`, turning `#ff3d6e` below 1 s.
 - Danger (mis-tap flash, life lost): `#ff3d6e`. Success (single-colour
   ring): white flash plus the ring's colour.
@@ -51,6 +60,9 @@ it is built. Decisions here the user did not specify are assumptions
 - Six rings at 2, 4, 6, 8, 10, 12 o'clock, each drawn as a circle of six
   60° wedges with a small gap; slots at 1, 3, 5, 7, 9, 11 o'clock inside
   each ring. A filled slot is a glowing wedge in its colour.
+- Ring geometry, as shares of the board size: ring centres 35 % from the
+  board centre, ring radius 14 %, so neighbouring rings keep a visible gap of
+  7 % (milestone 1 first shipped 33.5 % and 15.5 %, which looked cramped).
 - The current segment is drawn as a large wedge in the centre at its
   position (same angle as its slot), so the piece's spot is visible at once.
 - Joker: a white glowing star (five points) in the centre, no wedge; in a
@@ -81,14 +93,29 @@ Every building block is built once and reused everywhere.
 ## Views
 
 - Start: title "NEON POUNCE" with glow, slogan "Think fast!", best score,
-  buttons "Play" and "How to play", mute icon button.
+  buttons "Play", "How to play" and "Colours", mute icon button.
+- Colours: overlay "Colours" with the three palettes stacked, each a button
+  showing its name and a small board preview (one ring per colour, drawn
+  like the game board); the chosen one has a white 2 px outline and
+  `aria-pressed="true"`. Tapping one chooses it at once; button "Back".
 - Game: HUD on top, board below. Nothing else.
 - Pause: overlay that hides the board completely: "Paused", buttons
-  "Resume", "How to play", "New game".
-- How to play: overlay with the position sentence first in large type, then
-  at most eight short lines (tap, swipe, mis-tap penalty, timer and lives,
-  discards and single-colour, combo, joker and cleaner, blockade), numbers
-  from the tuning file; button "Back".
+  "Resume", "How to play", "New game", "Menu". "Menu" ends the game without
+  a game-over view and without changing the best score, removes the saved
+  game and shows the start screen.
+- How to play: overlay of short pages, one topic each, every page a small
+  picture drawn in the game look (the board renderer's own sprites) above
+  at most three short lines; numbers from the tuning file. Pages in order:
+  1 the position sentence in large type, picture of a centre segment and
+  its slot in each ring; 2 tap a ring to place, picture of the flight into
+  the slot; 3 mis-tap penalty, timer and lives; 4 swipe to discard, the
+  stock and what happens when it is empty; 5 full ring clears,
+  single-colour ×3 and a discard back, combo; 6 joker: lands in any ring,
+  first free slot clockwise from 1 o'clock, counts as any colour; 7 cleaner:
+  empties the tapped ring, no points; 8 blockade and levels. Page dots show
+  where the player is; buttons "Back" (closes from page 1, otherwise
+  previous page) and "Next" (on the last page "Done", which closes); a
+  horizontal swipe also turns the page.
 - Game over: overlay "GAME OVER", score large, "Best" (with "New best!"
   when beaten), level, single-colour rings, longest combo, button "Again"
   (primary) and "Menu".

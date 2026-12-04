@@ -27,6 +27,54 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Three selectable colour palettes, Arcade by default
+
+- Type: change
+- Phase: feedback
+- What: The single segment palette is replaced by three palettes (Arcade, Candy, Signal, UI-SPEC.md "Colours") chosen in a "Colours" view on the start screen; the choice is stored as an optional `palette` field in the settings key, whose `format` stays 1, and a missing or unknown value means Arcade.
+- Why: The user could hardly tell yellow from lime and asked for bold colours and a choice between the three proposals shown.
+- Cost of change: medium
+
+## 2026-12-04 Menu button on the pause screen discards the game
+
+- Type: change
+- Phase: feedback
+- What: "Menu" on the pause screen ends the game without a game-over view and without touching the best score, removes the save and shows the start screen.
+- Why: The user missed a way to abandon a game and chose to discard it rather than score it.
+- Cost of change: low
+
+## 2026-12-04 How to play as short pages with pictures
+
+- Type: change
+- Phase: feedback
+- What: "How to play" becomes eight short pages, each with a picture drawn by the board renderer and at most three lines, joker and cleaner on pages of their own; this replaces the "at most eight short lines" rule.
+- Why: The user found the text too thin and wanted pictures and the bonus pieces explained.
+- Cost of change: low
+
+## 2026-12-04 Menu music and more intense game music
+
+- Type: change
+- Phase: feedback
+- What: A calm menu loop plays on the start screen and its views; the game loop runs from 110 to 150 bpm, adds layers at levels 4, 7 and 10 and a driving tick while less than a third of the timer is left (SPEC.md "Sound").
+- Why: The user wanted music on the start screen and found the game music too plain to add stress.
+- Cost of change: low
+
+## 2026-12-04 Wider gaps between the rings
+
+- Type: decision
+- Phase: feedback
+- What: Ring centres move to 35 % of the board size from the centre and the ring radius shrinks to 14 %, leaving a 7 % gap between neighbouring rings.
+- Why: The user found the board cramped; the outer edge stays at 49 % so the board keeps its size.
+- Cost of change: low
+
+## 2026-12-04 Simulation report signed off
+
+- Type: approval
+- Phase: feedback
+- What: The user signed off `sim/report.md` (discard stock per dial setting and the spread of the game length) as committed at the close of phase 03.
+- Why: SIM-08 asks for the user's sign-off; the figures show no dominant play style and enough spread.
+- Cost of change: low
+
 ## 2026-12-04 Phase 05 closed before its manual check
 
 - Type: decision
