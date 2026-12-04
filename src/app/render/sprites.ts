@@ -1,11 +1,10 @@
 // Glow sprites: every glowing shape of the board drawn once with shadowBlur on a plain
 // canvas, so the frame path only copies them with drawImage (no shadowBlur, no filter).
 import type { Layout } from "../layout.ts";
+import { PALETTES, type PaletteId } from "./palettes.ts";
 
 export const BACKGROUND = "#0b0618";
 export const JOKER = "#ffffff";
-/** Segment palette of UI-SPEC.md, indexed by the core's `Colour`. */
-export const PALETTE = ["#22e6ff", "#ff3df2", "#ffe23d", "#7dff3d", "#ff8a1f", "#9b6bff"] as const;
 
 const HALF_WEDGE = Math.PI / 6;
 /** Gap between neighbouring wedges as a share of the wedge radius. */
@@ -34,6 +33,7 @@ export interface Sprite {
 export interface Sprites {
   size: number;
   dpr: number;
+  palette: PaletteId;
   /** Filled ring slot per palette colour. */
   slot: readonly Sprite[];
   /** Filled ring slot of a joker: white wedge with a small star in the background colour. */
@@ -167,16 +167,18 @@ function cleanerSprite(dpr: number, glow: number, r: number): Sprite {
   });
 }
 
-/** Glow sprites built once per layout and pixel ratio with shadowBlur on plain canvases (no ctx.filter). */
-export function buildSprites(l: Layout, dpr: number): Sprites {
+/** Glow sprites built once per layout, pixel ratio and palette with shadowBlur on plain canvases (no ctx.filter). */
+export function buildSprites(l: Layout, dpr: number, palette: PaletteId): Sprites {
+  const colours = PALETTES[palette];
   const glow = Math.max(MIN_GLOW_PX, l.size * GLOW_FRACTION);
   const centreR = l.centreRadius * 0.9;
   return {
     size: l.size,
     dpr,
-    slot: PALETTE.map((c) => wedgeSprite(dpr, glow, l.ringRadius, c)),
+    palette,
+    slot: colours.map((c) => wedgeSprite(dpr, glow, l.ringRadius, c)),
     jokerSlot: wedgeSprite(dpr, glow, l.ringRadius, JOKER, BACKGROUND),
-    centre: PALETTE.map((c) => wedgeSprite(dpr, glow, centreR, c)),
+    centre: colours.map((c) => wedgeSprite(dpr, glow, centreR, c)),
     joker: starSprite(dpr, glow, l.centreRadius * 0.75),
     cleaner: cleanerSprite(dpr, glow, l.centreRadius * 0.6),
   };
