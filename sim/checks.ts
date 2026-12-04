@@ -10,7 +10,7 @@ import {
 
 const SKILLED_PLACEMENTS_MIN = 150;
 const SKILLED_PLACEMENTS_MAX = 300;
-const BEGINNER_MEDIAN_LEVEL_MIN = 4;
+const BEGINNER_MEDIAN_LEVEL_MIN = 7;
 const FIRST_CLEAR_MEDIAN_MAX = 15;
 /** First clears later than this placement, or none, are late (SIM-04). */
 export const LATE_FIRST_CLEAR = 20;

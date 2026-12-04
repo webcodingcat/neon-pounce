@@ -2,28 +2,27 @@
 import "./style.css";
 import { type GameState, type Input, levelInfo, newGame, step } from "../core/index.ts";
 import { createSound } from "./audio/index.ts";
+import { createHaptics } from "./haptics.ts";
 import { attachInput, type Swipe } from "./input.ts";
 import { computeLayout, type Layout } from "./layout.ts";
 import { createAnimations } from "./render/animations.ts";
-import { drawBoard, resizeCanvas, setPalette } from "./render/board.ts";
+import { drawBoard, resizeCanvas, setPalette, setReducedEffects } from "./render/board.ts";
 import type { PaletteId } from "./render/palettes.ts";
-import { showColours } from "./screens/colours.ts";
 import { muteButton } from "./screens/dom.ts";
 import { showGameOver } from "./screens/gameover.ts";
 import { showHowToPlay } from "./screens/howtoplay.ts";
 import { type Hud, mountHud } from "./screens/hud.ts";
 import { showPause } from "./screens/pause.ts";
+import { showSettings } from "./screens/settings.ts";
 import { showStart } from "./screens/start.ts";
 import {
   clearSave,
   loadBest,
-  loadMuted,
-  loadPalette,
   loadSave,
+  loadSettings,
   saveBest,
   saveGame,
-  saveMuted,
-  savePalette,
+  saveSettings,
 } from "./storage.ts";
 
 /** Longest frame delta fed to the core; a longer gap (background tab, stall) is clamped. */
@@ -57,25 +56,67 @@ const anims = createAnimations();
 /** True while the last frame drawn outside play still showed an animation. */
 let animating = false;
 
-let muted = loadMuted();
-const sound = createSound(muted);
+/**
+ * The settings, read once at boot and kept in step with what is saved. An unset
+ * `reducedEffects` follows the device's reduced-motion setting, read once and not saved.
+ */
+const settings = loadSettings();
+settings.reducedEffects ??= matchMedia("(prefers-reduced-motion: reduce)").matches;
+setReducedEffects(settings.reducedEffects);
+anims.setReduced(settings.reducedEffects);
+const haptics = createHaptics(settings.vibration);
+const sound = createSound(settings.muted);
+sound.setMusicOn(settings.music);
+sound.setEffectsOn(settings.effects);
 /** One mute button, moved between the start screen and the HUD. */
-const mute = muteButton(muted, () => {
-  muted = !muted;
-  saveMuted(muted);
-  mute.set(muted);
-  sound.setMuted(muted);
+const mute = muteButton(settings.muted, () => {
+  settings.muted = !settings.muted;
+  saveSettings({ muted: settings.muted });
+  mute.set(settings.muted);
+  sound.setMuted(settings.muted);
 });
+setPalette(settings.palette);
 
-/** The chosen palette; changed only from the start screen ("Colours"). */
-let palette: PaletteId = loadPalette();
-setPalette(palette);
-
-function choosePalette(id: PaletteId): void {
-  palette = id;
-  savePalette(id);
-  setPalette(id);
-  redraw();
+/** Opens "Settings"; "Back" calls `onBack` (the start or pause screen). */
+function openSettings(onBack: () => void): void {
+  setScreen(
+    showSettings(
+      overlayRoot,
+      settings,
+      {
+        onPalette: (id: PaletteId) => {
+          settings.palette = id;
+          saveSettings({ palette: id });
+          setPalette(id);
+          redraw();
+        },
+        onMusic: (on) => {
+          settings.music = on;
+          saveSettings({ music: on });
+          sound.setMusicOn(on);
+        },
+        onEffects: (on) => {
+          settings.effects = on;
+          saveSettings({ effects: on });
+          sound.setEffectsOn(on);
+        },
+        onReducedEffects: (on) => {
+          settings.reducedEffects = on;
+          saveSettings({ reducedEffects: on });
+          setReducedEffects(on);
+          anims.setReduced(on);
+          redraw();
+        },
+        onVibration: (on) => {
+          settings.vibration = on;
+          saveSettings({ vibration: on });
+          haptics.setEnabled(on);
+        },
+        onBack,
+      },
+      haptics.supported,
+    ),
+  );
 }
 
 function redraw(now: number = performance.now()): void {
@@ -103,8 +144,11 @@ function toStart(): void {
       loadBest(),
       startGame,
       mute,
-      () => setScreen(showHowToPlay(overlayRoot, toStart, palette)),
-      () => setScreen(showColours(overlayRoot, palette, choosePalette, toStart)),
+      () =>
+        setScreen(
+          showHowToPlay(overlayRoot, toStart, settings.palette, settings.reducedEffects === true),
+        ),
+      () => openSettings(toStart),
     ),
   );
 }
@@ -129,7 +173,11 @@ function toPause(): void {
   setScreen(
     showPause(overlayRoot, {
       onResume: resumeGame,
-      onHowToPlay: () => setScreen(showHowToPlay(overlayRoot, toPause, palette)),
+      onHowToPlay: () =>
+        setScreen(
+          showHowToPlay(overlayRoot, toPause, settings.palette, settings.reducedEffects === true),
+        ),
+      onSettings: () => openSettings(toPause),
       // The abandoned game is not offered as best (recorded only at game over).
       onNewGame: startGame,
       onMenu: abandonGame,
@@ -208,6 +256,7 @@ function apply(input: Input, now: number, swipe?: Swipe): void {
   if (result.events.length > 0) {
     anims.push(result.events, before, now, swipe);
     sound.play(result.events);
+    haptics.play(result.events);
     for (const e of result.events) if (e.type === "levelUp") sound.setLevel(e.level);
   }
   if (result.events.length > 0) hud?.update(state);

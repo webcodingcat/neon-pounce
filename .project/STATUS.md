@@ -6,17 +6,19 @@ STATUS: DONE
 
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
-- Milestone: 1
-- Phase: all phases of milestone 1 done, F1 included, all manual checks fit; tagged wcc-milestone-1
-- Base branch: wcc/milestone-1
-- Last done: fourth findings of F1 built (swipe tolerance); AV-07 and AV-09 fit on the iPhone; all 30 end-to-end tests and the simulation green.
-- Next: /wcc:release brings milestone 1 into main.
+- Milestone: 2
+- Phase: none (milestone 2 done)
+- Base branch: wcc/milestone-2
+- Last done: milestone 2 done and tagged wcc-milestone-2; manual checks LVL-03, AV-14 and AV-15 fit on the phones.
+- Next: /wcc:release publishes v1.1.0. Still open from the v1.0.0 release: the user plays a complete game through the public URL, also offline and from the home screen.
 
 ## Open manual checks
 
 <!-- Requirements verified as "manual" that the user still has to look at,
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
+
+- none
 
 
 ## Open decisions

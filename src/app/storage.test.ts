@@ -6,11 +6,13 @@ import {
   loadMuted,
   loadPalette,
   loadSave,
+  loadSettings,
   SAVE_KEY,
   SETTINGS_KEY,
   saveGame,
   saveMuted,
   savePalette,
+  saveSettings,
 } from "./storage.ts";
 
 // In-memory stand-in for the browser's localStorage.
@@ -277,6 +279,123 @@ describe("Storage", () => {
       act?.();
       expect(loadPalette()).toBe(palette);
       expect(loadMuted()).toBe(muted);
+      const raw = store.getItem(SETTINGS_KEY);
+      expect(raw === null ? null : JSON.parse(raw)).toEqual(settings);
+    });
+  });
+
+  describe("AV_13", () => {
+    const cases: {
+      name: string;
+      stored?: Record<string, unknown>;
+      act?: () => void;
+      music: boolean;
+      effects: boolean;
+      muted: boolean;
+      palette: PaletteId;
+      settings: Record<string, unknown> | null;
+    }[] = [
+      {
+        name: "nothing stored",
+        music: true,
+        effects: true,
+        muted: false,
+        palette: "arcade",
+        settings: null,
+      },
+      {
+        name: "a v1.0.0 object",
+        stored: { format: 1, muted: true },
+        music: true,
+        effects: true,
+        muted: true,
+        palette: "arcade",
+        settings: { format: 1, muted: true },
+      },
+      {
+        name: "saving music off keeps muted and palette",
+        stored: { format: 1, muted: true, palette: "candy" },
+        act: () => saveSettings({ music: false }),
+        music: false,
+        effects: true,
+        muted: true,
+        palette: "candy",
+        settings: { format: 1, muted: true, palette: "candy", music: false },
+      },
+      {
+        name: "an invalid music value",
+        stored: { format: 1, muted: true, palette: "candy", music: "off" },
+        music: true,
+        effects: true,
+        muted: true,
+        palette: "candy",
+        settings: { format: 1, muted: true, palette: "candy", music: "off" },
+      },
+      {
+        name: "an invalid effects value",
+        stored: { format: 1, muted: true, palette: "signal", effects: 0 },
+        music: true,
+        effects: true,
+        muted: true,
+        palette: "signal",
+        settings: { format: 1, muted: true, palette: "signal", effects: 0 },
+      },
+    ];
+    it.each(cases)("$name", ({ stored, act, music, effects, muted, palette, settings }) => {
+      if (stored) store.setItem(SETTINGS_KEY, JSON.stringify(stored));
+      act?.();
+      const loaded = loadSettings();
+      expect(loaded.music).toBe(music);
+      expect(loaded.effects).toBe(effects);
+      expect(loaded.muted).toBe(muted);
+      expect(loaded.palette).toBe(palette);
+      const raw = store.getItem(SETTINGS_KEY);
+      expect(raw === null ? null : JSON.parse(raw)).toEqual(settings);
+    });
+  });
+
+  describe("AV_14", () => {
+    const cases: {
+      name: string;
+      stored?: Record<string, unknown>;
+      act?: () => void;
+      vibration: boolean;
+      muted: boolean;
+      palette: PaletteId;
+      settings: Record<string, unknown> | null;
+    }[] = [
+      {
+        name: "nothing stored",
+        vibration: true,
+        muted: false,
+        palette: "arcade",
+        settings: null,
+      },
+      {
+        name: "saving vibration off keeps muted and palette",
+        stored: { format: 1, muted: true, palette: "candy" },
+        act: () => saveSettings({ vibration: false }),
+        vibration: false,
+        muted: true,
+        palette: "candy",
+        settings: { format: 1, muted: true, palette: "candy", vibration: false },
+      },
+      {
+        name: "an invalid vibration value",
+        stored: { format: 1, muted: true, palette: "signal", vibration: "no" },
+        vibration: true,
+        muted: true,
+        palette: "signal",
+        settings: { format: 1, muted: true, palette: "signal", vibration: "no" },
+      },
+    ];
+    it.each(cases)("$name", ({ stored, act, vibration, muted, palette, settings }) => {
+      if (stored) store.setItem(SETTINGS_KEY, JSON.stringify(stored));
+      act?.();
+      const loaded = loadSettings();
+      expect(loaded.vibration).toBe(vibration);
+      expect(loaded.muted).toBe(muted);
+      expect(loaded.palette).toBe(palette);
       const raw = store.getItem(SETTINGS_KEY);
       expect(raw === null ? null : JSON.parse(raw)).toEqual(settings);
     });

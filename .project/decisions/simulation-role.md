@@ -17,7 +17,8 @@ Variant B: the simulation is a permanent part of the repository.
   the numbers.
 - The two numeric goals run as an automatic check (tests or CI): a median of
   150 to 300 placements per game for the skilled bot, and at least level 4
-  for the beginner bot.
+  for the beginner bot (raised to level 7 in milestone 2, see DECISIONS.md
+  "Beginners reach level 7").
 - The numbers of the game are tuned by hand, using the same command.
 
 ## Reasons

@@ -27,6 +27,95 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Effect timings and live previews
+
+- Type: decision
+- Phase: phase 08
+- What: Every clear flashes white for the first 30 % of its 400 ms (a single-colour clear adds a wider flash in its colour), the pop-up fades as 1 − p², the shake is (1 − p)·6·cos(8πp) in x and half as a sine in y, sprites without glow get no padding, and the Settings palette previews redraw at once when "Reduced effects" changes.
+- Why: These fit SPEC "Settings and effects" and keep the E16 checks reliable.
+- Cost of change: low
+
+## 2026-12-04 Phase 08 test levels
+
+- Type: decision
+- Phase: phase 08
+- What: The hidden Vibration switch (AV-14) is tested through a pure `switchLabels(canVibrate)` in settings.ts, AV-14 defaults get a Storage/AV_14 unit row, the frame-by-frame animation check runs in mobile-chromium only, and the how-to-play pictures without glow get no row.
+- Why: Vitest runs without a DOM, and AV-06 promises the reduced look only for the board.
+- Cost of change: low
+
+## 2026-12-04 Reduced effects resolved at boot
+
+- Type: decision
+- Phase: phase 08
+- What: `main.ts` writes the resolved reduced-effects value into its live Settings object without saving it, so views read a plain boolean and storage keeps null until the player sets the switch.
+- Why: The views need no knowledge of the device setting.
+- Cost of change: low
+
+## 2026-12-04 Board shake inside the canvas
+
+- Type: decision
+- Phase: phase 08
+- What: `drawBoard` applies the shake by drawing everything after the background fill with a layout whose centre is moved by `offset(now)` of the animation list, which also gains `setReduced`.
+- Why: A CSS transform is invisible to the pixel checks (E16) and a translate would be lost to the absolute `setTransform` calls of sprites and animations.
+- Cost of change: low
+
+## 2026-12-04 Settings view layout and state
+
+- Type: decision
+- Phase: phase 07
+- What: Palettes sit side by side with the name below the preview, the Settings overlay scrolls when taller than the screen, and `main.ts` keeps one `Settings` object from `loadSettings()` as the live state.
+- Why: UI-SPEC "Settings" asks for the preview layout, and one object avoids reading storage for every switch.
+- Cost of change: low
+
+## 2026-12-04 Phase 07 settings wiring
+
+- Type: decision
+- Phase: phase 07
+- What: `showSettings` gets only the palette and the two sound switches now (phase 08 appends the rest), `createSound(muted)` keeps its signature with `main.ts` applying the stored switches through `setMusicOn`/`setEffectsOn`, and "Settings" sits on the pause screen between "How to play" and "New game".
+- Why: Phase 07 builds only the two switches, and extending later breaks no interface.
+- Cost of change: low
+
+## 2026-12-04 Phase 06 closed before its manual check
+
+- Type: decision
+- Phase: phase 06
+- What: Phase 06 was merged into wcc/milestone-2 with LVL-03 still open; the check waits in STATUS.md for the end of the milestone.
+- Why: OPTIONS.md says "Chain phases: yes" and "Manual checks: at the end".
+- Cost of change: low
+
+## 2026-12-04 Phase 06 changes all balance values in one plan
+
+- Type: decision
+- Phase: phase 06
+- What: One plan sets the level table, the beginner thinking mean and the SIM-03 limit and regenerates sim/report.md; the documentation plan updates the README level table, the quoted `npm run sim` output, the beginner thinking time and the SIM-03 line, and SIM-08 is not asked again.
+- Why: The values only pass the simulation together (E14), and the README passages would otherwise describe the old bot.
+- Cost of change: low
+
+## 2026-12-04 Beginners reach level 7
+
+- Type: change
+- Phase: phase 06
+- What: Goal 2 rises to "beginners reach at least level 7 in the median", checked by SIM-03 on the beginner bot's games, and the beginner bot thinks 900 ms + exponential with mean 700 ms; the other bot values and check limits stay as in SPEC.md "Simulation" (skilled 600+500 ms, error rates 2 % and 8 %, beginner fill probability 0.55, skilled dial and discard threshold, seeds 1-200, first ring median <= 15 with 5-25 % late, skilled beats beginner in >= 90 % of seeds).
+- Why: With the faster start the beginner bot reached only level 3 (E13); the user said a beginner should reach at least level 7 and chose the faster bot, which passes all checks on four seed ranges (E14).
+- Cost of change: low
+- Replaces: 2026-12-03 Bot parameters and check limits; 2026-12-03 Beginner goal is a median
+
+## 2026-12-04 Milestone 2: polish and balance
+
+- Type: change
+- Phase: change
+- What: Milestone 2 brings a faster start (level 1 with 4.5 s, level 2 at placement 8, level 3 at 18), a "Settings" view replacing "Colours" and reachable from the pause screen with separate on/off switches for music and effects, "Reduced effects" that follows the device's reduced-motion setting until set, vibration on mis-tap, lost life and cleared ring, and a bigger clear burst with score pop-up and board shake.
+- Why: The user chose polish and balance from the target vision and found the start too slow.
+- Cost of change: low
+
+## 2026-12-04 Settings stay in format 1
+
+- Type: decision
+- Phase: change
+- What: The new switches are optional fields of the existing `neon-pounce:settings` object, still `format: 1`, with defaults for missing fields, so settings saved by v1.0.0 keep working.
+- Why: Extending the object needs no migration and breaks no saved data.
+- Cost of change: low
+
 ## 2026-12-04 Swipe tolerance
 
 - Type: change
@@ -688,14 +777,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The bag limits streaks of luck, the weighting makes blockades mostly the player's doing, the exclusion makes the start forgiving.
 - Cost of change: low
 
-## 2026-12-03 Bot parameters and check limits
-
-- Type: assumption
-- Phase: spec
-- What: Bots as in SPEC.md "Simulation" (thinking times 600+500 ms and 900+1200 ms, error rates 2 % and 8 %, beginner takes the fullest fitting ring with probability 0.55 and ignores colour, skilled dial 0/0.25/0.5/0.75/1 with discard threshold `Math.round(5 × (1 − d))`), seeds 1–200; limits: first ring median ≤ 15 placements with 5–25 % later than 20 or never, skilled beats beginner in ≥ 90 % of seeds.
-- Why: Example values of decisions/soft-goals.md, changed where the feasibility check refuted them: a beginner spreading over all rings clears its first ring only at about placement 26 whatever the numbers, and "median ≤ 12" with "≥ 5 % later than 20" left no room; the changed bot and limit passed on four seed ranges (E1). Bots are not calibrated (IDEA.md).
-- Cost of change: low
-
 ## 2026-12-03 Play sessions in the local network, install at release
 
 - Type: decision
@@ -822,14 +903,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: idea
 - What: Thinking time and error rate of the simulation bots are assumed values fixed in the spec, not calibrated against the user's real games; no local game log is built for it.
 - Why: The user chose it over a local log and export.
-- Cost of change: low
-
-## 2026-12-03 Beginner goal is a median
-
-- Type: decision
-- Phase: idea
-- What: "Beginners reach at least level 4" holds in the median of the beginner bot's games.
-- Why: The user chose it; same measure as the goal for skilled players.
 - Cost of change: low
 
 ## 2026-12-03 No minimum device, mouse counts as touch

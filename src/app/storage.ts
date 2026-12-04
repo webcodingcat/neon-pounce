@@ -62,16 +62,26 @@ export function saveBest(score: number): void {
 export const SETTINGS_KEY = "neon-pounce:settings";
 const SETTINGS_FORMAT = 1;
 
-type Settings = { format: number; muted: boolean; palette?: unknown };
+export type Settings = {
+  muted: boolean;
+  palette: PaletteId;
+  music: boolean;
+  effects: boolean;
+  /** null: not set, follow the device (used from phase 08). */
+  reducedEffects: boolean | null;
+  vibration: boolean;
+};
 
-function isValidSettings(value: unknown): value is Settings {
+type StoredSettings = Record<string, unknown> & { format: number; muted: boolean };
+
+function isValidSettings(value: unknown): value is StoredSettings {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return record.format === SETTINGS_FORMAT && typeof record.muted === "boolean";
 }
 
-/** The stored settings, or null when absent or unusable (an unusable value is removed). */
-function loadSettings(): Settings | null {
+/** The stored settings object as written, or null when absent or unusable (an unusable value is removed). */
+function readStoredSettings(): StoredSettings | null {
   let raw: string | null;
   try {
     raw = localStorage.getItem(SETTINGS_KEY);
@@ -93,11 +103,42 @@ function loadSettings(): Settings | null {
   return parsed;
 }
 
-function writeSettings(muted: boolean, palette: PaletteId | undefined): void {
-  const settings =
-    palette === undefined
-      ? { format: SETTINGS_FORMAT, muted }
-      : { format: SETTINGS_FORMAT, muted, palette };
+function booleanOr(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+/**
+ * The stored settings with defaults for every missing or invalid optional field
+ * (palette "arcade", music/effects/vibration true, reducedEffects null); an
+ * unusable object (no format 1, no boolean muted) is removed and all defaults apply.
+ */
+export function loadSettings(): Settings {
+  const stored = readStoredSettings();
+  return {
+    muted: stored?.muted ?? false,
+    palette: isPaletteId(stored?.palette) ? stored.palette : DEFAULT_PALETTE,
+    music: booleanOr(stored?.music, true),
+    effects: booleanOr(stored?.effects, true),
+    reducedEffects: typeof stored?.reducedEffects === "boolean" ? stored.reducedEffects : null,
+    vibration: booleanOr(stored?.vibration, true),
+  };
+}
+
+/**
+ * Merges `patch` into the stored object and writes `{ format: 1, ...stored, ...patch }`:
+ * only fields that were stored or patched, never defaults (`muted` is written as
+ * false if nothing was stored). `reducedEffects: null` removes the field.
+ * Storage failures are ignored.
+ */
+export function saveSettings(patch: Partial<Settings>): void {
+  const stored = readStoredSettings();
+  const settings: Record<string, unknown> = {
+    format: SETTINGS_FORMAT,
+    muted: false,
+    ...stored,
+    ...patch,
+  };
+  if (settings.reducedEffects === null) delete settings.reducedEffects;
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
@@ -107,24 +148,22 @@ function writeSettings(muted: boolean, palette: PaletteId | undefined): void {
 
 /** Stored mute setting; false when absent or unusable (an unusable value is removed). */
 export function loadMuted(): boolean {
-  return loadSettings()?.muted ?? false;
+  return loadSettings().muted;
 }
 
-/** Stores `muted`, keeping a stored valid palette; storage failures are ignored. */
+/** Stores `muted`, keeping the other stored fields; storage failures are ignored. */
 export function saveMuted(muted: boolean): void {
-  const palette = loadSettings()?.palette;
-  writeSettings(muted, isPaletteId(palette) ? palette : undefined);
+  saveSettings({ muted });
 }
 
 /** Stored palette; "arcade" when absent or unknown (an unknown palette leaves the key in place). */
 export function loadPalette(): PaletteId {
-  const palette = loadSettings()?.palette;
-  return isPaletteId(palette) ? palette : DEFAULT_PALETTE;
+  return loadSettings().palette;
 }
 
 /** Stores the palette with the stored mute setting (false if none); storage failures are ignored. */
 export function savePalette(id: PaletteId): void {
-  writeSettings(loadSettings()?.muted ?? false, id);
+  saveSettings({ palette: id });
 }
 
 export const SAVE_KEY = "neon-pounce:save";

@@ -206,12 +206,20 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     UI-SPEC.md as `PALETTES: Record<PaletteId, readonly string[]>` with
     `type PaletteId = "arcade" | "candy" | "signal"` and
     `DEFAULT_PALETTE = "arcade"`, plus `PALETTE_IDS`, `PALETTE_NAMES` and
-    `isPaletteId`; `buildSprites(layout, dpr, palette)` takes the palette and
+    `isPaletteId`; `buildSprites(layout, dpr, palette, withGlow = true)` takes
+    the palette (`Sprites.glow` tells whether it was built with glow) and
     `board.ts` `setPalette(id)` selects it, its sprite cache keyed on size,
-    pixel ratio and palette;
+    pixel ratio, palette and glow;
     `render/animations.ts` `createAnimations` offers
     `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
-  - `screens/`: DOM views from UI-SPEC.md (start, colours, HUD, pause, how
+    Milestone 2: `board.ts` `setReducedEffects(on)` switches to sprites
+    without glow and drops the timer-arc glow; `Animations.setReduced(on)`
+    makes `push` keep only the mis-tap red flash and the red centre flash of
+    a lost piece (`main.ts` calls both). The score pop-up and the board shake
+    are animations of the same list, fed by `ringCleared` (its `points`) and
+    `lifeLost`; `Animations.offset(now)` gives the shake, which `drawBoard`
+    applies by drawing with a layout whose centre is moved.
+  - `screens/`: DOM views from UI-SPEC.md (start, settings, HUD, pause, how
     to play, game over) over the canvas. The HUD values carry `data-testid`
     attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
     `final-score`, `final-level`, `final-single-colour`, `final-combo`);
@@ -231,6 +239,8 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     throws; mute and its saved setting still work. All voices go through one
     master `GainNode`, the last node before `destination`; mute sets
     `cancelScheduledValues` plus `gain.value` directly.
+    Milestone 2: `Sound` gains `setMusicOn(on)` and `setEffectsOn(on)`
+    (SPEC.md "Sound", switches); mute stays the master gain over both.
     `audio/music.ts` `createMusic(ctx, out): Music` and `tempoFor(level)`
     schedule the loop up to `ctx.currentTime` plus a lookahead; audio time
     never drives game logic. The music has two modes, menu and game
@@ -242,26 +252,41 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
   - `storage.ts`: reads and writes the keys of "Save format"; every read
     validates and drops what it cannot use (SAVE-04). Settings:
     `SETTINGS_KEY`, `loadMuted()`, `saveMuted(muted)`, `loadPalette()`,
-    `savePalette(id)`; both keep the other field of the settings object. Running game:
+    `savePalette(id)`; both keep the other field of the settings object.
+    Milestone 2 adds `type Settings = { muted: boolean; palette: PaletteId;
+    music: boolean; effects: boolean; reducedEffects: boolean | null;
+    vibration: boolean }` (`null`: not set, follow the device),
+    `loadSettings(): Settings` and `saveSettings(patch: Partial<Settings>)`,
+    which keeps every other field; the four functions above stay. Running game:
     `SAVE_KEY`, `loadSave(): GameState | null` (full shape check, removes
     what fails), `saveGame(state)`, `clearSave()`.
+  - `haptics.ts` (milestone 2): `createHaptics(enabled): Haptics` with
+    `supported: boolean` (`navigator.vibrate` exists), `setEnabled(on)` and
+    `play(events)`, which vibrates by the patterns of SPEC.md "Settings and
+    effects" and never throws.
   - `screens/dom.ts` `muteButton(muted, onToggle): { node, set }`: one mute
     button (label "Mute", `aria-pressed` for the state) used by `showStart`
     and `mountHud`, which each take it; `pauseButton(onPause)`, a button
     labelled "Pause". Signatures: `showStart(root, best, onPlay, mute,
-    onHowToPlay, onColours)`, `mountHud(root, mute, onPause)`.
+    onHowToPlay, onSettings)`, `mountHud(root, mute, onPause)`; `toggle(label,
+    on, onChange): HTMLButtonElement` is the switch building block.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
-    sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
-    page's picture on a small canvas through `render/pictures.ts`
-    `drawHowToPicture(canvas, topic, palette)`, which shares `drawOutlines(ctx,
+    sentence) and `showHowToPlay(root, onBack, palette, reduced = false)`,
+    which draws each page's picture on a small canvas through
+    `render/pictures.ts` `drawHowToPicture(canvas, topic, palette, reduced =
+    false)` (without glow when `reduced`), which shares `drawOutlines(ctx,
     l)` with `render/board.ts`; the sentence
     carries `data-testid="position-sentence"`, each page
-    `data-testid="howto-page"` with `data-topic`. `screens/colours.ts`
-    `showColours(root, current, onChoose, onBack): () => void`; each palette
-    button is named after its palette, holds an `aria-hidden` preview canvas
-    and carries `aria-pressed`; the view stays open after a choice. `screens/pause.ts`:
-    `showPause(root, { onResume, onHowToPlay, onNewGame, onMenu })`; while it
+    `data-testid="howto-page"` with `data-topic`. `screens/settings.ts`
+    (replaces `screens/colours.ts` in milestone 2) `showSettings(root,
+    settings, { onPalette, onMusic, onEffects, onBack }): () => void` (phase
+    07); phase 08 adds `onReducedEffects`, `onVibration` and a trailing
+    `canVibrate`; each palette button is named after
+    its palette, holds an `aria-hidden` preview canvas and carries
+    `aria-pressed`; each switch is a `toggle`; the view stays open after a
+    change. `screens/pause.ts`:
+    `showPause(root, { onResume, onHowToPlay, onSettings, onNewGame, onMenu })`; while it
     shows, `#board` has `visibility: hidden`. "Menu" switches to the menu
     loop, calls `clearSave()` and shows the start screen.
   - Lifecycle: `visibilitychange` to hidden and `pagehide` send `pause` and
@@ -333,7 +358,7 @@ format must read the old one).
 |-----|-------|---------|
 | `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | when a game starts, after every tap and swipe, on pause and resume, `visibilitychange` hidden and `pagehide`, and after a restore; never on `tick` |
 | `neon-pounce:best` | `{ "format": 1, "score": number }` | at game over when beaten |
-| `neon-pounce:settings` | `{ "format": 1, "muted": boolean, "palette"?: "arcade" \| "candy" \| "signal" }`; a missing or unknown `palette` reads as `"arcade"` | on toggling mute and on choosing a palette |
+| `neon-pounce:settings` | `{ "format": 1, "muted": boolean, "palette"?: "arcade" \| "candy" \| "signal", "music"?: boolean, "effects"?: boolean, "reducedEffects"?: boolean, "vibration"?: boolean }`; a missing or unknown `palette` reads as `"arcade"`, a missing `music`, `effects` or `vibration` as `true`, a missing `reducedEffects` as "follow the device" | on toggling mute, choosing a palette and changing a switch |
 
 The e2e tests read these keys to observe the board, which the canvas does
 not expose.
@@ -366,7 +391,7 @@ not expose.
   achievements and statistics read core events; further colour themes and a
   colour-blind mode swap palette and symbols in `render/` (colours are
   indices); further languages replace the text module of `screens/`;
-  vibration hangs on core events like audio; an online leaderboard would
+  vibration hangs on core events like audio (built in milestone 2); an online leaderboard would
   read the game-over result without changing the core.
 
 ## Verified assumptions

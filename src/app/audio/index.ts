@@ -19,7 +19,14 @@ export interface Sound {
   unlock(): void;
   /** Master gain to 0 or 1 at once (E9); muting stops the music, unmuting restarts it. */
   setMuted(muted: boolean): void;
-  /** One effect per event of one step; nothing while muted or without a running context. */
+  /** Off: no loop plays and nothing is scheduled; on: the wanted loop starts when audible. */
+  setMusicOn(on: boolean): void;
+  /** Off: play() plays nothing. The master gain stays the mute only. */
+  setEffectsOn(on: boolean): void;
+  /**
+   * One effect per event of one step; nothing while muted, with effects off or without
+   * a running context.
+   */
   play(events: readonly GameEvent[]): void;
   /** Music for a running game; starts as soon as the context runs and sound is on. */
   startMusic(level: number): void;
@@ -60,6 +67,9 @@ function documentHidden(): boolean {
 
 export function createSound(muted: boolean): Sound {
   let isMuted = muted;
+  /** The music and effects switches (AV-13); mute never changes them. */
+  let musicOn = true;
+  let effectsOn = true;
   let visible = true;
   /** The wanted music: the menu loop, the game loop at a level, or none. */
   let wantedMusic: { mode: "menu" } | { mode: "game"; level: number } | null = null;
@@ -76,7 +86,7 @@ export function createSound(muted: boolean): Sound {
   function syncMusic(): void {
     if (!engine) return;
     const { ctx, music } = engine;
-    const audible = !isMuted && visible && !documentHidden() && ctx.state === "running";
+    const audible = musicOn && !isMuted && visible && !documentHidden() && ctx.state === "running";
     try {
       if (wantedMusic && audible) {
         if (music.playing && playingMode === wantedMusic.mode) return;
@@ -221,8 +231,15 @@ export function createSound(muted: boolean): Sound {
       }
       syncMusic();
     },
+    setMusicOn(on: boolean): void {
+      musicOn = on;
+      syncMusic();
+    },
+    setEffectsOn(on: boolean): void {
+      effectsOn = on;
+    },
     play(events: readonly GameEvent[]): void {
-      if (!engine || isMuted || engine.ctx.state !== "running") return;
+      if (!engine || isMuted || !effectsOn || engine.ctx.state !== "running") return;
       const { effects } = engine;
       try {
         for (const event of events) fire(effects, event, events);

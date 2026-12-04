@@ -13,7 +13,7 @@ Play it at https://webcodingcat.github.io/neon-pounce/.
   <img src="docs/screenshots/start.png" alt="Start screen" width="200">
   <img src="docs/screenshots/game.png" alt="A game in level 2" width="200">
   <img src="docs/screenshots/howtoplay.png" alt="A page of How to play" width="200">
-  <img src="docs/screenshots/colours.png" alt="The three colour palettes" width="200">
+  <img src="docs/screenshots/settings.png" alt="The settings: colour palettes and the switches Music, Sound effects, Reduced effects and Vibration" width="200">
 </p>
 
 ## How to play
@@ -39,7 +39,7 @@ Each piece keeps its spot — you only choose the ring.
 
 - Every piece after the first has a timer, shown as an arc around the centre
   disc that turns red in the last second. When it runs out, the piece is
-  lost and so is a life.
+  lost and so is a life. A lost life briefly shakes the board.
 - Tapping a ring whose slot is already taken is a mis-tap: the piece stays,
   and the timer loses 0.5 s, then 1 s, then 2 s, then 4 s for every further
   mis-tap on the same piece. Mis-taps on the first piece cost nothing.
@@ -49,6 +49,8 @@ Each piece keeps its spot — you only choose the ring.
 ### Rings, score and combo
 
 - When all six slots of a ring are filled, the ring clears and is empty again.
+  It flashes white, its pieces burst outwards, and its points rise from its
+  centre as "+<points>".
 - A ring of one colour is a single-colour ring: it scores triple and returns
   one discard (up to 5).
 - A placement scores 10 points, a cleared ring 100 points times the combo,
@@ -80,10 +82,10 @@ may bring more colours and raises the multiplier:
 
 | From placement | Timer | Colours | Multiplier |
 | -------------: | ----: | ------: | ---------: |
-|              0 | 5.5 s |       2 |       1.00 |
-|             12 | 5.0 s |       2 |       1.25 |
-|             25 | 4.6 s |       3 |       1.50 |
-|             40 | 4.2 s |       3 |       1.75 |
+|              0 | 4.5 s |       2 |       1.00 |
+|              8 | 4.3 s |       2 |       1.25 |
+|             18 | 4.1 s |       3 |       1.50 |
+|             40 | 4.0 s |       3 |       1.75 |
 |             55 | 3.9 s |       4 |       2.00 |
 |             75 | 3.6 s |       4 |       2.25 |
 |             95 | 3.3 s |       5 |       2.50 |
@@ -98,26 +100,44 @@ Points use the multiplier of the level before a level-up the placement causes.
 ### Start and game over
 
 The start screen shows your best score; "Play" starts a game, "How to play"
-shows the rules in short and "Colours" lets you pick the colours of the
-pieces. At game over you see your score, your best score
+shows the rules in short and "Settings" lets you pick the colours of the
+pieces and turn music, sound effects, reduced effects and vibration on or off. At game over you see your score, your best score
 (with "New best!" when you beat it), the level reached, your single-colour
 rings and your longest combo. "Again" starts a new game, "Menu" goes back to
 the start screen. The best score is kept in the browser on your device.
 
-### Colours
+### Settings
 
-"Colours" on the start screen offers three colour sets for the pieces, each
-shown as a small board preview: **Arcade** (the default), **Candy** and
-**Signal** (a set without green). Tap one to use it; it is marked with a
-white outline, the view stays open, and "Back" returns to the start screen.
-The choice is kept in the browser on your device and also colours the
-pictures in "How to play".
+"Settings" opens from the start screen and from the pause screen. Every
+change applies at once and the view stays open; "Back" returns to the screen
+you came from. Opened from the pause screen, the board stays hidden until you
+resume. Your choices are kept in the browser on your device.
+
+- **Colours** offers three colour sets for the pieces, each shown as a small
+  board preview: **Arcade** (the default), **Candy** and **Signal** (a set
+  without green). Tap one to use it; it is marked with a white outline. The
+  choice also colours the pictures in "How to play".
+- **Music** and **Sound effects** are switches, both on by default. With
+  "Music" off no tune plays; with "Sound effects" off no effect sounds. The
+  speaker button stays the master switch: muted, nothing plays, whatever the
+  two switches say, and muting does not change them.
+- **Reduced effects** draws the game without glow and without moving effects:
+  no flight of a placed piece, no ring shaking at a mis-tap, no burst of a
+  cleared ring, no flight of a thrown-away piece, no rising points and no
+  board shake; the board shows the new state at once. The timer arc and the
+  red flash of a mis-tap stay. The pictures in "How to play" and the colour
+  previews lose their glow too. Until you touch the switch, it follows your
+  device's "reduce motion" setting; once you set it, your choice is kept.
+- **Vibration**, on by default, lets the phone vibrate at a mis-tap, a
+  cleared ring, a single-colour ring and a lost life. It shows only where the
+  browser can vibrate (not on an iPhone) and follows only this switch, not
+  the speaker button.
 
 ### Pause and saving
 
 - The pause button (two bars, next to the speaker button above the board)
   stops the timer and hides the board. The pause screen offers "Resume",
-  "How to play", "New game" and "Menu". "New game" drops the paused game at
+  "How to play", "Settings", "New game" and "Menu". "New game" drops the paused game at
   once and starts a new one; "Menu" drops it and returns to the start screen.
   Either way the dropped game's score does not count as a best score.
 - When you switch to another app or tab, a running game pauses the same way
@@ -147,7 +167,7 @@ reloaded.
 ### Sound
 
 - The music is chiptune arcade style. A calm menu tune plays on the start
-  screen, in "Colours", in "How to play", on the pause screen and on the game
+  screen, in "Settings", in "How to play", on the pause screen and on the game
   over screen. While a game runs, the game music takes over: it gets faster
   as the level rises, adds more layers at higher levels, and a driving tick
   joins while less than a third of the level's time for a piece is left.
@@ -162,7 +182,8 @@ reloaded.
   with your next tap.
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
-  while muted. The setting is kept in the browser on your device.
+  while muted. The setting is kept in the browser on your device. Music and
+  effects can also be turned off one by one in "Settings".
 - On an iPhone the ring/silent switch mutes the game like any other web
   page.
 
@@ -244,22 +265,38 @@ npm run e2e -- --project mobile-chromium
 `e2e/game.spec.ts` plays real games: taps and swipes by touch and mouse, the
 HUD, the game over screen and the best score across a reload. Its tests are
 named after the requirement they prove (`MOVE_11`, `UI_01`, ...).
-`e2e/sound.spec.ts` checks the mute button: it silences the sound at once
-and is remembered across a reload. The game's sound volume is read through
-a test-side probe (`e2e/audio-probe.ts`) that records the last audio node
-before the speakers; the app has no test hook. The volume checks run only in
-mobile-chromium, because Playwright's WebKit on Windows has no Web Audio;
-WebKit checks only the remembered button state.
+`e2e/sound.spec.ts` checks the mute button (it silences the sound at once
+and is remembered across a reload) and the "Music" and "Sound effects"
+switches: with music off no music voice starts while effects still play,
+with effects off no effect voice starts while music still plays, and muting
+leaves both switches as they are. The sound is read through a test-side
+probe (`e2e/audio-probe.ts`) that records the last audio node before the
+speakers and counts the music and effect voices that start; the app has no
+test hook. These audio checks run only in mobile-chromium, because
+Playwright's WebKit on Windows has no Web Audio; WebKit checks only the
+remembered button state.
 `e2e/save.spec.ts` checks pausing by the button and in the background, and
 the restore after a reload and after a discarded tab; `e2e/howtoplay.spec.ts`
 opens "How to play" from the start and the pause screen and turns its pages;
-`e2e/pause.spec.ts` leaves a game through "Menu"; `e2e/colours.spec.ts`
-chooses a palette and checks the board's colours and the choice across a
-reload;
+`e2e/pause.spec.ts` leaves a game through "Menu"; `e2e/settings.spec.ts`
+opens "Settings" from the start and the pause screen, chooses a palette and
+checks the board's colours, and checks that the palette, the two sound
+switches and "Reduced effects" are kept across a reload;
+`e2e/effects.spec.ts` checks "Reduced effects": the glow beside the centre
+disc is read from the canvas pixels (`e2e/pixels.ts`), with the switch on and
+off and with the browser asking for reduced motion before the switch was
+set, and the piece flight, the board shake and the score pop-up disappear
+with the switch on;
 `e2e/offline.spec.ts` waits for the service worker, switches the browser
 offline, reloads and plays a move.
 
-They use the harness in `e2e/harness.ts`. It fixes the game seed by replacing
+Two unit tests cover the effects without a browser:
+`src/app/render/animations.test.ts` checks which animations an event starts
+with and without reduced effects, and `src/app/haptics.test.ts` checks the
+vibration patterns, which one wins when a move has several events, and that
+nothing vibrates when the switch is off or the browser cannot vibrate.
+
+The end-to-end tests use the harness in `e2e/harness.ts`. It fixes the game seed by replacing
 `crypto.getRandomValues`, pauses the page clock and advances it frame by frame
 in 50 ms steps, and plays the same seed with the rules core in Node as a
 mirror. The mirror tells a test where to tap and what the HUD must show; a
@@ -281,16 +318,16 @@ for each of the seeds 1 to 200 per bot setting, and rewrites
 [sim/report.md](sim/report.md). The run is deterministic:
 
 ```text
-beginner: 200 games, placements median 53 (min 12, max 115)
+beginner: 200 games, placements median 121 (min 44, max 184)
 skilled: 200 games, placements median 230 (min 106, max 337)
-skilled: 200 games, placements median 223.5 (min 122, max 329)
-skilled: 200 games, placements median 218 (min 133, max 316)
-skilled: 200 games, placements median 212.5 (min 116, max 326)
-skilled: 200 games, placements median 179 (min 53, max 307)
-SIM-02: pass (median placements 218 (skilled, dial 0.5), limit 150 to 300)
-SIM-03: pass (median level 4 (beginner), limit at least 4)
-SIM-04: pass (median first clear 14, 12.0 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
-SIM-05: pass (best median score 17719 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
+skilled: 200 games, placements median 223.5 (min 120, max 322)
+skilled: 200 games, placements median 224 (min 120, max 327)
+skilled: 200 games, placements median 214.5 (min 67, max 308)
+skilled: 200 games, placements median 186 (min 81, max 325)
+SIM-02: pass (median placements 224 (skilled, dial 0.5), limit 150 to 300)
+SIM-03: pass (median level 8 (beginner), limit at least 7)
+SIM-04: pass (median first clear 14, 12.5 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
+SIM-05: pass (best median score 17855.5 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
 SIM-06: pass (skilled (dial 0.5) wins 200 of 200 seeds (100.0 %), limit at least 90.0 %)
 Report written to sim/report.md
 ```
@@ -299,7 +336,7 @@ The skilled lines are the dial settings 0, 0.25, 0.5, 0.75 and 1, in this
 order. The command exits with code 1 when a check fails.
 
 **Bots.** Both bots think before every piece: the beginner 900 ms plus a
-random extra of 1200 ms on average, the skilled bot 600 ms plus 500 ms on
+random extra of 700 ms on average, the skilled bot 600 ms plus 500 ms on
 average. A thinking time that reaches the end of the timer is a timeout.
 After a mis-tap the bot thinks again for half a new thinking time. Each tap
 goes to a random other ring now and then (beginner 8 %, skilled 2 %).
@@ -325,7 +362,7 @@ to `SIM_06`):
 
 - SIM-02: the skilled bot at dial 0.5 lasts 150 to 300 placements in the
   median.
-- SIM-03: the beginner reaches level 4 or higher in the median.
+- SIM-03: the beginner reaches level 7 or higher in the median.
 - SIM-04: the beginner clears its first ring by placement 15 in the median,
   and 5 to 25 % of its games clear it later than placement 20 or never.
 - SIM-05: the best median score of the five dial settings is at 0.25, 0.5
@@ -418,30 +455,43 @@ The code has three parts:
   each frame, in the chosen colour set: `render/palettes.ts` holds the three
   palettes (six colours each, indexed by the core's colour number), and
   `setPalette` in `render/board.ts` switches them, rebuilding the sprites.
+  `setReducedEffects` there switches to sprites built without blur and drops
+  the glow of the timer arc.
   `render/pictures.ts` draws the still pictures of "How to play" with the
   same sprites. `render/animations.ts` turns the events of a step into short
-  animations (piece flight, mis-tap shake, ring burst, fly-off, centre
-  flash); they never change the state or delay input, and the frame loop
-  keeps drawing while one runs. `audio/index.ts` is the only audio entry
+  animations (piece flight, mis-tap shake, a white flash and burst of a
+  cleared ring, a rising score pop-up, fly-off, centre flash, and a board
+  shake that `drawBoard` applies as an offset); they never change the state
+  or delay input, and the frame loop keeps drawing while one runs. With
+  reduced effects only the red flashes of a mis-tap and of a lost piece are
+  kept. `haptics.ts` vibrates through `navigator.vibrate` where the browser
+  has it, one pattern per move, chosen from the move's events. `audio/index.ts` is the only audio entry
   point: it creates the Web Audio context on the first tap anywhere on the
   page, plays one sound effect per event (`audio/effects.ts`), runs the music
   (`audio/music.ts`, a scheduler on the audio clock with two chiptune loops
   of square and triangle oscillators and noise: a calm menu loop and a game
   loop whose tempo and layers follow the level, plus an urgent tick), stops
   the music and closes the audio context while the page is hidden (a fresh
-  one is built when it is visible again), and
+  one is built when it is visible again), turns music and effects off
+  separately for the settings, and
   mutes through one master volume before the speakers. Without
   Web Audio the game stays silent and never fails. The screens in
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
   (score, combo, level, lives, discards, pause and mute buttons), `pause.ts`,
-  `colours.ts` (the palette choice with its previews), `howtoplay.ts` (the
+  `settings.ts` (the palette choice with its previews and the switches
+  "Music", "Sound effects", "Reduced effects" and, where the browser can
+  vibrate, "Vibration"), `howtoplay.ts` (the
   pages of "How to play"; their text is built from the tuning file, so it
   follows every tuning change) and `gameover.ts`; `dom.ts` builds the shared
-  buttons, the pause and mute buttons included. `storage.ts` keeps the best
+  buttons and switches, the pause and mute buttons included. `storage.ts` keeps the best
   score in `localStorage` under `neon-pounce:best` as
   `{"format":1,"score":...}`, the settings under `neon-pounce:settings` as
-  `{"format":1,"muted":...,"palette":...}` (`palette` is optional; a missing
-  or unknown one reads as `"arcade"`), and the running game
+  `{"format":1,"muted":...,"palette":...,"music":...,"effects":...,"reducedEffects":...,"vibration":...}`
+  (everything but `muted` is optional and written only once set; a missing or
+  invalid `palette` reads as `"arcade"`, a missing or invalid `music`,
+  `effects` or `vibration` as on, and a missing `reducedEffects` follows the
+  device's reduced-motion setting, read at each start and not saved), and the
+  running game
   under `neon-pounce:save` as the core's game state in JSON (it carries its own
   `format` field). It drops a stored value it cannot read, a save after a full
   check of every field; when storage fails, the game plays on without saving.

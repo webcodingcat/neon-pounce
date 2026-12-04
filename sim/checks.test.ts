@@ -15,7 +15,7 @@ import {
 // REQUIREMENTS.md "Simulation".
 const SKILLED_PLACEMENTS_MIN = 150;
 const SKILLED_PLACEMENTS_MAX = 300;
-const BEGINNER_MEDIAN_LEVEL_MIN = 4;
+const BEGINNER_MEDIAN_LEVEL_MIN = 7;
 const FIRST_CLEAR_MEDIAN_MAX = 15;
 const LATE_AFTER = 20;
 const LATE_SHARE_MIN = 0.05;
@@ -137,9 +137,9 @@ describe("Checks", () => {
 
   it("SIM_03_Limits", () => {
     const cases = [
-      { name: "median 3", level: split(200, 3, 3), passed: false },
-      { name: "median 3.5", level: split(100, 3, 4), passed: false },
-      { name: "median 4", level: split(200, 4, 4), passed: true },
+      { name: "median 6", level: split(200, 6, 6), passed: false },
+      { name: "median 6.5", level: split(100, 6, 7), passed: false },
+      { name: "median 7", level: split(200, 7, 7), passed: true },
     ];
     for (const c of cases) {
       const s = makeSuite({

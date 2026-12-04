@@ -106,6 +106,7 @@ export function showHowToPlay(
   root: HTMLElement,
   onBack: () => void,
   palette: PaletteId,
+  reduced = false,
 ): () => void {
   const pages = howToPlayPages();
   const { panel, remove } = overlay(root);
@@ -123,7 +124,7 @@ export function showHowToPlay(
     node.dataset.topic = page.topic;
     const picture = el("canvas", "howto-picture");
     picture.setAttribute("aria-hidden", "true");
-    drawHowToPicture(picture, page.topic, palette);
+    drawHowToPicture(picture, page.topic, palette, reduced);
     node.append(picture);
     for (const [i, line] of page.lines.entries()) {
       if (index === 0 && i === 0) {

@@ -43,7 +43,7 @@ from there, so tuning never breaks a test.
 ### Levels (`LVL`)
 
 - LVL-01 The level rises with the number of placements by the level table, from 1 to 12, and stays at 12 in endless play. (2) [unit]
-- LVL-02 Each level sets the timer (5.5 s down to 2.0 s), the number of colours (2 up to 6) and the multiplier (×1 up to ×3.75) from the level table. (2) [unit]
+- LVL-02 Each level sets the timer (4.5 s down to 2.0 s), the number of colours (2 up to 6) and the multiplier (×1 up to ×3.75) from the level table. (2) [unit]
 
 ### Score (`SCORE`)
 
@@ -70,7 +70,7 @@ from there, so tuning never breaks a test.
 
 - SIM-01 `npm run sim` plays the bots against the headless rules on fixed seeds and writes the report to `sim/report.md`. (scope) [unit]
 - SIM-02 Check goal 1: the median number of placements of the skilled bot at the middle dial setting lies between 150 and 300. (1) [unit]
-- SIM-03 Check goal 2: the beginner bot reaches at least level 4 in the median. (2) [unit]
+- SIM-03 Check goal 2: the beginner bot reaches at least level 7 in the median. (2) [unit]
 - SIM-04 Check goal 3: the beginner bot clears its first ring within 15 placements in the median, and 5 to 25 % of its games clear the first ring later than placement 20 or never. (3) [unit]
 - SIM-05 Check goal 4a: of the five dial settings 0, 0.25, 0.5, 0.75 and 1, the best median score lies at 0.25, 0.5 or 0.75. (4) [unit]
 - SIM-06 Check goal 5: on the same seed the skilled bot scores more than the beginner bot in at least 90 % of seeds. (5) [unit]
@@ -99,7 +99,7 @@ from there, so tuning never breaks a test.
 - AV-07 From the first tap a calm menu loop plays on the start, pause and game-over screens and their views, gives way to the game music while a game runs, and falls silent while the page is in the background. (scope) [manual]
 - AV-08 The game music rises in tempo from 120 bpm at level 1 to 140 bpm at level 12 and adds layers as the level rises. (scope) [unit]
 - AV-09 The game music builds tension: the user finds it driving in high levels and when the timer runs short. (scope) [manual]
-- AV-10 The "Colours" view on the start screen offers the palettes Arcade, Candy and Signal; the chosen one colours all segments at once and is remembered across reloads; Arcade is the default. (scope) [e2e]
+- AV-10 The palette choice in the "Settings" view offers the palettes Arcade, Candy and Signal; the chosen one colours all segments at once and is remembered across reloads; Arcade is the default. (scope) [e2e]
 - AV-11 In each of the three palettes the user tells all six colours apart at a glance on the phone. (scope) [manual]
 
 ### Pause and saving (`SAVE`)
@@ -129,6 +129,20 @@ far, and belong to no single phase.
 - DOC-03 Every relative link in README.md resolves to a file in the repository. [unit]
 - DOC-04 Every number the in-game "How to play" states comes from the tuning file, so changing a tuning value changes the text. [unit]
 
+## Milestone 2
+
+### Levels (`LVL`)
+
+- LVL-03 The user finds that the first levels of the faster start (LVL-02) pick up pace quickly enough on the phone. (2) [manual]
+
+### Look and sound (`AV`)
+
+- AV-06 A "Reduced effects" switch in the "Settings" view; while it is on, the board draws without glow and without the placement flight, mis-tap ring shake, ring burst, discard flight, score pop-up and board shake; it starts on when the device asks for reduced motion until the player sets it, and the choice is remembered across reloads. (scope) [e2e]
+- AV-12 A "Settings" view, reachable from the start screen and the pause screen, holds the palette choice and the switches "Music" and "Sound effects", and returns to the screen it was opened from. (scope) [e2e]
+- AV-13 The "Music" switch silences only the music and the "Sound effects" switch only the effects; both are on by default and remembered across reloads, and the speaker button still silences everything at once. (scope) [e2e]
+- AV-14 Where the device can vibrate, a mis-tap, a lost life and a cleared ring each give a short vibration of their own while the "Vibration" switch in the "Settings" view is on (on by default, remembered); where it cannot, the switch is not shown. (scope) [unit]
+- AV-15 A cleared ring bursts with a stronger flash, the points it scored rise from the ring, a lost life shakes the board briefly, and the user finds this satisfying and still smooth on the phone. (scope) [manual]
+
 ## Later
 
 What the target vision in IDEA.md will need, not built yet. No test level
@@ -136,7 +150,6 @@ until a milestone takes it in.
 
 - STORE-01 The game is packaged as an Android app for the Play Store.
 - STORE-02 The game is packaged as an iOS app for the App Store.
-- AV-06 Effects can be reduced for weaker devices.
 
 ## Out of scope
 
@@ -146,7 +159,7 @@ until a milestone takes it in.
 | Points or bonuses for fast placement | Non-goal "Speed is never rewarded" |
 | Landscape or desktop layout, keyboard or gamepad input | Non-goal: portrait, tap and swipe only |
 | Ads, purchases, multiplayer | Non-goal (assumption) |
-| Further languages, colour-blind mode, vibration, daily challenge, achievements, statistics, colour themes beyond the three palettes | "Possible later" in IDEA.md; the architecture keeps them open |
+| Further languages, colour-blind mode, daily challenge, achievements, statistics, colour themes beyond the three palettes | "Possible later" in IDEA.md; the architecture keeps them open |
 | Automatic parameter search | Rejected in decisions/simulation-role.md |
 | Bots calibrated against real games | decisions: bots use assumed parameters |
 
@@ -174,7 +187,7 @@ until a milestone takes it in.
 | RULE-06 | 02 | yes |
 | RULE-07 | 02 | yes |
 | LVL-01 | 02 | yes |
-| LVL-02 | 02 | yes |
+| LVL-02 | 02, 06 | yes |
 | SCORE-01 | 02 | yes |
 | SCORE-02 | 02 | yes |
 | SCORE-03 | F1 | yes |
@@ -189,7 +202,7 @@ until a milestone takes it in.
 | GEN-04 | 01 | yes |
 | SIM-01 | 01 | yes |
 | SIM-02 | 03 | yes |
-| SIM-03 | 03 | yes |
+| SIM-03 | 03, 06 | yes |
 | SIM-04 | 03 | yes |
 | SIM-05 | 03 | yes |
 | SIM-06 | 03 | yes |
@@ -212,7 +225,7 @@ until a milestone takes it in.
 | AV-07 | F1 | yes |
 | AV-08 | F1 | yes |
 | AV-09 | F1 | yes |
-| AV-10 | F1 | yes |
+| AV-10 | F1, 07 | yes |
 | AV-11 | F1 | yes |
 | SAVE-01 | 05 | yes |
 | SAVE-02 | 05 | yes |
@@ -222,6 +235,12 @@ until a milestone takes it in.
 | PWA-02 | 01 | yes |
 | PLAY-01 | 01 | yes |
 | PLAY-02 | 02 | yes |
+| LVL-03 | 06 | manual check open |
+| AV-12 | 07 | yes |
+| AV-13 | 07 | yes |
+| AV-06 | 08 | yes |
+| AV-14 | 08 | yes |
+| AV-15 | 08 | yes |
 | DOC-01 | all | |
 | DOC-02 | all | |
 | DOC-03 | all | |

@@ -17,8 +17,12 @@ the release (SPEC.md "Release").
 
 Done: phases 01–05, F1; tag wcc-milestone-1; version v1.0.0
 
+## Milestone 2: polish and balance (v1.1.0)
+
+Done: phases 06–08; tag wcc-milestone-2; version v1.1.0
+
 ## Later
 
-- Polish and balance after the first version: tuning changes guarded by
-  `npm run sim`, visual and sound polish, reducible effects (AV-06).
+- Further polish and balance after milestone 2: tuning changes guarded by
+  `npm run sim`, visual and sound polish.
 - Packaged store apps with Capacitor: Android (STORE-01), iOS (STORE-02).

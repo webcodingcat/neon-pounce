@@ -10,3 +10,4 @@ SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Checked items 
 BACKLOG-DONE.md when a backlog phase closes.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
+- [ ] later: e2e: Sound/AV_13_Effects would also pass if the audio context were not yet running at the tap, so a broken effects switch could go unnoticed; confirm `state === "running"` before the tap (source: 07 verifier)
