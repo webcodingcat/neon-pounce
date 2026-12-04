@@ -258,3 +258,39 @@ Consequences:
 - A host without an audio device was not checked; the e2e tests run locally only.
 
 Repeat: build such a page and probe, run with `npx playwright test --config <config>` from the repository root with the project's own Playwright.
+
+## E10 Page lifecycle in Playwright: background, reload and a discarded tab in mobile-chromium and mobile-webkit
+
+- Result: confirmed with one limit: no Playwright or CDP call puts a page truly into the background; a test-side override of `document.visibilityState` is the only way, and it works in both engines
+- Checked on: 2026-12-04, with @playwright/test 1.65.2 (chromium-headless-shell, WebKit), Node 26.13.0, Vite 8.4.1, vite-plugin-pwa 2.0.0 (generateSW), `vite preview` with base `/neon-pounce/`, `devices["Pixel 7"]` plus `hasTouch` and `devices["iPhone 13"]`
+- By: experiment
+- Status: valid
+
+How: a small stand-in app (rAF timer while "playing"; saves `{format, ms, status, via, at}` to `localStorage` on `visibilitychange` hidden and on `pagehide`, pausing first; logs every lifecycle event; restores a save as "paused"; a vite-plugin-pwa service worker precaches the build). Each test opened the page like `e2e/harness.ts` (`clock.install`, `goto`, `pauseAt`, frames by `fastForward(50)`). Final run `--repeat-each 3`: 60 passed, 12 skipped (Chromium-only cases in WebKit).
+
+Background (test side, both engines):
+
+```ts
+await page.evaluate(() => {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+  document.dispatchEvent(new Event("visibilitychange"));
+});
+```
+
+Discarded-tab stand-in (both engines): capture listeners added in `addInitScript` (before the app's) stop `pagehide`, `visibilitychange`, `beforeunload` and `unload` once `window.__discarding = true`; the test hides by override (the app saves), sets the flag, calls `page.close()` and opens a new page in the same context.
+
+Observed:
+
+- A second page with `bringToFront`, CDP `Page.setWebLifecycleState frozen`, `Emulation.setFocusEmulationEnabled false`, `Browser.setWindowBounds minimized` (headless shell, new headless, headful) and `Target.createTarget` all leave the page `visible` with no event; `Page.setVisibility`, `Emulation.setVisibility`, `Emulation.setPageVisibility` do not exist. The override runs the app's listener in both engines; switching back fires `visibilitychange:visible`.
+- `page.reload()` under the paused fake clock fires `beforeunload`, `pagehide:persisted=false`, then `visibilitychange:hidden` in both engines; the save survives exactly and comes back "paused".
+- `page.close()` fires `pagehide` and `visibilitychange:hidden` in both engines even with `runBeforeUnload: false` (plus `beforeunload` first with `true`), so it is no valid discard stand-in. With the blockers only the override hide is logged and the new page restores the save exactly. CDP `Page.crash` (Chromium only, about 3.6 s per test) also keeps a save written before it.
+- Offline: after `navigator.serviceWorker.controller` is set (poll with `expect.poll`), an offline reload and an offline new page both serve the app and restore the save exactly in both engines; the fake clock drives frames again after the restore.
+
+Consequences:
+
+- SAVE-02 is tested with the visibility override as a shared helper in `e2e/harness.ts` (`hide()`/`show()`); the app reads `document.visibilityState`/`document.hidden` on each event and never caches it.
+- SAVE-03 for a reload uses `page.reload()`; for a discarded tab the blocker stand-in above, not a plain `close()`.
+- The save on `visibilitychange` hidden carries a discard; `pagehide`/`beforeunload` must not be the only save points. On unload `pagehide` comes before `visibilitychange`, so both handlers write the same paused state.
+
+Pitfalls: blockers added later through `evaluate` work in WebKit but not in Chromium; `serviceWorker.controller` can be null right after `ready` (poll, never `waitForTimeout`); a new page gets `clock.install` and `pauseAt` again; closing the restored page saves again with a new `at`, so do not compare save timestamps; WebKit takes about 1 s per lifecycle test, Chromium about 0.4 s.

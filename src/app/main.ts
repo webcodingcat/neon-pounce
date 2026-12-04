@@ -8,9 +8,19 @@ import { createAnimations } from "./render/animations.ts";
 import { drawBoard, resizeCanvas } from "./render/board.ts";
 import { muteButton } from "./screens/dom.ts";
 import { showGameOver } from "./screens/gameover.ts";
+import { showHowToPlay } from "./screens/howtoplay.ts";
 import { type Hud, mountHud } from "./screens/hud.ts";
+import { showPause } from "./screens/pause.ts";
 import { showStart } from "./screens/start.ts";
-import { loadBest, loadMuted, saveBest, saveMuted } from "./storage.ts";
+import {
+  clearSave,
+  loadBest,
+  loadMuted,
+  loadSave,
+  saveBest,
+  saveGame,
+  saveMuted,
+} from "./storage.ts";
 
 /** Longest frame delta fed to the core; a longer gap (background tab, stall) is clamped. */
 const MAX_FRAME_MS = 100;
@@ -62,25 +72,86 @@ function setScreen(remove: (() => void) | null): void {
   removeScreen = remove;
 }
 
+/** Hides the board while the pause view (or "How to play" opened from it) shows. */
+function setBoardHidden(hidden: boolean): void {
+  board.classList.toggle("board-hidden", hidden);
+}
+
 function toStart(): void {
   hudRoot.replaceChildren();
   hud = null;
-  setScreen(showStart(overlayRoot, loadBest(), startGame, mute));
+  setBoardHidden(false);
+  setScreen(
+    showStart(overlayRoot, loadBest(), startGame, mute, () => {
+      setScreen(showHowToPlay(overlayRoot, toStart));
+    }),
+  );
 }
 
 function startGame(): void {
   setScreen(null);
+  setBoardHidden(false);
   state = newGame(randomSeed());
+  saveGame(state);
   lastTs = null;
   anims.clear();
-  hud = mountHud(hudRoot, mute);
+  hud = mountHud(hudRoot, mute, pauseGame);
   hud.update(state);
   sound.startMusic(state.level);
   redraw();
 }
 
+/** The pause view over the hidden board; the state is paused already. */
+function toPause(): void {
+  setBoardHidden(true);
+  setScreen(
+    showPause(overlayRoot, {
+      onResume: resumeGame,
+      onHowToPlay: () => setScreen(showHowToPlay(overlayRoot, toPause)),
+      // The abandoned game is not offered as best (recorded only at game over).
+      onNewGame: startGame,
+    }),
+  );
+}
+
+/** Pause button, background or page hide: a running game pauses and is saved. */
+function pauseGame(): void {
+  if (state?.status !== "playing") return;
+  state = step(state, { type: "pause" }).state;
+  saveGame(state);
+  sound.stopMusic();
+  toPause();
+}
+
+function resumeGame(): void {
+  if (state?.status !== "paused") return;
+  state = step(state, { type: "resume" }).state;
+  saveGame(state);
+  setScreen(null);
+  setBoardHidden(false);
+  sound.unlock();
+  sound.startMusic(state.level);
+  hud?.update(state);
+  redraw();
+}
+
+/** Boot: a saved running game comes back paused; otherwise the start screen. */
+function restoreOrStart(): void {
+  const saved = loadSave();
+  if (!saved) {
+    toStart();
+    return;
+  }
+  state = saved.status === "playing" ? step(saved, { type: "pause" }).state : saved;
+  saveGame(state);
+  hud = mountHud(hudRoot, mute, pauseGame);
+  hud.update(state);
+  toPause();
+}
+
 function finishGame(s: GameState): void {
   sound.stopMusic();
+  clearSave();
   const stored = loadBest();
   const newBest = s.score > stored;
   if (newBest) saveBest(s.score);
@@ -118,7 +189,8 @@ function apply(input: Input, now: number, swipe?: Swipe): void {
 function frame(ts: number): void {
   requestAnimationFrame(frame);
   if (state?.status !== "playing") {
-    lastTs = null;
+    // The loop keeps its timestamp while paused, so the first frame after "Resume" counts fully.
+    lastTs = state?.status === "paused" ? ts : null;
     // Finish running animations (a game over), then draw one last frame without them.
     if (animating || anims.active(ts)) redraw(ts);
     animating = anims.active(ts);
@@ -142,19 +214,26 @@ boardCanvas.addEventListener("pointerup", () => sound.unlock());
 document.addEventListener("click", (e) => {
   if (e.target instanceof Element && e.target.closest("button")) sound.unlock();
 });
+// Visibility is read at each event (E10); a page that becomes visible again stays paused.
 document.addEventListener("visibilitychange", () => {
-  sound.setVisible(document.visibilityState === "visible");
+  const visible = document.visibilityState === "visible";
+  if (!visible) pauseGame();
+  sound.setVisible(visible);
 });
+// On unload pagehide comes before visibilitychange; both leave the same paused save.
+window.addEventListener("pagehide", pauseGame);
 
 attachInput(
   boardCanvas,
   () => layout,
   (input, swipe) => {
     const now = performance.now();
+    const before = state;
     apply(input, now, swipe);
+    if (state && state !== before && state.status !== "over") saveGame(state);
     redraw(now);
   },
 );
 
-toStart();
+restoreOrStart();
 requestAnimationFrame(frame);

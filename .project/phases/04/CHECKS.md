@@ -22,8 +22,8 @@ All four checks run in the same session on the phone; start once and go through 
 
 - Start: as AV-01; phone sound on (on an iPhone also try with the silent switch on).
 - Setup: the speaker button on the start screen must not be crossed out.
-- Steps: 1. On the start screen listen: it is silent. 2. Tap "Play": synthwave music starts. 3. Play a few levels and listen for the tempo to rise slightly. 4. Switch to another app or lock the screen, then come back to the game. 5. If the music does not come back by itself, tap the board once. 6. Play to game over.
-- Expected: music only during a game, a little faster at higher levels, back after returning (by itself or after one tap on the board), silence at game over.
+- Steps: 1. On the start screen listen: it is silent. 2. Tap "Play": synthwave music starts. 3. Play a few levels and listen for the tempo to rise slightly. 4. Switch to another app or lock the screen, then come back to the game: it shows the pause screen. 5. Tap "Resume". 6. Play to game over.
+- Expected: music only during a game, a little faster at higher levels, back after returning and tapping "Resume" (since phase 05 leaving the app pauses the game), silence at game over.
 - Result: open
 
 ## AV-04 Placement, mis-tap, discard, ring clear, single-colour ring, life lost and game over each have their own sound effect.

@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 05 Pause, saving, how to play and offline (next)
+- Phase: 05 Pause, saving, how to play and offline (in progress on wcc/phase-05)
 - Base branch: wcc/milestone-1
 - Last done: phase 04 Neon look and sound merged into wcc/milestone-1, closed before its manual checks AV-01 to AV-04.
 - Next: phase 05 Pause, saving, how to play and offline.

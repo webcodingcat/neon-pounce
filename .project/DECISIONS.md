@@ -27,6 +27,86 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Phase 05 closed before its manual check
+
+- Type: decision
+- Phase: phase 05
+- What: Phase 05 was merged although ROADMAP.md says it stops for a manual check; the test with a test person (UI-04) waits with the other checks at the end of milestone 1.
+- Why: The options say Chain phases: yes and Manual checks: at the end.
+- Cost of change: low
+
+## 2026-12-04 Extra save points and paused frame loop
+
+- Type: decision
+- Phase: phase 05
+- What: The game is also saved when a new game starts, on "Resume" and after a restore; while paused the frame loop keeps the last timestamp without ticking, so the first frame after "Resume" counts fully and a restore consumes one base frame.
+- Why: "New game" must replace an abandoned save, a restored save must equal the paused game, and the e2e mirror of the timer expects this frame order.
+- Cost of change: low
+
+## 2026-12-04 Pause view layout details
+
+- Type: decision
+- Phase: phase 05
+- What: The hidden board is the class `board-hidden` on `#board`, the HUD has an 8 px column gap and a 4 px gap in its right group, and e2e lookups of "Play" use `exact: true`.
+- Why: "How to play" also matched "Play", and at 360 px the pause button pushed "LV" against the discard slots.
+- Cost of change: low
+
+## 2026-12-04 Service worker claims the first visit
+
+- Type: decision
+- Phase: phase 05
+- What: The service worker sets `clientsClaim: true` without `skipWaiting`, the maskable 512 icon uses the same pixels as the normal one (content inside the safe zone), and favicon.svg carries a `<title>`.
+- Why: Without clientsClaim no worker controls the first visit and offline play fails; updates still load only at the next start; Biome requires the title.
+- Cost of change: low
+
+## 2026-12-04 How to play has no heading
+
+- Type: decision
+- Phase: phase 05
+- What: The "How to play" view has no heading, so the position sentence (20 px bold) is its first text.
+- Why: The position sentence must be what the player reads first.
+- Cost of change: low
+
+## 2026-12-04 Save check limits from the tuning file
+
+- Type: decision
+- Phase: phase 05
+- What: The save shape check takes the highest allowed level from `TUNING.levels.length` and the highest combo from `TUNING.comboMax`.
+- Why: The check follows the tuning file instead of fixed numbers.
+- Cost of change: low
+
+## 2026-12-04 Board hidden by visibility during pause
+
+- Type: decision
+- Phase: phase 05
+- What: While the pause view shows, `#board` gets `visibility: hidden`, and the tests treat a hidden `#board-canvas` as "board hidden".
+- Why: The 96 % overlay alone does not hide the board completely.
+- Cost of change: low
+
+## 2026-12-04 Extra unit rows for pause and save
+
+- Type: decision
+- Phase: phase 05
+- What: SAVE-01 and SAVE-03 each get a unit row (core pause logic, save round trip) beside their e2e rows, SAVE-03 has separate e2e rows for reload and discarded tab, and SAVE_04_StorageUnavailable covers blocked or full storage.
+- Why: Fast feedback for implementers; reload and discard work differently (E10); blocked storage happens in normal use.
+- Cost of change: low
+
+## 2026-12-04 Icons from one SVG
+
+- Type: decision
+- Phase: phase 05
+- What: `public/favicon.svg` is tab icon and source; the four PNGs are rendered once from it by a throwaway Playwright script that is not committed.
+- Why: No icon generator package has to be downloaded or added as a dependency.
+- Cost of change: low
+
+## 2026-12-04 New screen callbacks appended
+
+- Type: decision
+- Phase: phase 05
+- What: `showStart` and `mountHud` get `onHowToPlay` and `onPause` as new last parameters, passed as empty callbacks until the app wiring plan connects them; DOC_04 reuses the `tuningNumbers` helper of `src/docs.test.ts`.
+- Why: Screens and wiring can be built in separate plans without copying helpers.
+- Cost of change: low
+
 ## 2026-12-04 Phase 04 closed before its manual check
 
 - Type: decision

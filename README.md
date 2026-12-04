@@ -4,8 +4,6 @@ A fast sorting puzzle for the phone in a neon-glow look with synthwave sound.
 
 ## How to play
 
-The game is still being built; this is what the current version plays.
-
 Each piece keeps its spot — you only choose the ring.
 
 - Six rings sit around a centre disc. Each ring has six slots, like the
@@ -81,11 +79,36 @@ Points use the multiplier of the level before a level-up the placement causes.
 
 ### Start and game over
 
-The start screen shows your best score; "Play" starts a game. At game over
-you see your score, your best score (with "New best!" when you beat it), the
-level reached, your single-colour rings and your longest combo. "Again" starts
-a new game, "Menu" goes back to the start screen. The best score is kept in
-the browser on your device.
+The start screen shows your best score; "Play" starts a game, "How to play"
+shows the rules in short. At game over you see your score, your best score
+(with "New best!" when you beat it), the level reached, your single-colour
+rings and your longest combo. "Again" starts a new game, "Menu" goes back to
+the start screen. The best score is kept in the browser on your device.
+
+### Pause and saving
+
+- The pause button (two bars, next to the speaker button above the board)
+  stops the timer and hides the board. The pause screen offers "Resume",
+  "How to play" and "New game"; "New game" drops the paused game at once,
+  and its score does not count as a best score.
+- When you switch to another app or tab, a running game pauses the same way
+  and stays paused when you come back.
+- The running game is saved in the browser after every move. After a reload,
+  or when the browser closed the tab in the background, the game comes back
+  on the pause screen in exactly the state it had; the piece keeps the time
+  it had left. A save the game cannot read is dropped, and the start screen
+  appears.
+- "How to play" inside the game opens with the sentence "Each piece keeps its
+  spot — you only choose the ring." and lists the rules in short; "Back"
+  returns to the start or the pause screen.
+
+### Offline and home screen
+
+After the first visit the game loads and plays without a network
+connection. It can be added to the home screen, where it starts as "Neon
+Pounce" in portrait without browser bars. A new version is loaded at the
+next start after all windows of the game were closed; a running game is never
+reloaded.
 
 ### Sound
 
@@ -95,8 +118,8 @@ the browser on your device.
   single-colour ring, a lost life and the game over each have their own
   sound. The clear sound rises with the combo.
 - Browsers only allow sound after you touch the page, so the sound starts
-  with your first tap on a button or the board. When you switch away from the game the music stops;
-  it comes back when you return, or at your next tap on the board.
+  with your first tap on a button or the board. When you switch away from the game it pauses and
+  the music stops; the music comes back when you tap "Resume".
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.
@@ -185,6 +208,11 @@ a test-side probe (`e2e/audio-probe.ts`) that records the last audio node
 before the speakers; the app has no test hook. The volume checks run only in
 mobile-chromium, because Playwright's WebKit on Windows has no Web Audio;
 WebKit checks only the remembered button state.
+`e2e/save.spec.ts` checks pausing by the button and in the background, and
+the restore after a reload and after a discarded tab; `e2e/howtoplay.spec.ts`
+opens "How to play" from the start and the pause screen;
+`e2e/offline.spec.ts` waits for the service worker, switches the browser
+offline, reloads and plays a move.
 
 They use the harness in `e2e/harness.ts`. It fixes the game seed by replacing
 `crypto.getRandomValues`, pauses the page clock and advances it frame by frame
@@ -192,6 +220,14 @@ in 50 ms steps, and plays the same seed with the rules core in Node as a
 mirror. The mirror tells a test where to tap and what the HUD must show; a
 small search over the mirror finds move sequences that reach a goal, such as
 two clears in a row.
+
+For the page lifecycle the harness overrides `document.visibilityState` and
+sends `visibilitychange` (`setHidden`, `game.hide()`, `game.show()`), as
+Playwright has no real background tab. A discarded tab is stood in for by
+`game.discardAndReopen()`: the page, opened with `{ discardable: true }`,
+blocks its own lifecycle events, is closed, and the app is opened again in a
+new page of the same browser context. `game.waitForServiceWorker()` waits until
+the service worker controls the page.
 
 ### Simulation
 
@@ -280,6 +316,21 @@ with the version from `package.json`:
 The site is built for the path `/neon-pounce/`; set the environment variable
 `BASE_PATH` to build for another path.
 
+The build is a progressive web app (vite-plugin-pwa, configured in
+[vite.config.ts](vite.config.ts)). It writes the manifest
+`dist/manifest.webmanifest` (name "Neon Pounce", standalone, portrait, the
+dark violet `#0b0618` as theme and background colour) and a service worker
+`dist/sw.js` that precaches the app, so it runs offline after the first
+visit. A new version waits until every window of the game is closed; there is
+no update prompt. The icons live in [public/](public): `favicon.svg` is the
+source, the PNG files (`pwa-192x192.png`, `pwa-512x512.png`,
+`maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`) are rendered
+from it and committed.
+
+`NO_SW=1 npm run build` builds without registering a service worker, for
+packaging the app elsewhere; its `sw.js` only removes a service worker that
+an earlier build installed.
+
 Two GitHub Actions workflows run on GitHub:
 
 - [ci.yml](.github/workflows/ci.yml) runs lint, type check, unit tests, build
@@ -296,8 +347,9 @@ The code has three parts:
   browser access. `newGame(seed)` creates a game state, and
   `step(state, input)` returns the next state and a list of events (piece
   placed, mis-tap, discard, ring cleared, life lost, level up, game over).
-  Inputs are taps, swipes and ticks; a tick carries the elapsed milliseconds,
-  so the core has no clock of its own. All chance comes from a seeded random
+  Inputs are taps, swipes, ticks, pause and resume (while paused, everything
+  else is ignored and the timer stands still); a tick carries the elapsed
+  milliseconds, so the core has no clock of its own. All chance comes from a seeded random
   number generator stored in the state, so the same seed and the same inputs
   always give the same game. `game.ts` handles the inputs, `turn.ts` the end
   of a move (life loss, level, next piece), `draw.ts` the next piece (bonus
@@ -305,7 +357,9 @@ The code has three parts:
   bags are part of the state), `score.ts` points, combo and levels.
   `index.ts` is its public interface.
 - **App** (`src/app/`) is the browser front end. `main.ts` owns the one game
-  state and runs the frame loop: every animation frame it sends a tick with
+  state, saves it after every move, pauses it through the pause button and
+  when the page is hidden or unloaded, restores a saved game paused at boot,
+  and runs the frame loop: every animation frame it sends a tick with
   the time since the last frame (at most 100 ms, so a stalled tab cannot
   drain the timer at once) and redraws. `input.ts` turns pointer events on
   the board into taps and swipes (the ring of a tap is chosen where the
@@ -326,12 +380,16 @@ The code has three parts:
   level) and mutes through one master volume before the speakers. Without
   Web Audio the game stays silent and never fails. The screens in
   `screens/` are plain DOM over the canvas: `start.ts`, `hud.ts`
-  (score, combo, level, lives, discards) and `gameover.ts`; `dom.ts` builds
-  the shared buttons, the mute button included. `storage.ts` keeps the best
+  (score, combo, level, lives, discards, pause and mute buttons), `pause.ts`,
+  `howtoplay.ts` (the "How to play" text is built from the tuning file, so it
+  follows every tuning change) and `gameover.ts`; `dom.ts` builds the shared
+  buttons, the pause and mute buttons included. `storage.ts` keeps the best
   score in `localStorage` under `neon-pounce:best` as
   `{"format":1,"score":...}` and the mute setting under
-  `neon-pounce:settings` as `{"format":1,"muted":...}`, and drops a stored
-  value it cannot read.
+  `neon-pounce:settings` as `{"format":1,"muted":...}`, and the running game
+  under `neon-pounce:save` as the core's game state in JSON (it carries its own
+  `format` field). It drops a stored value it cannot read, a save after a full
+  check of every field; when storage fails, the game plays on without saving.
 - **Simulation** (`sim/`) plays the core headless with bots: `bots.ts`
   defines how a bot chooses and how long it thinks, `play.ts` plays games and
   the suite of all bot settings, `checks.ts` evaluates the balance checks,

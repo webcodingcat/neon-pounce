@@ -1,7 +1,9 @@
 // Shared harness of the game e2e tests: fixed seed, paused fake clock, a
 // mirror of the game computed with the rules core (E6), frame steps below the
 // app's 100 ms delta cap (E7), taps and swipes by touch or mouse (E8) and a
-// planner that searches the mirror for moves reaching a target.
+// planner that searches the mirror for moves reaching a target. Page
+// lifecycle (E10): background by overriding `document.visibilityState`, a
+// discarded tab by lifecycle blockers in the init script, close and reopen.
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { computeLayout, type Layout, ringCentre } from "../src/app/layout.ts";
 import {
@@ -20,6 +22,71 @@ export const SEED = new Uint32Array(1).fill(42)[0] ?? 0;
 export const FRAME_MS = 50;
 const CLOCK_START_MS = 1_000_000;
 const RINGS: RingIndex[] = [0, 1, 2, 3, 4, 5];
+/** localStorage key of the running game (ARCHITECTURE "Save format"). */
+export const SAVE_KEY = "neon-pounce:save";
+
+export interface OpenOptions {
+  /** Adds the lifecycle blockers that `discardAndReopen` needs (E10). */
+  discardable?: boolean;
+}
+
+/** Overrides the page's visibility and dispatches `visibilitychange` (E10). */
+export async function setHidden(page: Page, hidden: boolean): Promise<void> {
+  await page.evaluate((h) => {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => (h ? "hidden" : "visible"),
+    });
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+}
+
+/** The parsed running-game save of the page, or null. */
+export async function readSave(page: Page): Promise<GameState | null> {
+  return page.evaluate((key) => {
+    const raw = localStorage.getItem(key);
+    return raw === null ? null : (JSON.parse(raw) as GameState);
+  }, SAVE_KEY);
+}
+
+/** Waits until a service worker controls the page. */
+export async function waitForServiceWorker(page: Page): Promise<void> {
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker?.controller != null), {
+      timeout: 10_000,
+    })
+    .toBe(true);
+}
+
+/** Init scripts and paused-clock install every page of a game gets (E10: also a reopened page). */
+async function preparePage(page: Page, discardable: boolean): Promise<void> {
+  await page.addInitScript(() => {
+    crypto.getRandomValues = (<T extends ArrayBufferView | null>(a: T): T => {
+      (a as unknown as Uint32Array).fill(42);
+      return a;
+    }) as typeof crypto.getRandomValues;
+  });
+  if (discardable) {
+    // Capture listeners registered before the app's: once the flag is set, the
+    // closing page fires none of its lifecycle events to the app. Must be an
+    // init script; added later through evaluate they fail in Chromium (E10).
+    await page.addInitScript(() => {
+      for (const type of ["pagehide", "visibilitychange", "beforeunload", "unload"]) {
+        window.addEventListener(
+          type,
+          (e) => {
+            if ((window as unknown as { __discarding?: boolean }).__discarding) {
+              e.stopImmediatePropagation();
+            }
+          },
+          true,
+        );
+      }
+    });
+  }
+  await page.clock.install({ time: CLOCK_START_MS });
+}
 
 export type Move = { type: "tap"; ring: RingIndex } | { type: "swipe" };
 
@@ -138,34 +205,123 @@ export class Game {
   private layout: Layout | null = null;
   private box: { x: number; y: number } = { x: 0, y: 0 };
 
-  readonly page: Page;
+  /** Replaced by `discardAndReopen`. */
+  page: Page;
   private readonly touch: boolean;
+  private readonly discardable: boolean;
 
-  private constructor(page: Page, touch: boolean) {
+  private constructor(page: Page, touch: boolean, discardable: boolean) {
     this.page = page;
     this.touch = touch;
+    this.discardable = discardable;
   }
 
   /** Opens the app with the fixed seed and the clock paused; shows the start screen. */
-  static async open(page: Page, testInfo: TestInfo): Promise<Game> {
-    await page.addInitScript(() => {
-      crypto.getRandomValues = (<T extends ArrayBufferView | null>(a: T): T => {
-        (a as unknown as Uint32Array).fill(42);
-        return a;
-      }) as typeof crypto.getRandomValues;
-    });
-    await page.clock.install({ time: CLOCK_START_MS });
-    const game = new Game(page, testInfo.project.use.hasTouch === true);
+  static async open(page: Page, testInfo: TestInfo, options: OpenOptions = {}): Promise<Game> {
+    const discardable = options.discardable === true;
+    await preparePage(page, discardable);
+    const game = new Game(page, testInfo.project.use.hasTouch === true, discardable);
     await page.goto("./");
     await game.pauseClock();
-    await expect(page.getByRole("button", { name: "Play" })).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible({
+      timeout: 5_000,
+    });
     return game;
   }
 
-  /** Reloads the page and pauses the clock again. */
+  /** The heading of the pause view. */
+  pausedHeading() {
+    return this.page.getByRole("heading", { name: "Paused" });
+  }
+
+  /** A game was started and is not over: leaving the page pauses it. */
+  private running(): boolean {
+    return this.layout !== null && this.state.status !== "over";
+  }
+
+  /**
+   * Reloads the page and pauses the clock again. A running game comes back in
+   * the pause view (the mirror steps `pause`), else the start screen shows.
+   */
   async reload(): Promise<void> {
+    const running = this.running();
     await this.page.reload();
     await this.pauseClock();
+    if (running) await this.restored();
+    else await expect(this.page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  }
+
+  /** The mirror after a restore: paused; one frame as the loop's baseline (ignored while paused). */
+  private async restored(): Promise<void> {
+    this.feed({ type: "pause" });
+    await expect(this.pausedHeading()).toBeVisible({ timeout: 5_000 });
+    await this.page.clock.fastForward(FRAME_MS);
+  }
+
+  /** Sends the page to the background (E10 override); a running game pauses. */
+  async hide(): Promise<void> {
+    const running = this.running();
+    await setHidden(this.page, true);
+    if (running) {
+      this.feed({ type: "pause" });
+      await expect(this.pausedHeading()).toBeVisible({ timeout: 2_000 });
+    }
+  }
+
+  /** Brings the page back to the foreground. */
+  async show(): Promise<void> {
+    await setHidden(this.page, false);
+  }
+
+  /** Taps "Pause" in the HUD; the mirror steps `pause`. */
+  async pause(): Promise<void> {
+    await this.page.getByRole("button", { name: "Pause" }).click();
+    this.feed({ type: "pause" });
+    await expect(this.pausedHeading()).toBeVisible({ timeout: 2_000 });
+  }
+
+  /** Taps "Resume"; the mirror steps `resume` and the board is measured again. */
+  async resume(): Promise<void> {
+    await this.page.getByRole("button", { name: "Resume" }).click();
+    this.feed({ type: "resume" });
+    await expect(this.pausedHeading()).toBeHidden({ timeout: 2_000 });
+    await this.measure();
+  }
+
+  /** The parsed `neon-pounce:save` value or null. */
+  async readSave(): Promise<GameState | null> {
+    return readSave(this.page);
+  }
+
+  /** The save equals the mirror. */
+  async expectSaved(): Promise<void> {
+    await expect.poll(() => this.readSave(), { timeout: 2_000 }).toEqual(this.state);
+  }
+
+  async waitForServiceWorker(): Promise<void> {
+    await waitForServiceWorker(this.page);
+  }
+
+  /**
+   * Discarded-tab stand-in (E10): hides the page (the app saves), stops all
+   * further lifecycle events, closes it and opens the app in a new page of
+   * the same context, expecting the pause view.
+   */
+  async discardAndReopen(): Promise<void> {
+    if (!this.discardable) throw new Error("open the game with { discardable: true }");
+    await this.hide();
+    await this.page.evaluate(() => {
+      (window as unknown as { __discarding?: boolean }).__discarding = true;
+    });
+    const context = this.page.context();
+    await this.page.close();
+    const page = await context.newPage();
+    await preparePage(page, true);
+    this.page = page;
+    await page.goto("./");
+    await this.pauseClock();
+    // The mirror is paused already; a second pause changes nothing.
+    await this.restored();
   }
 
   private async pauseClock(): Promise<void> {
@@ -174,7 +330,7 @@ export class Game {
   }
 
   async play(): Promise<void> {
-    await this.page.getByRole("button", { name: "Play" }).click();
+    await this.page.getByRole("button", { name: "Play", exact: true }).click();
     await this.started();
   }
 
@@ -191,11 +347,17 @@ export class Game {
   async started(): Promise<void> {
     this.state = newGame(SEED);
     this.events = [];
-    const canvas = await this.page.locator("#board-canvas").boundingBox({ timeout: 5_000 });
+    await this.measure();
+    await this.page.clock.fastForward(FRAME_MS);
+  }
+
+  private async measure(): Promise<void> {
+    const board = this.page.locator("#board-canvas");
+    await expect(board).toBeVisible({ timeout: 5_000 });
+    const canvas = await board.boundingBox({ timeout: 5_000 });
     if (!canvas) throw new Error("board canvas not visible");
     this.box = { x: canvas.x, y: canvas.y };
     this.layout = computeLayout(canvas.width, canvas.height);
-    await this.page.clock.fastForward(FRAME_MS);
   }
 
   /** Advances the page by one frame of `ms` and ticks the mirror the same. */
