@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { howToPlayPages, howToPlayText } from "../src/app/screens/howtoplay.ts";
+import { howToPlayPages } from "../src/app/screens/howtoplay.ts";
 import { fittingRing, Game } from "./harness.ts";
 import { litShare } from "./pixels.ts";
 
@@ -16,9 +16,9 @@ async function expectPage(page: Page, topic: string): Promise<void> {
   expect(share, `picture of ${topic}`).toBeGreaterThan(0.01);
 }
 
-/** Opens "How to play": the sentence first, then its lines in order. */
+/** Opens "How to play" on page 1: the sentence first, then the page's other lines in order. */
 async function expectHowToPlay(page: Page): Promise<void> {
-  const { sentence, lines } = howToPlayText();
+  const [sentence = "", ...lines] = howToPlayPages()[0]?.lines ?? [];
   await page.getByRole("button", { name: "How to play" }).click();
   await expect(page.getByTestId("position-sentence")).toHaveText(sentence);
   // The text of the view: the closest ancestor of the sentence holding "Back".

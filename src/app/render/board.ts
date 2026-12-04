@@ -97,6 +97,23 @@ function slotSprite(s: Sprites, slot: Slot): Sprite | null {
   return slot.kind === "joker" ? s.jokerSlot : (s.slot[slot.colour] ?? null);
 }
 
+/** Outlines of every slot and the centre disc, without glow, in CSS px. */
+export function drawOutlines(ctx: CanvasRenderingContext2D, l: Layout): void {
+  ctx.lineWidth = Math.max(1, l.size * 0.006);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = OUTLINE;
+  for (const ring of INDICES) {
+    const c = ringCentre(l, ring);
+    for (const p of INDICES) {
+      wedgePath(ctx, c.x, c.y, slotAngle(p), l.ringRadius);
+      ctx.stroke();
+    }
+  }
+  ctx.beginPath();
+  ctx.arc(l.cx, l.cy, l.centreRadius, 0, 2 * Math.PI);
+  ctx.stroke();
+}
+
 /** Draws the board of `state`, then the animations running at `now`, then the timer arc. */
 export function drawBoard(
   canvas: HTMLCanvasElement,
@@ -114,20 +131,7 @@ export function drawBoard(
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
 
-  // Outlines of every slot and the centre disc, without glow.
-  ctx.lineWidth = Math.max(1, l.size * 0.006);
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = OUTLINE;
-  for (const ring of INDICES) {
-    const c = ringCentre(l, ring);
-    for (const p of INDICES) {
-      wedgePath(ctx, c.x, c.y, slotAngle(p), l.ringRadius);
-      ctx.stroke();
-    }
-  }
-  ctx.beginPath();
-  ctx.arc(l.cx, l.cy, l.centreRadius, 0, 2 * Math.PI);
-  ctx.stroke();
+  drawOutlines(ctx, l);
 
   // Glowing shapes add their light to the board.
   ctx.globalCompositeOperation = "lighter";
