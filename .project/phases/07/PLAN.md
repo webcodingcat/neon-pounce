@@ -83,7 +83,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     stays as before: the AV_10 storage cases keep passing, an unknown stored
     palette string is still kept in place. Run `npx vitest run src/app`.
 
-- [ ] 07-02 Music and effects switches in the sound engine
+- [x] 07-02 Music and effects switches in the sound engine
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-13 | Tests: e2e/sound.spec.ts
   - Reads: REQUIREMENTS AV-05, AV-13; SPEC "Sound"; ARCHITECTURE "Browser
@@ -91,7 +91,7 @@ export function readVoices(page: Page): Promise<VoiceCounts | null>;
     "AV-05 end-to-end proof"; EXPERIMENTS E9, E15
   - Size: ~40 lines in 1 file
   - Adjusts: -
-  - [ ] In `src/app/audio/index.ts` add `setMusicOn` and `setEffectsOn`.
+  - [x] In `src/app/audio/index.ts` add `setMusicOn` and `setEffectsOn`.
     Music off joins the audible condition in `syncMusic`, so the loop stops
     and nothing is scheduled; switching it back on restarts the wanted loop
     from bar 1. Effects off makes `play()` return early. Mute keeps
