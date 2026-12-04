@@ -190,19 +190,19 @@ until a milestone takes it in.
 | SIM-09 | 01 | yes |
 | UI-01 | 02 | yes |
 | UI-02 | 02 | yes |
-| UI-03 | 05 | |
-| UI-04 | 05 | |
+| UI-03 | 05 | yes |
+| UI-04 | 05 | manual check open |
 | UI-05 | 01 | yes |
 | AV-01 | 04 | manual check open |
 | AV-02 | 04 | manual check open |
 | AV-03 | 04 | manual check open |
 | AV-04 | 04 | manual check open |
 | AV-05 | 04 | yes |
-| SAVE-01 | 05 | |
-| SAVE-02 | 05 | |
-| SAVE-03 | 05 | |
-| SAVE-04 | 05 | |
-| PWA-01 | 05 | |
+| SAVE-01 | 05 | yes |
+| SAVE-02 | 05 | yes |
+| SAVE-03 | 05 | yes |
+| SAVE-04 | 05 | yes |
+| PWA-01 | 05 | yes |
 | PWA-02 | 01 | yes |
 | PLAY-01 | 01 | yes |
 | PLAY-02 | 02 | manual check open |

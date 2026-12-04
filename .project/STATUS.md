@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,10 +7,10 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 05 Pause, saving, how to play and offline (in progress on wcc/phase-05)
+- Phase: all phases of milestone 1 merged; tagged wcc-milestone-1
 - Base branch: wcc/milestone-1
-- Last done: phase 04 Neon look and sound merged into wcc/milestone-1, closed before its manual checks AV-01 to AV-04.
-- Next: phase 05 Pause, saving, how to play and offline.
+- Last done: phase 05 Pause, saving, how to play and offline merged into wcc/milestone-1, closed before its manual check UI-04; all end-to-end tests green.
+- Next: /wcc:report walks through the 8 open manual checks, then /wcc:phase records them and sets DONE.
 
 ## Open manual checks
 
@@ -25,6 +25,7 @@ STATUS: IN_PROGRESS
 - AV-02 (04): The game runs smoothly on the user's phone, also in level 12.
 - AV-03 (04): Synthwave music plays during a game and continues after the app returns from the background.
 - AV-04 (04): Placement, mis-tap, discard, ring clear, single-colour ring, life lost and game over each have their own sound effect.
+- UI-04 (05): A test person who has not seen the game reads the position sentence and plays without reading the position as a direction.
 
 ## Open decisions
 

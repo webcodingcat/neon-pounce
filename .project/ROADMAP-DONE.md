@@ -6,6 +6,24 @@ this file; it keeps the details for looking things up.
 
 ## Milestone 1
 
+- [ ] 05 Pause, saving, how to play and offline: pause button and
+      background pause, continuous saving with resume after reload,
+      "How to play" with the position sentence, offline play, the test with
+      a test person.
+      Requirements: SAVE-01, SAVE-02, SAVE-03, SAVE-04, UI-03, UI-04,
+      PWA-01.
+      Depends on: 02.
+      Success criteria:
+      1. Pause and leaving the app hide the board and stop the timer.
+      2. After a reload or a discarded tab the running game comes back
+         paused, exactly as it was.
+      3. "How to play" opens with the position sentence and is reachable
+         from start and pause screen.
+      4. The built game loads and plays without network after the first
+         visit.
+      5. A test person who has not seen the game passes the test of SPEC.md
+         "Manual test with a test person".
+      Stops for: manual check.
 - [ ] 04 Neon look and sound: the full look of UI-SPEC.md with glow and
       animations, synthwave music, sound effects and the mute switch.
       Requirements: AV-01, AV-02, AV-03, AV-04, AV-05.
