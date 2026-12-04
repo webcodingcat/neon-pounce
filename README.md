@@ -142,7 +142,8 @@ reloaded.
 - Browsers only allow sound after you touch the page, so the sound starts
   with your first tap anywhere on the page. While the game is in the
   background no music plays; a running game pauses. When you come back, the
-  menu tune starts again on the pause screen.
+  menu tune starts again on the pause screen, on an iPhone at the latest
+  with your next tap.
 - The speaker button on the start screen and at the right end of the bar
   above the board mutes music and effects at once; it shows crossed out
   while muted. The setting is kept in the browser on your device.

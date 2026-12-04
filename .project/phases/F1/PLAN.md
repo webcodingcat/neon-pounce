@@ -299,14 +299,14 @@ Plans for the findings of the second check:
 
 Plans for the finding of the third check:
 
-- [ ] F1-15 Fresh audio context after the background
+- [x] F1-15 Fresh audio context after the background
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-07 | Tests: - (manual on the iPhone; existing e2e/sound.spec.ts and e2e/save.spec.ts must stay green)
   - Reads: SPEC.md "Sound"; DECISIONS "Fresh audio context after the background", "No playback audio session"; ARCHITECTURE.md "Browser app" (`audio/`)
   - Size: ~40 lines in 2 files
   - Adjusts: -
-  - [ ] In `src/app/audio/index.ts`: `setVisible(false)` stops the music, then closes the context (`close()`, errors ignored) and drops the engine, remembering that sound had been started; `setVisible(true)` and every `unlock()` with no engine after that create a fresh engine (context, master gain at the current mute setting, effects, music) and resume it, so the wanted loop restarts once it runs; `unlock()` with an engine whose context is not `running` (`interrupted` included) also replaces it with a fresh one instead of waiting on `suspend()`; Web Audio that fails stays silent as now; update the interface comments.
-  - [ ] In `src/app/main.ts`: on `pageshow` call `sound.setVisible(document.visibilityState === "visible")`, so a page restored without `visibilitychange` does not stay silent; run `npx vitest run src/app`, `npm run e2e -- e2e/sound.spec.ts e2e/save.spec.ts e2e/pause.spec.ts`.
+  - [x] In `src/app/audio/index.ts`: `setVisible(false)` stops the music, then closes the context (`close()`, errors ignored) and drops the engine, remembering that sound had been started; `setVisible(true)` and every `unlock()` with no engine after that create a fresh engine (context, master gain at the current mute setting, effects, music) and resume it, so the wanted loop restarts once it runs; `unlock()` with an engine whose context is not `running` (`interrupted` included) also replaces it with a fresh one instead of waiting on `suspend()`; Web Audio that fails stays silent as now; update the interface comments.
+  - [x] In `src/app/main.ts`: on `pageshow` call `sound.setVisible(document.visibilityState === "visible")`, so a page restored without `visibilitychange` does not stay silent; run `npx vitest run src/app`, `npm run e2e -- e2e/sound.spec.ts e2e/save.spec.ts e2e/pause.spec.ts`.
 
 ## Close
 
