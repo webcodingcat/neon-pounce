@@ -12,8 +12,10 @@ Each piece keeps its spot — you only choose the ring.
 - **Tap** a ring to place the piece there. A tap counts on a ring or up to
   10 px beside its edge; taps anywhere else, the centre disc included, do
   nothing.
-- **Swipe** (a drag of 30 px or more, in any direction, starting anywhere on
-  the board) to throw the piece away. That uses one discard; with no discards
+- **Swipe** (a quick drag of 30 px or more, in any direction, starting
+  anywhere on the board) to throw the piece away. A slow slide, or one that
+  ends on the ring where your finger went down, counts as a tap on that
+  ring, so slipping slightly while tapping does not throw a piece away. That uses one discard; with no discards
   left it costs a life instead.
 - Taps and swipes in the first 100 ms after a piece appears are ignored.
 - In the first 30 placements, a new piece never points at a slot that is

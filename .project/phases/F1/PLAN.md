@@ -314,22 +314,22 @@ Plans for the finding of the third check:
 
 Plans for the finding of the fourth check:
 
-- [ ] F1-16 Swipe tolerance
+- [x] F1-16 Swipe tolerance
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: MOVE-12, MOVE-11 | Tests: src/app/gesture.test.ts (MOVE_12); e2e/game.spec.ts (MOVE_11) stays green
   - Reads: REQUIREMENTS.md MOVE-11, MOVE-12; SPEC.md "Rules and numbers" (Gesture); ARCHITECTURE.md "Layout and gestures", Tuning; DECISIONS "Swipe tolerance"
   - Size: ~30 lines in 3 files
   - Adjusts: -
-  - [ ] Add `swipeMinSpeed: 0.3` to `Tuning`/`TUNING` in `src/core/tuning.ts`; in `src/app/gesture.ts` export `Gesture` and make `classifyGesture(g, tuning)` return "swipe" only when the distance is at least `swipeMinPx`, `sameRing` is false and distance / max(durationMs, 1) is at least `swipeMinSpeed`, otherwise "tap".
-  - [ ] In `src/app/input.ts`: keep the pointer-down time (`e.timeStamp`); on pointer up pass `durationMs` and `sameRing` (down ring not null and `ringAt` of the up point equals it) to `classifyGesture`; a tap still goes to the ring under the touch-down point. Run `npx vitest run src/app src/core` and `npm run e2e -- -g "MOVE_11"`.
+  - [x] Add `swipeMinSpeed: 0.3` to `Tuning`/`TUNING` in `src/core/tuning.ts`; in `src/app/gesture.ts` export `Gesture` and make `classifyGesture(g, tuning)` return "swipe" only when the distance is at least `swipeMinPx`, `sameRing` is false and distance / max(durationMs, 1) is at least `swipeMinSpeed`, otherwise "tap".
+  - [x] In `src/app/input.ts`: keep the pointer-down time (`e.timeStamp`); on pointer up pass `durationMs` and `sameRing` (down ring not null and `ringAt` of the up point equals it) to `classifyGesture`; a tap still goes to the ring under the touch-down point. Run `npx vitest run src/app src/core` and `npm run e2e -- -g "MOVE_11"`.
 
-- [ ] F1-17 Documentation
+- [x] F1-17 Documentation
   - Wave: 2 | Depends on: F1-16 | Review: alone
   - Requirements: DOC-01, DOC-02 | Tests: src/docs.test.ts (stays green)
   - Reads: SPEC.md "Documentation", "Rules and numbers" (Gesture); README.md "How to play"
   - Size: ~5 lines in 1 file
   - Adjusts: -
-  - [ ] Update README.md "How to play" Swipe bullet: a quick drag of 30 px or more that does not end on the ring it started on; a slow slide or one that stays in the ring counts as a tap.
+  - [x] Update README.md "How to play" Swipe bullet: a quick drag of 30 px or more that does not end on the ring it started on; a slow slide or one that stays in the ring counts as a tap.
 
 ## Close
 
