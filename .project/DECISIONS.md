@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Extra save points and paused frame loop
+
+- Type: decision
+- Phase: phase 05
+- What: The game is also saved when a new game starts, on "Resume" and after a restore; while paused the frame loop keeps the last timestamp without ticking, so the first frame after "Resume" counts fully and a restore consumes one base frame.
+- Why: "New game" must replace an abandoned save, a restored save must equal the paused game, and the e2e mirror of the timer expects this frame order.
+- Cost of change: low
+
 ## 2026-12-04 Pause view layout details
 
 - Type: decision

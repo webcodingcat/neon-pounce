@@ -304,7 +304,7 @@ format must read the old one).
 
 | Key | Value | Written |
 |-----|-------|---------|
-| `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | after every tap and swipe, on pause, `visibilitychange` hidden and `pagehide`; never on `tick` |
+| `neon-pounce:save` | `GameState` (its `format` is 1); removed at game over | when a game starts, after every tap and swipe, on pause and resume, `visibilitychange` hidden and `pagehide`, and after a restore; never on `tick` |
 | `neon-pounce:best` | `{ "format": 1, "score": number }` | at game over when beaten |
 | `neon-pounce:settings` | `{ "format": 1, "muted": boolean }` | on toggling mute |
 

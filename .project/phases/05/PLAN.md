@@ -131,14 +131,14 @@ the Vite base, `display: "standalone"`, `orientation: "portrait"`,
   - [x] `src/app/screens/pause.ts` `showPause`; `src/app/screens/start.ts` takes `onHowToPlay` and shows "How to play" after "Play"; `src/app/style.css` for the pause view and the hidden board class
   - [x] `src/app/main.ts`: pass no-op callbacks for the new parameters (05-06 wires them), then run `npm run typecheck`, `npm run lint` and `npx playwright test e2e/game.spec.ts e2e/sound.spec.ts e2e/layout.spec.ts --project mobile-chromium` (start screen and HUD changed; the new specs of 05-06 fail until it is done)
 
-- [ ] 05-06 App: pause, background, saving and restore
+- [x] 05-06 App: pause, background, saving and restore
   - Wave: 3 | Depends on: 05-01, 05-02, 05-04, 05-05 | Review: alone
   - Requirements: SAVE-01, SAVE-02, SAVE-03, SAVE-04, UI-03 | Tests: e2e/save.spec.ts, e2e/howtoplay.spec.ts, e2e/harness.ts
   - Reads: ARCHITECTURE "Browser app" (main.ts, Lifecycle), "Save format", "Flows"; UI-SPEC "Views"; DECISIONS "Sound plays only on a running context", "Board and HUD around the start screen"; E10; CONTEXT.md; this plan's Interfaces (app flows, test contract); TESTS.md
   - Size: ~150 lines in 1 file
   - Adjusts: -
-  - [ ] `src/app/main.ts`: save after every state-changing tap or swipe, clear at game over; pause through the button, `visibilitychange` hidden and `pagehide` (step, save, `stopMusic`, pause view, board hidden); "Resume" (step, save, unlock and `startMusic` at the current level, board shown); "New game" from pause; restore at boot; "How to play" from start and pause with "Back" to the view it came from; replace the no-op callbacks of 05-05
-  - [ ] Run `npx playwright test e2e/save.spec.ts e2e/howtoplay.spec.ts`, then `npm run e2e` (main.ts drives every e2e test)
+  - [x] `src/app/main.ts`: save after every state-changing tap or swipe, clear at game over; pause through the button, `visibilitychange` hidden and `pagehide` (step, save, `stopMusic`, pause view, board hidden); "Resume" (step, save, unlock and `startMusic` at the current level, board shown); "New game" from pause; restore at boot; "How to play" from start and pause with "Back" to the view it came from; replace the no-op callbacks of 05-05
+  - [x] Run `npx playwright test e2e/save.spec.ts e2e/howtoplay.spec.ts`, then `npm run e2e` (main.ts drives every e2e test)
 
 - [ ] 05-07 Documentation
   - Wave: 4 | Depends on: 05-06 | Review: alone
