@@ -82,7 +82,10 @@ export function howToPlayPages(tuning: Tuning = TUNING): HowToPage[] {
     },
     {
       topic: "cleaner",
-      lines: ["The cleaner empties the ring you tap.", "It scores no points."],
+      lines: [
+        "The cleaner empties the ring you tap.",
+        "It scores the ring like a cleared ring and raises the combo.",
+      ],
     },
     {
       topic: "levels",
