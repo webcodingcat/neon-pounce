@@ -206,15 +206,19 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     UI-SPEC.md as `PALETTES: Record<PaletteId, readonly string[]>` with
     `type PaletteId = "arcade" | "candy" | "signal"` and
     `DEFAULT_PALETTE = "arcade"`, plus `PALETTE_IDS`, `PALETTE_NAMES` and
-    `isPaletteId`; `buildSprites(layout, dpr, palette)` takes the palette and
+    `isPaletteId`; `buildSprites(layout, dpr, palette, withGlow = true)` takes
+    the palette (`Sprites.glow` tells whether it was built with glow) and
     `board.ts` `setPalette(id)` selects it, its sprite cache keyed on size,
-    pixel ratio and palette;
+    pixel ratio, palette and glow;
     `render/animations.ts` `createAnimations` offers
     `push(events, before, now, swipe?)`, `active`, `draw`, `clear`.
-    Milestone 2: `board.ts` `setReducedEffects(on)` drops the glow sprites
-    and makes `push` add no animation; the score pop-up and the board shake
+    Milestone 2: `board.ts` `setReducedEffects(on)` switches to sprites
+    without glow and drops the timer-arc glow; `Animations.setReduced(on)`
+    makes `push` keep only the mis-tap red flash and the red centre flash of
+    a lost piece (`main.ts` calls both). The score pop-up and the board shake
     are animations of the same list, fed by `ringCleared` (its `points`) and
-    `lifeLost`. `render/pictures.ts` `drawHowToPicture` takes the same flag.
+    `lifeLost`; `Animations.offset(now)` gives the shake, which `drawBoard`
+    applies by drawing with a layout whose centre is moved.
   - `screens/`: DOM views from UI-SPEC.md (start, settings, HUD, pause, how
     to play, game over) over the canvas. The HUD values carry `data-testid`
     attributes (`score`, `level`, `lives`, `discards`, `combo`, `best`,
@@ -268,9 +272,10 @@ function classifyGesture(g: Gesture, tuning?: Tuning): "tap" | "swipe";
     on, onChange): HTMLButtonElement` is the switch building block.
   - `screens/howtoplay.ts`: `POSITION_SENTENCE`, the pure
     `howToPlayPages(tuning?): { topic, lines }[]` (page 1 holds the
-    sentence) and `showHowToPlay(root, onBack, palette)`, which draws each
-    page's picture on a small canvas through `render/pictures.ts`
-    `drawHowToPicture(canvas, topic, palette)`, which shares `drawOutlines(ctx,
+    sentence) and `showHowToPlay(root, onBack, palette, reduced = false)`,
+    which draws each page's picture on a small canvas through
+    `render/pictures.ts` `drawHowToPicture(canvas, topic, palette, reduced =
+    false)` (without glow when `reduced`), which shares `drawOutlines(ctx,
     l)` with `render/board.ts`; the sentence
     carries `data-testid="position-sentence"`, each page
     `data-testid="howto-page"` with `data-topic`. `screens/settings.ts`
