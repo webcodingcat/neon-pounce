@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-04 Settings view layout and state
+
+- Type: decision
+- Phase: phase 07
+- What: Palettes sit side by side with the name below the preview, the Settings overlay scrolls when taller than the screen, and `main.ts` keeps one `Settings` object from `loadSettings()` as the live state.
+- Why: UI-SPEC "Settings" asks for the preview layout, and one object avoids reading storage for every switch.
+- Cost of change: low
+
 ## 2026-12-04 Phase 07 settings wiring
 
 - Type: decision
