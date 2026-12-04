@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { TUNING } from "./core/index.ts";
+import { howToPlayText } from "./app/screens/howtoplay.ts";
+import { TUNING, type Tuning } from "./core/index.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const README = readFileSync(resolve(ROOT, "README.md"), "utf8");
@@ -34,6 +35,20 @@ function tuningNumbers(value: unknown, key = ""): number[] {
     return Object.entries(value).flatMap(([k, v]) => tuningNumbers(v, k));
   }
   return [];
+}
+
+// All numbers written in a text.
+function numbersIn(text: string): number[] {
+  return (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+}
+
+function countOf(numbers: number[], value: number): number {
+  return numbers.filter((n) => Math.abs(n - value) < 1e-9).length;
+}
+
+function howToPlayNumbers(tuning: Tuning): number[] {
+  const text = howToPlayText(tuning);
+  return numbersIn([text.sentence, ...text.lines].join("\n"));
 }
 
 describe("Docs", () => {
@@ -70,5 +85,80 @@ describe("Docs", () => {
       return path !== "" && !existsSync(resolve(ROOT, path));
     });
     expect(broken).toEqual([]);
+  });
+
+  it("DOC_04", () => {
+    const allowed = tuningNumbers(TUNING);
+    const base = howToPlayNumbers(TUNING);
+    const unknown = base.filter((n) => !allowed.some((a) => Math.abs(a - n) < 1e-9));
+    expect(unknown).toEqual([]);
+
+    const levels = TUNING.levels;
+    const last = levels.length - 1;
+    // Each change: a patched tuning and the old and new values as the text shows them.
+    const changes: { name: string; tuning: Tuning; old: number[]; now: number[] }[] = [
+      { name: "lives", tuning: { ...TUNING, lives: 7 }, old: [TUNING.lives], now: [7] },
+      {
+        name: "start discards",
+        tuning: { ...TUNING, discardsStart: 4 },
+        old: [TUNING.discardsStart],
+        now: [4],
+      },
+      {
+        name: "maximum discards",
+        tuning: { ...TUNING, discardsMax: 9 },
+        old: [TUNING.discardsMax],
+        now: [9],
+      },
+      {
+        name: "mis-tap penalties",
+        tuning: { ...TUNING, mistapPenaltiesMs: [300, 700, 1100, 2900] },
+        old: TUNING.mistapPenaltiesMs.map((ms) => ms / 1000),
+        now: [0.3, 0.7, 1.1, 2.9],
+      },
+      {
+        name: "first level timer",
+        tuning: {
+          ...TUNING,
+          levels: levels.map((row, i) => (i === 0 ? { ...row, timerMs: 6700 } : row)),
+        },
+        old: [(levels[0]?.timerMs ?? 0) / 1000],
+        now: [6.7],
+      },
+      {
+        name: "last level timer",
+        tuning: {
+          ...TUNING,
+          levels: levels.map((row, i) => (i === last ? { ...row, timerMs: 1300 } : row)),
+        },
+        old: [(levels[last]?.timerMs ?? 0) / 1000],
+        now: [1.3],
+      },
+      {
+        name: "combo maximum",
+        tuning: { ...TUNING, comboMax: 8 },
+        old: [TUNING.comboMax],
+        now: [8],
+      },
+      {
+        name: "bonus start placement",
+        tuning: { ...TUNING, bonusFromPlacement: 33 },
+        old: [TUNING.bonusFromPlacement],
+        now: [33],
+      },
+    ];
+    for (const { name, tuning, old, now } of changes) {
+      const changed = howToPlayNumbers(tuning);
+      for (const value of now) {
+        expect(countOf(changed, value), `${name}: new value ${value} shown`).toBeGreaterThan(
+          countOf(base, value),
+        );
+      }
+      for (const value of old) {
+        expect(countOf(changed, value), `${name}: old value ${value} gone`).toBeLessThan(
+          countOf(base, value),
+        );
+      }
+    }
   });
 });

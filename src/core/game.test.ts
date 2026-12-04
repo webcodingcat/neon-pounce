@@ -869,4 +869,50 @@ describe("Core", () => {
       expect(types(events)).not.toContain("discardReturned");
     });
   });
+
+  it("SAVE_01", () => {
+    let playing = ready(31);
+    playing = step(playing, { type: "tap", ring: chooseRing(playing) ?? 0 }).state;
+    playing = step(playing, { type: "tick", ms: 700 }).state;
+    playing = { ...playing, mistaps: 2 };
+    expect(playing.status).toBe("playing");
+    expect(playing.timerMs).not.toBeNull();
+
+    const pausedResult = step(structuredClone(playing), { type: "pause" });
+    expect(pausedResult.events).toEqual([{ type: "paused" }]);
+    expect(pausedResult.state).toEqual({ ...playing, status: "paused" });
+    const paused = pausedResult.state;
+
+    const ignored: Input[] = [
+      { type: "tick", ms: 1000 },
+      ...RINGS.map((ring): Input => ({ type: "tap", ring })),
+      { type: "swipe" },
+    ];
+    for (const input of ignored) {
+      const snapshot = structuredClone(paused);
+      const result = step(paused, input);
+      expect(result.state, JSON.stringify(input)).toEqual(snapshot);
+      expect(result.events, JSON.stringify(input)).toEqual([]);
+    }
+
+    const resumed = step(paused, { type: "resume" });
+    expect(resumed.events).toEqual([{ type: "resumed" }]);
+    expect(resumed.state).toEqual(playing);
+    expect(resumed.state.timerMs).toBe(playing.timerMs);
+    expect(resumed.state.spawnAgeMs).toBe(playing.spawnAgeMs);
+    expect(resumed.state.mistaps).toBe(2);
+
+    const unchanged: { state: GameState; input: Input }[] = [
+      { state: { ...playing, status: "over" }, input: { type: "pause" } },
+      { state: { ...playing, status: "over" }, input: { type: "resume" } },
+      { state: paused, input: { type: "pause" } },
+      { state: playing, input: { type: "resume" } },
+    ];
+    for (const { state, input } of unchanged) {
+      const snapshot = structuredClone(state);
+      const result = step(state, input);
+      expect(result.state, `${state.status} + ${input.type}`).toEqual(snapshot);
+      expect(result.events, `${state.status} + ${input.type}`).toEqual([]);
+    }
+  });
 });
