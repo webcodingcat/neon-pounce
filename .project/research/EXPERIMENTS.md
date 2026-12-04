@@ -294,3 +294,23 @@ Consequences:
 - The save on `visibilitychange` hidden carries a discard; `pagehide`/`beforeunload` must not be the only save points. On unload `pagehide` comes before `visibilitychange`, so both handlers write the same paused state.
 
 Pitfalls: blockers added later through `evaluate` work in WebKit but not in Chromium; `serviceWorker.controller` can be null right after `ready` (poll, never `waitForTimeout`); a new page gets `clock.install` and `pauseAt` again; closing the restored page saves again with a new `at`, so do not compare save timestamps; WebKit takes about 1 s per lifecycle test, Chromium about 0.4 s.
+
+## E11 A Playwright test reads the centre segment's colour from `#board-canvas` and tells a drawn small canvas from a blank one, in mobile-chromium and mobile-webkit
+
+- Result: confirmed in both engines; the pixel inside the centre wedge is exactly min(255, palette colour + `#0b0618`) per channel, and drawn and blank small canvases separate with no overlap, also under the paused fake clock.
+- Checked on: 2026-12-04, @playwright/test 1.65.2, Node 26.13.0, Vite 8.4.1, `devices["Pixel 7"]` + `hasTouch` (DPR 2.625, capped to 2) and `devices["iPhone 13"]` (DPR 3, capped to 2)
+- By: experiment
+- Status: valid
+
+How: a throwaway Vite page ran the product's real drawing path (`resizeCanvas`, `buildSprites` with shadowBlur, `drawBoard` with the "lighter" composite and the timer arc) for 3 palettes × 6 colours × 6 positions × 3 ring fillings (324 boards per engine), opened like `e2e/harness.ts`, and read 1×1 `getImageData` samples on a grid around the centre wedge's bisector.
+
+Observed: deviation 0 at radius fractions 0.45 to 0.95 of the sprite radius `0.9·centreRadius` and up to ±25° off the bisector, with full rings, joker rings and the timer arc; nearest match 324/324, smallest margin 16 (Candy orange vs Arcade orange). Points below 0.35 lie in the wedge gap. WebKit reports no `colorSpace`, values exact anyway. Small 160×120 canvas: 0 lit pixels blank or background-only, about 34,600 drawn (also when drawn while hidden); drawn in `requestAnimationFrame` it stays blank until `page.clock.runFor(50)`.
+
+Consequences:
+
+- AV-10 is proved without a test hook: take position and colour index from the save mirror (E6), sample at 0.55 × `0.9·centreRadius` along `slotAngle(position)` (layout from `computeLayout` of the board box) at `floor(css · min(devicePixelRatio, 2))`, compare with min(255, palette hex + background), tolerance ±8 per channel.
+- Candy and Signal share colour 1 (`#ff3df2`): a test telling palettes apart checks a segment whose colour index is not 1.
+- A palette change rebuilds the sprites and invalidates the sprite cache in `board.ts`, which keys only on size and pixel ratio.
+- UI-07: a picture counts as drawn when more than 1 % of its pixels are lit (alpha > 200 and a channel differs from `#0b0618` by more than 40); pictures and palette previews draw synchronously when built or shown.
+
+Pitfalls: read only after a frame and after animations have run out (advance at least 300 ms of fake time after an input); never sample below radius fraction 0.45; use the capped pixel ratio; 1×1 reads only (a full readback costs about 35 ms); not checked on a real iOS device or with GPU rasterisation.
