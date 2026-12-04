@@ -8,7 +8,7 @@ test.describe("Offline", () => {
 
     await context.setOffline(true);
     await game.reload();
-    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 
     await game.play();
     const events = await game.tap(fittingRing(game.state));

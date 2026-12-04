@@ -65,7 +65,7 @@ function setScreen(remove: (() => void) | null): void {
 function toStart(): void {
   hudRoot.replaceChildren();
   hud = null;
-  setScreen(showStart(overlayRoot, loadBest(), startGame, mute));
+  setScreen(showStart(overlayRoot, loadBest(), startGame, mute, () => {}));
 }
 
 function startGame(): void {
@@ -73,7 +73,7 @@ function startGame(): void {
   state = newGame(randomSeed());
   lastTs = null;
   anims.clear();
-  hud = mountHud(hudRoot, mute);
+  hud = mountHud(hudRoot, mute, () => {});
   hud.update(state);
   sound.startMusic(state.level);
   redraw();

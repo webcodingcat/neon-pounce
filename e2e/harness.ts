@@ -223,7 +223,9 @@ export class Game {
     const game = new Game(page, testInfo.project.use.hasTouch === true, discardable);
     await page.goto("./");
     await game.pauseClock();
-    await expect(page.getByRole("button", { name: "Play" })).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible({
+      timeout: 5_000,
+    });
     return game;
   }
 
@@ -246,7 +248,7 @@ export class Game {
     await this.page.reload();
     await this.pauseClock();
     if (running) await this.restored();
-    else await expect(this.page.getByRole("button", { name: "Play" })).toBeVisible();
+    else await expect(this.page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   }
 
   /** The mirror after a restore: paused; one frame as the loop's baseline (ignored while paused). */
@@ -328,7 +330,7 @@ export class Game {
   }
 
   async play(): Promise<void> {
-    await this.page.getByRole("button", { name: "Play" }).click();
+    await this.page.getByRole("button", { name: "Play", exact: true }).click();
     await this.started();
   }
 
