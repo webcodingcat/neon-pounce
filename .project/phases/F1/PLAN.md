@@ -111,31 +111,31 @@ export function showColours(root: HTMLElement, current: PaletteId, onChoose: (id
 
 ## Plans
 
-- [ ] F1-01 Palettes and ring gaps in the renderer
+- [x] F1-01 Palettes and ring gaps in the renderer
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-10, AV-11 | Tests: - (AV-10 proved in e2e/colours.spec.ts after F1-06)
   - Reads: UI-SPEC.md "Colours", "Board"; ARCHITECTURE.md "Browser app" (`render/`); EXPERIMENTS.md E11
   - Size: ~90 lines in 4 files
   - Adjusts: -
-  - [ ] Add `src/app/render/palettes.ts` with the three palettes of UI-SPEC.md; `buildSprites` in `src/app/render/sprites.ts` takes the palette and `PALETTE` goes; `src/app/render/board.ts` gets `setPalette` and keys its sprite cache on size, pixel ratio and palette.
-  - [ ] Set ring centres to 0.35 and ring radius to 0.14 of the board size in `src/app/layout.ts`.
+  - [x] Add `src/app/render/palettes.ts` with the three palettes of UI-SPEC.md; `buildSprites` in `src/app/render/sprites.ts` takes the palette and `PALETTE` goes; `src/app/render/board.ts` gets `setPalette` and keys its sprite cache on size, pixel ratio and palette.
+  - [x] Set ring centres to 0.35 and ring radius to 0.14 of the board size in `src/app/layout.ts`.
 
-- [ ] F1-02 Palette setting in storage
+- [x] F1-02 Palette setting in storage
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-10 | Tests: src/app/storage.test.ts
   - Reads: ARCHITECTURE.md "Browser app" (`storage.ts`), "Save format"
   - Size: ~60 lines in 1 file
   - Adjusts: -
-  - [ ] Add `loadPalette` and `savePalette` to `src/app/storage.ts`; `saveMuted` keeps a stored palette; the settings shape check accepts an optional `palette` and an unknown one reads as Arcade without dropping `muted`.
+  - [x] Add `loadPalette` and `savePalette` to `src/app/storage.ts`; `saveMuted` keeps a stored palette; the settings shape check accepts an optional `palette` and an unknown one reads as Arcade without dropping `muted`.
 
-- [ ] F1-03 Menu loop and tension in the music
+- [x] F1-03 Menu loop and tension in the music
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-07, AV-08, AV-09 | Tests: src/app/audio/music.test.ts
   - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Music loop and mix", "Sound plays only on a running context"; EXPERIMENTS.md E9
   - Size: ~240 lines in 2 files
   - Adjusts: -
-  - [ ] In `src/app/audio/music.ts`: `tempoFor` from 110 to 150 bpm, `layersFor` and the three layers (sixteenth hi-hat, higher second arpeggio, pulsing bass) switched per bar, the urgent tick, and a calm menu loop (about 90 bpm, pad and soft arpeggio, no drums).
-  - [ ] In `src/app/audio/index.ts`: `startMenuMusic` and `setUrgent`; the wanted music is menu, game or none, and the existing rules (running context, unmuted, visible) decide when it plays.
+  - [x] In `src/app/audio/music.ts`: `tempoFor` from 110 to 150 bpm, `layersFor` and the three layers (sixteenth hi-hat, higher second arpeggio, pulsing bass) switched per bar, the urgent tick, and a calm menu loop (about 90 bpm, pad and soft arpeggio, no drums).
+  - [x] In `src/app/audio/index.ts`: `startMenuMusic` and `setUrgent`; the wanted music is menu, game or none, and the existing rules (running context, unmuted, visible) decide when it plays.
 
 - [ ] F1-04 Colours view
   - Wave: 2 | Depends on: F1-01 | Review: alone

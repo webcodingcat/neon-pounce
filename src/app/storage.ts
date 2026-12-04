@@ -3,7 +3,7 @@
 // cannot use.
 
 import { type GameState, TUNING } from "../core/index.ts";
-import type { PaletteId } from "./render/palettes.ts";
+import { DEFAULT_PALETTE, isPaletteId, type PaletteId } from "./render/palettes.ts";
 
 export const BEST_KEY = "neon-pounce:best";
 const BEST_FORMAT = 1;
@@ -61,9 +61,6 @@ export function saveBest(score: number): void {
 
 export const SETTINGS_KEY = "neon-pounce:settings";
 const SETTINGS_FORMAT = 1;
-const DEFAULT_PALETTE: PaletteId = "arcade";
-// The ids of render/palettes.ts; storage checks them itself so that it stays free of the renderer.
-const PALETTE_IDS: readonly string[] = ["arcade", "candy", "signal"];
 
 type Settings = { format: number; muted: boolean; palette?: unknown };
 
@@ -71,10 +68,6 @@ function isValidSettings(value: unknown): value is Settings {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return record.format === SETTINGS_FORMAT && typeof record.muted === "boolean";
-}
-
-function isStoredPalette(value: unknown): value is PaletteId {
-  return typeof value === "string" && PALETTE_IDS.includes(value);
 }
 
 /** The stored settings, or null when absent or unusable (an unusable value is removed). */
@@ -120,13 +113,13 @@ export function loadMuted(): boolean {
 /** Stores `muted`, keeping a stored valid palette; storage failures are ignored. */
 export function saveMuted(muted: boolean): void {
   const palette = loadSettings()?.palette;
-  writeSettings(muted, isStoredPalette(palette) ? palette : undefined);
+  writeSettings(muted, isPaletteId(palette) ? palette : undefined);
 }
 
 /** Stored palette; "arcade" when absent or unknown (an unknown palette leaves the key in place). */
 export function loadPalette(): PaletteId {
   const palette = loadSettings()?.palette;
-  return isStoredPalette(palette) ? palette : DEFAULT_PALETTE;
+  return isPaletteId(palette) ? palette : DEFAULT_PALETTE;
 }
 
 /** Stores the palette with the stored mute setting (false if none); storage failures are ignored. */
