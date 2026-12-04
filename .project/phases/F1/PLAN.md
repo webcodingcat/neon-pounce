@@ -268,22 +268,22 @@ Plans for the findings from manual testing:
 
 Plans for the findings of the second check:
 
-- [ ] F1-12 No playback audio session
+- [x] F1-12 No playback audio session
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-07 | Tests: - (manual on the iPhone; existing e2e/sound.spec.ts must stay green)
   - Reads: SPEC.md "Sound"; DECISIONS "No playback audio session", "F1 iPhone background music fix"; this PLAN.md "Interfaces"
   - Size: ~15 lines in 1 file
   - Adjusts: -
-  - [ ] In `src/app/audio/index.ts`: remove `setPlaybackSession` and its call in the first `unlock()`, so the game sets no `navigator.audioSession.type`; update the `unlock` comment; the visibility handling of F1-10 stays as it is.
-  - [ ] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts`.
+  - [x] In `src/app/audio/index.ts`: remove `setPlaybackSession` and its call in the first `unlock()`, so the game sets no `navigator.audioSession.type`; update the `unlock` comment; the visibility handling of F1-10 stays as it is.
+  - [x] Run `npx vitest run src/app` and `npm run e2e -- e2e/sound.spec.ts`.
 
-- [ ] F1-13 Bass octave jumps instead of the hi-hat
+- [x] F1-13 Bass octave jumps instead of the hi-hat
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-08, AV-09 | Tests: src/app/audio/music.test.ts (AV_08)
   - Reads: SPEC.md "Sound"; ARCHITECTURE.md "Browser app" (`audio/`); DECISIONS "Bass octave jumps instead of the hi-hat"; this PLAN.md "Interfaces"
   - Size: ~40 lines in 1 file
   - Adjusts: - (AV_08 in src/app/audio/music.test.ts uses the old layer names and is rewritten by the test writer from TESTS.md before this plan)
-  - [ ] In `src/app/audio/music.ts`: `MusicLayer = "bassOctaves" | "arp2" | "fastArp"` from levels 4, 7, 10; without `bassOctaves` the triangle bass plays in eighths as now, with it in sixteenths alternating root and octave on every sixteenth; `fastArp` doubles only the main square arpeggio (ARP16); the noise hi-hat goes; kick, snare, `arp2`, urgent tick, menu loop, tempo and scheduler unchanged; update the header and layer comments.
+  - [x] In `src/app/audio/music.ts`: `MusicLayer = "bassOctaves" | "arp2" | "fastArp"` from levels 4, 7, 10; without `bassOctaves` the triangle bass plays in eighths as now, with it in sixteenths alternating root and octave on every sixteenth; `fastArp` doubles only the main square arpeggio (ARP16); the noise hi-hat goes; kick, snare, `arp2`, urgent tick, menu loop, tempo and scheduler unchanged; update the header and layer comments.
 
 - [ ] F1-14 Documentation
   - Wave: 2 | Depends on: F1-12, F1-13 | Review: alone
