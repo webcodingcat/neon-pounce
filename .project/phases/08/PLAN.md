@@ -89,7 +89,7 @@ export function showSettings(
 
 ## Plans
 
-- [ ] 08-01 Drawing without glow
+- [x] 08-01 Drawing without glow
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: AV-06 (no glow) | Tests: e2e/effects.spec.ts (runs after 08-04)
   - Reads: REQUIREMENTS AV-06; SPEC "Settings and effects"; UI-SPEC "Board"
@@ -98,13 +98,13 @@ export function showSettings(
     E16; phases/08/CONTEXT.md
   - Size: ~90 lines in 4 files
   - Adjusts: -
-  - [ ] In `src/app/render/sprites.ts` add the appended `glow` flag to
+  - [x] In `src/app/render/sprites.ts` add the appended `glow` flag to
     `buildSprites` and the `glow` field of `Sprites`; without glow no
     shadowBlur is set and the sprite padding may shrink. In
     `src/app/render/board.ts` add `setReducedEffects(on)`: the sprite cache
     keys on the flag as well, and `drawTimer` skips its `TIMER_GLOW` layers
     while it is on (the sharp arc stays).
-  - [ ] Append `reduced` to `drawHowToPicture` in
+  - [x] Append `reduced` to `drawHowToPicture` in
     `src/app/render/pictures.ts` and to `showHowToPlay` in
     `src/app/screens/howtoplay.ts`, passing it on to `buildSprites`. Run
     `npm run typecheck`, `npx vitest run src/app` and
