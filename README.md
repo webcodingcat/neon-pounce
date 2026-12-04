@@ -80,10 +80,10 @@ may bring more colours and raises the multiplier:
 
 | From placement | Timer | Colours | Multiplier |
 | -------------: | ----: | ------: | ---------: |
-|              0 | 5.5 s |       2 |       1.00 |
-|             12 | 5.0 s |       2 |       1.25 |
-|             25 | 4.6 s |       3 |       1.50 |
-|             40 | 4.2 s |       3 |       1.75 |
+|              0 | 4.5 s |       2 |       1.00 |
+|              8 | 4.3 s |       2 |       1.25 |
+|             18 | 4.1 s |       3 |       1.50 |
+|             40 | 4.0 s |       3 |       1.75 |
 |             55 | 3.9 s |       4 |       2.00 |
 |             75 | 3.6 s |       4 |       2.25 |
 |             95 | 3.3 s |       5 |       2.50 |
@@ -281,16 +281,16 @@ for each of the seeds 1 to 200 per bot setting, and rewrites
 [sim/report.md](sim/report.md). The run is deterministic:
 
 ```text
-beginner: 200 games, placements median 53 (min 12, max 115)
+beginner: 200 games, placements median 121 (min 44, max 184)
 skilled: 200 games, placements median 230 (min 106, max 337)
-skilled: 200 games, placements median 223.5 (min 122, max 329)
-skilled: 200 games, placements median 218 (min 133, max 316)
-skilled: 200 games, placements median 212.5 (min 116, max 326)
-skilled: 200 games, placements median 179 (min 53, max 307)
-SIM-02: pass (median placements 218 (skilled, dial 0.5), limit 150 to 300)
-SIM-03: pass (median level 4 (beginner), limit at least 4)
-SIM-04: pass (median first clear 14, 12.0 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
-SIM-05: pass (best median score 17719 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
+skilled: 200 games, placements median 223.5 (min 120, max 322)
+skilled: 200 games, placements median 224 (min 120, max 327)
+skilled: 200 games, placements median 214.5 (min 67, max 308)
+skilled: 200 games, placements median 186 (min 81, max 325)
+SIM-02: pass (median placements 224 (skilled, dial 0.5), limit 150 to 300)
+SIM-03: pass (median level 8 (beginner), limit at least 7)
+SIM-04: pass (median first clear 14, 12.5 % later than 20 or never (beginner), limit median at most 15, 5.0 % to 25.0 % late)
+SIM-05: pass (best median score 17855.5 at dial 0.5, limit best at dial 0.25, 0.5, 0.75)
 SIM-06: pass (skilled (dial 0.5) wins 200 of 200 seeds (100.0 %), limit at least 90.0 %)
 Report written to sim/report.md
 ```
@@ -299,7 +299,7 @@ The skilled lines are the dial settings 0, 0.25, 0.5, 0.75 and 1, in this
 order. The command exits with code 1 when a check fails.
 
 **Bots.** Both bots think before every piece: the beginner 900 ms plus a
-random extra of 1200 ms on average, the skilled bot 600 ms plus 500 ms on
+random extra of 700 ms on average, the skilled bot 600 ms plus 500 ms on
 average. A thinking time that reaches the end of the timer is a timeout.
 After a mis-tap the bot thinks again for half a new thinking time. Each tap
 goes to a random other ring now and then (beginner 8 %, skilled 2 %).
@@ -325,7 +325,7 @@ to `SIM_06`):
 
 - SIM-02: the skilled bot at dial 0.5 lasts 150 to 300 placements in the
   median.
-- SIM-03: the beginner reaches level 4 or higher in the median.
+- SIM-03: the beginner reaches level 7 or higher in the median.
 - SIM-04: the beginner clears its first ring by placement 15 in the median,
   and 5 to 25 % of its games clear it later than placement 20 or never.
 - SIM-05: the best median score of the five dial settings is at 0.25, 0.5

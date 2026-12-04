@@ -10,7 +10,7 @@ None new. The phase changes only values: the level rows of `TUNING`
 
 ## Plans
 
-- [ ] 06-01 Faster start table, faster beginner bot, SIM-03 at level 7
+- [x] 06-01 Faster start table, faster beginner bot, SIM-03 at level 7
   - Wave: 1 | Depends on: - | Review: alone
   - Requirements: LVL-02, SIM-03 | Tests: src/core/game.test.ts, sim/checks.test.ts
   - Reads: REQUIREMENTS LVL-01, LVL-02, SIM-03; SPEC "Game rules in numbers"
@@ -19,17 +19,17 @@ None new. The phase changes only values: the level rows of `TUNING`
     EXPERIMENTS E13, E14
   - Size: ~40 lines in 5 files
   - Adjusts: -
-  - [ ] Set levels 1 to 4 in `src/core/tuning.ts` to 0/4.5 s, 8/4.3 s,
+  - [x] Set levels 1 to 4 in `src/core/tuning.ts` to 0/4.5 s, 8/4.3 s,
     18/4.1 s and 40/4.0 s, with colours and multipliers unchanged and rows
     5 to 12 untouched. Set `BEGINNER_THINK_MEAN_MS` in `sim/bots.ts` to 700
     and `BEGINNER_MEDIAN_LEVEL_MIN` in `sim/checks.ts` to 7.
-  - [ ] Run `npm run sim` and commit the rewritten `sim/report.md`. The
+  - [x] Run `npm run sim` and commit the rewritten `sim/report.md`. The
     console output must match the expected output in E14; if a check fails,
     the plan stops (E14 shows all checks passing on four seed ranges).
     Run `npm test` (LVL_01, LVL_02, the SIM rows, DOC_02 and DOC_04). DOC_02
     is expected to fail until 06-02 updates the README.
 
-- [ ] 06-02 Documentation
+- [x] 06-02 Documentation
   - Wave: 2 | Depends on: 06-01 | Review: alone
   - Requirements: DOC-01, DOC-02, DOC-03, DOC-04 | Tests: src/docs.test.ts
   - Reads: REQUIREMENTS DOC; SPEC "Documentation", "Game rules in numbers",
@@ -37,7 +37,7 @@ None new. The phase changes only values: the level rows of `TUNING`
     console output of `npm run sim` after 06-01
   - Size: ~40 lines in 1 file
   - Adjusts: -
-  - [ ] Update `README.md`. In "How to play" > "Levels", set table rows 1
+  - [x] Update `README.md`. In "How to play" > "Levels", set table rows 1
     to 4 to the new tuning values. In "Development" > "Simulation", replace
     the quoted output with the real output of `npm run sim`, change the
     beginner's thinking time in "Bots" to 900 ms plus 700 ms on average, and
